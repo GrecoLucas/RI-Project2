@@ -8,6 +8,7 @@ venv/
 # Training outputs
 models/*
 !models/stage0_final.zip
+!models/stage1_final.zip
 logs/
 
 # Webots

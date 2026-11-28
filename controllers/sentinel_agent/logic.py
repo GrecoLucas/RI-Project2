@@ -61,6 +61,23 @@ def in_fov_cone(
     return abs(wrap_angle(bearing - observer_heading)) <= half_angle
 
 
+def danger_level(
+    observer_xy: Vec2,
+    observer_heading: float,
+    target_xy: Vec2,
+    danger_range: float,
+    danger_half_angle: float,
+) -> float:
+    """How close ``target_xy`` is to being seen, in [0, 1].
+
+    0 outside the (wide) danger cone, rising linearly to 1 at the observer.
+    """
+    if danger_range <= 0.0 or not in_fov_cone(observer_xy, observer_heading, target_xy,
+                                               danger_range, danger_half_angle):
+        return 0.0
+    return max(0.0, 1.0 - distance(observer_xy, target_xy) / danger_range)
+
+
 # --------------------------------------------------------------------------- #
 # Observation
 # --------------------------------------------------------------------------- #
@@ -131,6 +148,7 @@ class StepEvents:
     reached_exit: bool = False
     detected: bool = False
     near_wall: bool = False
+    danger: float = 0.0  # max danger_level over all sentinels, in [0, 1]
 
 
 def compute_reward(ev: StepEvents, cfg: RewardConfig) -> Tuple[float, bool]:
@@ -139,6 +157,8 @@ def compute_reward(ev: StepEvents, cfg: RewardConfig) -> Tuple[float, bool]:
     reward += cfg.progress_scale * (ev.prev_target_dist - ev.target_dist)
     if ev.near_wall:
         reward += cfg.wall_penalty
+    if ev.danger > 0.0 and not ev.detected:
+        reward += cfg.danger_penalty * ev.danger
     if ev.reached_checkpoint:
         reward += cfg.checkpoint_bonus
 

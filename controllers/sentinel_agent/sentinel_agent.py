@@ -11,6 +11,7 @@ Modes:
     eval   - run a trained model deterministically and print statistics
 
 Examples (controllerArgs):
+    "--mode" "eval" "--stage" "1" "--model" "models/stage1_final.zip"
     "--mode" "train" "--timesteps" "300000" "--sentinels" "0"
     "--mode" "eval" "--model" "models/ppo_sentinel_final.zip" "--episodes" "20"
 """
@@ -24,7 +25,7 @@ from pathlib import Path
 
 from controller import Supervisor  # provided by Webots
 
-from config import EnvConfig, PPOConfig
+from config import STAGES, EnvConfig, PPOConfig, make_stage_config
 from env import SentinelEscapeEnv, SimulationEnded
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -35,12 +36,19 @@ LOGS_DIR = REPO_ROOT / "logs"
 def parse_args(argv):
     p = argparse.ArgumentParser(description="Dynamic Sentinel Experiment controller")
     p.add_argument("--mode", choices=["check", "train", "eval"], default="check")
+    p.add_argument("--stage", choices=sorted(STAGES), default=None,
+                   help="project stage preset (see docs/stages); without it the config.py defaults are used")
     p.add_argument("--sentinels", type=int, default=None, help="override number of active sentinels")
     p.add_argument("--timesteps", type=int, default=None, help="override PPO total timesteps")
+    p.add_argument("--ent-coef", type=float, default=None,
+                   help="override PPO entropy coefficient (more exploration), also when continuing a model")
     p.add_argument("--model", type=str, default=None, help="model .zip to load (eval, or continue training)")
     p.add_argument("--episodes", type=int, default=10, help="episodes for check/eval")
     p.add_argument("--run-name", type=str, default="ppo_sentinel", help="prefix for saved models/logs")
-    p.add_argument("--realtime", action="store_true", help="run in real-time instead of fast mode")
+    p.add_argument("--realtime", action="store_true", help="train in real-time instead of fast mode")
+    p.add_argument("--fast", action="store_true", help="run check/eval in fast mode (headless evaluations)")
+    p.add_argument("--seed", type=int, default=1000,
+                   help="seed of the eval episodes (same seed -> same sentinel start points)")
     p.add_argument("--quit", action="store_true", help="quit Webots when done (useful for headless runs)")
     p.add_argument("--log-file", type=str, default=None,
                    help="also write all output (incl. errors) to this file - useful for headless runs")
@@ -86,7 +94,8 @@ def run_train(env: SentinelEscapeEnv, args, ppo_cfg: PPOConfig) -> None:
 
     if args.model:
         print(f"[train] continuing from {args.model}")
-        model = PPO.load(resolve(args.model), env=menv, device=ppo_cfg.device, tensorboard_log=tb_log)
+        model = PPO.load(resolve(args.model), env=menv, device=ppo_cfg.device, tensorboard_log=tb_log,
+                         ent_coef=ppo_cfg.ent_coef)
     else:
         model = PPO(
             "MlpPolicy",
@@ -126,7 +135,7 @@ def run_eval(env: SentinelEscapeEnv, args) -> None:
     model = PPO.load(resolve(args.model), device="cpu")
     stats = {"success": 0, "detected": 0, "timeout": 0}
     for ep in range(args.episodes):
-        obs, _ = env.reset()
+        obs, _ = env.reset(seed=args.seed if ep == 0 else None)
         done, total, info, trunc = False, 0.0, {}, False
         while not done:
             action, _ = model.predict(obs, deterministic=True)
@@ -166,19 +175,25 @@ def main() -> None:
         sys.stderr = _Tee(sys.stderr, log)
     robot = Supervisor()
 
-    env_cfg, ppo_cfg = EnvConfig(), PPOConfig()
+    env_cfg = make_stage_config(args.stage) if args.stage is not None else EnvConfig()
+    ppo_cfg = PPOConfig()
     if args.sentinels is not None:
         env_cfg.sentinels.num_sentinels = args.sentinels
+    if args.ent_coef is not None:
+        ppo_cfg.ent_coef = args.ent_coef
     if args.timesteps is not None:
         ppo_cfg.total_timesteps = args.timesteps
 
-    fast = args.mode == "train" and not args.realtime
+    fast = (args.mode == "train" and not args.realtime) or args.fast
     robot.simulationSetMode(
         Supervisor.SIMULATION_MODE_FAST if fast else Supervisor.SIMULATION_MODE_REAL_TIME
     )
 
     env = SentinelEscapeEnv(robot, env_cfg)
+    stage_desc = f"{args.stage} ({STAGES[args.stage]})" if args.stage is not None else "none (config.py defaults)"
+    print(f"[main] stage={stage_desc}")
     print(f"[main] mode={args.mode} sentinels={env_cfg.sentinels.num_sentinels} "
+          f"random_start_phase={env_cfg.sentinels.random_start_phase} "
           f"obs_dim={env.observation_space.shape[0]}")
     try:
         if args.mode == "check":

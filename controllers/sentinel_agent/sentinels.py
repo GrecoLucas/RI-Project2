@@ -25,10 +25,28 @@ class WaypointSentinel:
         self.speed = float(speed)
         self.reset()
 
-    def reset(self) -> None:
+    @property
+    def loop_length(self) -> float:
+        """Length of one full lap of the (closed) route, in metres."""
+        n = len(self.waypoints)
+        return sum(
+            math.hypot(self.waypoints[(i + 1) % n][0] - self.waypoints[i][0],
+                       self.waypoints[(i + 1) % n][1] - self.waypoints[i][1])
+            for i in range(n)
+        )
+
+    def reset(self, start_distance: float = 0.0) -> None:
+        """Go back to waypoint 0, then advance ``start_distance`` metres along the route.
+
+        ``start_distance`` lets the environment start a sentinel at any point of its
+        (fixed) route, e.g. a random point each episode.
+        """
         self.position: Vec2 = self.waypoints[0]
         self._next = 1
         self.heading = self._bearing_to(self.waypoints[1])
+        lap = self.loop_length
+        if start_distance > 0.0 and lap > 0.0 and self.speed > 0.0:
+            self.step((start_distance % lap) / self.speed)
 
     def _bearing_to(self, p: Vec2) -> float:
         return math.atan2(p[1] - self.position[1], p[0] - self.position[0])

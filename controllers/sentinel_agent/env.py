@@ -30,6 +30,7 @@ from logic import (
     build_observation,
     compute_reward,
     distance,
+    danger_level,
     in_fov_cone,
     observation_size,
 )
@@ -233,7 +234,10 @@ class SentinelEscapeEnv(gym.Env):
         self.self_node.resetPhysics()
 
         for sentinel in self.sentinels:
-            sentinel.reset()
+            start = 0.0
+            if self.cfg.sentinels.random_start_phase:
+                start = float(self.np_random.uniform(0.0, sentinel.loop_length))
+            sentinel.reset(start)
         self._sync_sentinel_nodes()
 
         self._sim_step()  # let Webots apply the new poses
@@ -273,6 +277,12 @@ class SentinelEscapeEnv(gym.Env):
             in_fov_cone(s.position, s.heading, xy, s_cfg.detection_range, s_cfg.detection_half_angle)
             for s in self.sentinels
         )
+        r_cfg = self.cfg.rewards
+        danger = max(
+            (danger_level(s.position, s.heading, xy, r_cfg.danger_range, r_cfg.danger_half_angle)
+             for s in self.sentinels),
+            default=0.0,
+        )
         near_wall = max(self._ir_values()) / IR_MAX_VALUE > self.cfg.wall_ir_threshold
 
         events = StepEvents(
@@ -282,6 +292,7 @@ class SentinelEscapeEnv(gym.Env):
             reached_exit=reached_exit,
             detected=detected,
             near_wall=near_wall,
+            danger=danger,
         )
         reward, terminated = compute_reward(events, self.cfg.rewards)
         self.prev_target_dist = target_dist

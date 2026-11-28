@@ -46,6 +46,9 @@ class SentinelConfig:
             [(-0.5, -0.4), (-0.5, 0.6)],
         ]
     )
+    # If True, each episode a sentinel starts at a random point of its route, so the
+    # robot cannot memorize *when* the sentinel passes (the route itself stays fixed).
+    random_start_phase: bool = False
 
 
 @dataclass
@@ -56,6 +59,13 @@ class RewardConfig:
     detected_penalty: float = -25.0
     wall_penalty: float = -0.5  # applied every step the robot is (almost) touching a wall
     step_penalty: float = -0.005  # small time pressure
+    # "Danger zone": a wider/longer cone around each sentinel's view. Being inside it
+    # (but not yet detected) costs up to `danger_penalty` per step, more when closer.
+    # This warns the robot BEFORE detection instead of only punishing at detection.
+    # 0.0 disables it (stage 0 and the config.py defaults).
+    danger_penalty: float = 0.0
+    danger_range: float = 0.70  # m
+    danger_half_angle: float = math.radians(45.0)
 
 
 @dataclass
@@ -82,3 +92,35 @@ class PPOConfig:
     checkpoint_every: int = 25_000
     seed: int = 0
     device: str = "cpu"  # MLP policies train faster on CPU than on GPU
+
+
+# --------------------------------------------------------------------------- #
+# Project stages
+# --------------------------------------------------------------------------- #
+# Each stage is a named, frozen preset of the environment. Stages are only ever
+# ADDED, never changed, so every saved model can still be reproduced and watched.
+# Documentation: docs/stages/stage-<N>.md
+STAGES = {
+    "0": "Fixed layout, no sentinel (intermediate goal 1)",
+    "1": "Fixed layout + one sentinel on a fixed back-and-forth patrol, random start point (intermediate goal 2)",
+}
+
+# Stage 1 patrol: back and forth across the middle of the room, crossing the
+# corridor between the checkpoint (0.6, -0.6) and the exit (0.75, 0.75).
+STAGE1_ROUTE: List[Vec2] = [(-0.3, 0.1), (0.9, 0.1)]
+
+
+def make_stage_config(stage: str) -> EnvConfig:
+    """Return the EnvConfig of a project stage (see STAGES)."""
+    stage = str(stage)
+    if stage not in STAGES:
+        raise ValueError(f"Unknown stage {stage!r}; available: {sorted(STAGES)}")
+    cfg = EnvConfig()
+    if stage == "0":
+        cfg.sentinels.num_sentinels = 0
+    elif stage == "1":
+        cfg.sentinels.num_sentinels = 1
+        cfg.sentinels.routes = [list(STAGE1_ROUTE)]
+        cfg.sentinels.random_start_phase = True
+        cfg.rewards.danger_penalty = -0.1
+    return cfg
