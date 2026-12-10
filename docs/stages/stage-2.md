@@ -7,8 +7,8 @@
 | **Status** | 🟡 Partial: environment complete and tested; trained robot succeeds in 42% of episodes |
 | **Contract goal** | Main goals: *evade moving sentinels* with a *dynamic sentinel system* (several sentinels), in a more complex environment (obstacles) |
 | **Preset** | `--stage 2` |
-| **Model** | [`models/stage2_final.zip`](../../models/stage2_final.zip) (versioned in the repository) |
-| **Watch it** | open [`worlds/stage2_demo.wbt`](../../worlds/stage2_demo.wbt) in Webots |
+| **Model** | [`models/stage2_final.zip`](../../models/stage2_final.zip), warm-up step [`models/stage2e_final.zip`](../../models/stage2e_final.zip) (both versioned) |
+| **Watch it** | [`worlds/stage2_demo.wbt`](../../worlds/stage2_demo.wbt) (after training), [`worlds/stage2_before_demo.wbt`](../../worlds/stage2_before_demo.wbt) (same room, stage-1 model), [`worlds/stage2_warmup_demo.wbt`](../../worlds/stage2_warmup_demo.wbt) (1 sentinel, warm-up model) |
 
 ## Goal
 Same task as before (checkpoint, then exit, same spawn/checkpoint/exit), but the room is now more
@@ -87,6 +87,7 @@ All models were evaluated on the **same 50 episodes** (`--seed 1000`: same senti
 | Model | How it was trained | Policy | Success | Detected | Timeout |
 |---|---|---|---|---|---|
 | Stage 1 model (baseline) | no obstacles, 1 sentinel | det. | 0% | 0% | **100%** (stuck at the wall) |
+| Stage 1 model (baseline) | | stoch. | 34% | 28% | 38% (stuck at the wall) |
 | a / b | from Stage 1, 500k steps, straight-line progress | – | 0% in training | – | – (learned to park in front of the wall) |
 | c | from Stage 1, 500k, path progress, `ent_coef 0.01` | det. | 22% | 72% | 6% |
 | d | same, `ent_coef 0.03` | det. | 16% | 52% | 32% |
@@ -97,8 +98,12 @@ All models were evaluated on the **same 50 episodes** (`--seed 1000`: same senti
 (With only the middle sentinel, model e reached ~75–80% success in training.)
 
 What we observed:
-- **The obstacles really change the task.** The Stage 1 robot drives straight into the new wall and
-  stays there (100% timeouts): its memorized route is gone.
+- **The obstacles really change the task.** The Stage 1 robot drives straight into the new wall: with
+  the deterministic policy it stays there (100% timeouts); with sampled actions it sometimes slides up
+  along the wall and gets past it (34% success), but still gets stuck in 38% of the episodes.
+- **Fair comparison (same stochastic policy, same episodes):** 34% → 42% success and 38% → 0%
+  timeouts with 3 sentinels. With 1 sentinel the success rate is the same (70% → 70%), but the trained
+  robot never gets stuck and is much faster (~380 vs ~650 steps); it is caught instead of stuck.
 - **Straight-line progress reward → the robot gives up.** With the wall in the way, going around it
   first costs reward and passes near the sentinels, while waiting in front of the wall costs almost
   nothing. Measuring progress along the path around the obstacles fixed this.
@@ -114,24 +119,29 @@ What we observed:
 - **Still far from solved:** 58% detections. More training, a larger detection penalty, an egocentric
   observation (next stage) and a better-tuned layout are the obvious next steps.
 
-### Trajectories
+### Trajectories (before vs after)
 
-Every episode of the two demo worlds (20 episodes each, stochastic policy, seed 1000), recorded with
-`--trajectory-file` and drawn with [`tools/plot_trajectories.py`](../../tools/plot_trajectories.py).
-Green = success, red = detected (✖ = where; the cones show the sentinels at that moment).
+Every episode (20 per panel, same seed, stochastic policy), recorded with `--trajectory-file` and
+drawn with [`tools/plot_trajectories.py`](../../tools/plot_trajectories.py). **Before** = Stage 1 model,
+**after** = model trained on Stage 2, in exactly the same conditions. Green = success, red = detected
+(✖ = where; the cones show the sentinels at that moment), grey = timeout.
 
-**Obstacles + 1 sentinel** (warm-up model `stage2e_final.zip`, `--sentinels 1`): 14/20 success.
-Every episode goes **around the top of the bottom wall** (the old route along the bottom is blocked).
-The robot is only caught after the checkpoint, when it drifts up-left towards the middle sentinel.
+**Obstacles + 1 sentinel**: 14/20 → 14/20 success. Before: straight into the wall, slides up along it,
+stuck in 6/20, slow. After: a smooth curve over the wall from the start, never stuck, fast; caught in
+6/20 after the checkpoint when it drifts towards the middle sentinel.
 
-![Stage 2 with one sentinel](img/stage2_1sentinel_trajectories.png)
+| Before (Stage 1 model) | After (warm-up model `stage2e_final.zip`, `--sentinels 1`) |
+|---|---|
+| ![before](img/stage2_base_1sentinel_trajectories.png) | ![after](img/stage2_1sentinel_trajectories.png) |
 
-**Obstacles + 3 sentinels** (`stage2_final.zip`, `worlds/stage2_demo.wbt`): 10/20 success.
-**All 10 detections happen at the same place**: right after going around the bottom wall, where the
-vertical sentinel patrols. Once past it, the robot always reaches the exit. In some successful
+**Obstacles + 3 sentinels** (`worlds/stage2_demo.wbt`): 5/20 → 10/20 success, 8/20 → 0/20 timeouts.
+**All remaining detections happen at the same place**: right after going around the bottom wall, where
+the vertical sentinel patrols. Once past it, the robot always reaches the exit. In some successful
 episodes it waits behind the wall (hidden by the line of sight) before going (e.g. 654 and 724 steps).
 
-![Stage 2 with three sentinels](img/stage2_trajectories.png)
+| Before (Stage 1 model) | After (`stage2_final.zip`) |
+|---|---|
+| ![before](img/stage2_base_3sentinels_trajectories.png) | ![after](img/stage2_trajectories.png) |
 
 ## Limitations
 - **Still a fixed layout.** Spawn, checkpoint, exit, obstacles and routes never move, so the robot can

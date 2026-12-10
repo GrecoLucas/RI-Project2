@@ -10,7 +10,7 @@ Legend: ✅ done · 🟡 partial (trained, goal only partly reached) · 🚧 in 
 |---|---|---|---|
 | [0](stage-0.md) | Fixed layout, no sentinel | ✅ | Learn checkpoint → exit on one fixed layout (intermediate goal 1). |
 | [1](stage-1.md) | Fixed patrol sentinel | 🟡 partial | One sentinel on a fixed back-and-forth route crossing the path, starting at a random point each episode (intermediate goal 2). |
-| [2](stage-2.md) | Obstacles and three sentinels | 🟡 partial | Three obstacles that block the robot and the sentinels' view (the robot can hide), three sentinels on fixed patrols with random start points. 42% success (stage-1 model: 0%, stuck at the new wall); the robot goes around the wall and adapts to the sentinels. |
+| [2](stage-2.md) | Obstacles and three sentinels | 🟡 partial | Three obstacles that block the robot and the sentinels' view (the robot can hide), three sentinels on fixed patrols with random start points. 42% success (stage-1 model: 34%, stuck at the new wall in 38% of the episodes); the trained robot goes around the wall and never gets stuck. |
 | 3 | Egocentric observation | ⬜ | The robot only knows what its sensors see: no absolute position, sentinels only observed when in view. Learn *reactions* instead of a memorized route. |
 | 4 | Random layout | ⬜ | Random spawn, checkpoint, exit and obstacles, so the robot **learns** to navigate instead of memorizing a route. |
 | 5 | More checkpoints and exits | ⬜ | Several checkpoints and different exit points. |

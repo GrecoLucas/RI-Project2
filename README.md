@@ -24,26 +24,82 @@ Details, commands and results of each stage are in its own document; see the [st
 |---|---|---|---|---|
 | [0](docs/stages/stage-0.md) | Fixed layout, no sentinel | ✅ | Checkpoint → exit on one fixed layout. 100% success (memorized route). | `worlds/stage0_demo.wbt` |
 | [1](docs/stages/stage-1.md) | Fixed patrol sentinel | 🟡 partial | One sentinel patrols across the robot's path, starting at a random point each episode. 84% success (stage-0 model: 78%); the robot dodges more often but does not yet learn to wait. | `worlds/stage1_demo.wbt` |
-| [2](docs/stages/stage-2.md) | Obstacles and three sentinels | 🟡 partial | Three obstacles that block the robot and the sentinels' view, three patrolling sentinels. 42% success (stage-1 model: 0%, stuck at the new wall); the robot goes around the wall and adapts to the sentinels. | `worlds/stage2_demo.wbt` |
+| [2](docs/stages/stage-2.md) | Obstacles and three sentinels | 🟡 partial | Three obstacles that block the robot and the sentinels' view, three patrolling sentinels. 42% success (stage-1 model: 34%, stuck at the new wall in 38% of the episodes); the trained robot goes around the wall and never gets stuck. | `worlds/stage2_demo.wbt` |
 | 3+ | Egocentric observation, random layout, … | ⬜ | Planned; see the [stage index](docs/stages/README.md). | |
 
-### Latest results: Stage 2 trajectories
+### Worlds, models and how they were trained
 
-Every episode of the two Stage 2 demos (20 episodes each, same seed), recorded straight from the
-simulation with `--trajectory-file` and drawn with [`tools/plot_trajectories.py`](tools/plot_trajectories.py).
+Two separate things decide what you see in Webots:
+- the **room** (the stage): which obstacles and sentinels exist. Spawn, checkpoint and exit never move;
+- the **brain** (the model): the trained `.zip` file that decides how the robot moves.
+
+Each demo world (`.wbt`) is just one **room + brain** pair, ready to open.
+
+**The rooms**
+
+| Stage | What is in the room |
+|---|---|
+| 0 | Only the robot, the checkpoint and the exit |
+| 1 | + 1 sentinel patrolling across the middle |
+| 2 | + 3 obstacles (they also block the sentinels' view) + 3 sentinels |
+
+**The brains, and how they were trained.** Each one *continues* the training of the previous one
+(curriculum learning: like school, one grade after the other):
+
+```
+ brain 0  ──────────►  brain 1  ──────────►  brain 2e (warm-up)  ──────►  brain 2 (final)
+ stage 0, from          stage 1               stage 2 with only           stage 2 with all
+ scratch                1 sentinel            1 sentinel                  3 sentinels
+ 150k steps, ~15 min    400k steps, ~35 min   300k steps, ~20 min         400k steps, ~25 min
+ stage0_final.zip       stage1_final.zip      stage2e_final.zip           stage2_final.zip
+```
+"Steps" are the robot's decisions during training (one every 64 ms of simulated time). The exact
+commands are in each stage's document ([0](docs/stages/stage-0.md#how-to-run), [1](docs/stages/stage-1.md#how-to-run),
+[2](docs/stages/stage-2.md#how-to-run)).
+
+**The demo worlds (room + brain)**
+
+| World | Room | Brain | What it shows |
+|---|---|---|---|
+| `worlds/stage0_demo.wbt` | stage 0 | brain 0 | going to the checkpoint, then the exit |
+| `worlds/stage1_demo.wbt` | stage 1 | brain 1 | avoiding one sentinel |
+| `worlds/stage2_before_demo.wbt` | **stage 2** (3 sentinels) | **brain 1** (never saw an obstacle) | **before** training on stage 2: drives into the wall and gets stuck |
+| `worlds/stage2_demo.wbt` | **stage 2** (3 sentinels) | **brain 2** (final) | **after** training on stage 2: goes around the wall, never stuck |
+| `worlds/stage2_warmup_demo.wbt` | stage 2 with only 1 sentinel | brain 2e | the intermediate training step |
+
+The *before* and *after* worlds use the same room and the same sentinel start points (same seed):
+**only the brain changes**, so the comparison is fair. Open them from the repository folder with
+```
+webots worlds/stage2_before_demo.wbt
+webots worlds/stage2_demo.wbt
+```
+(on Windows: `& "<Webots folder>\msys64\mingw64\bin\webots.exe" worlds\stage2_demo.wbt`).
+
+### Latest results: Stage 2 trajectories (before vs after training)
+
+Every episode of Stage 2, recorded straight from the simulation with `--trajectory-file` and drawn with
+[`tools/plot_trajectories.py`](tools/plot_trajectories.py). **Before** = the Stage 1 model, which never saw
+an obstacle; **after** = the model trained on Stage 2. Both are run in exactly the same conditions (same
+room, same sentinels, same 20 episodes with seed 1000, stochastic policy), so the comparison is fair.
 Green = success, red = detected (✖ = where it was seen; the red cones show the sentinels at that moment),
-grey boxes = obstacles, black square = start, green pad = checkpoint, blue pad = exit.
+grey = timeout (stuck), grey boxes = obstacles, black square = start, green pad = checkpoint, blue pad = exit.
 
-**Obstacles + 1 sentinel** (first step of the Stage 2 curriculum): **14/20 successes**. Every episode goes
-around the top of the bottom wall, because the old route along the bottom is now blocked.
+**Obstacles + 1 sentinel** (`worlds/stage2_warmup_demo.wbt` vs. brain 1): same success rate (14/20 → 14/20), but a different robot. Before, it drives
+straight into the new wall and slides up along it, gets stuck in 6/20 episodes and is slow (~650 steps).
+After, it plans a smooth curve over the wall from the start, never gets stuck and is fast (~380 steps),
+but it is caught in 6/20 episodes after the checkpoint, when it drifts towards the sentinel.
 
-![Stage 2 with one sentinel: robot trajectories](docs/stages/img/stage2_1sentinel_trajectories.png)
+| Before (Stage 1 model) | After (Stage 2 warm-up model) |
+|---|---|
+| ![before, 1 sentinel](docs/stages/img/stage2_base_1sentinel_trajectories.png) | ![after, 1 sentinel](docs/stages/img/stage2_1sentinel_trajectories.png) |
 
-**Obstacles + 3 sentinels** (`worlds/stage2_demo.wbt`): **10/20 successes**. All detections happen at the
+**Obstacles + 3 sentinels** (`worlds/stage2_before_demo.wbt` → `worlds/stage2_demo.wbt`): success 5/20 → **10/20**, timeouts 8/20 → **0/20**
+(over 50 episodes: 34% → **42%** success, 38% → **0%** timeouts). All the remaining detections happen at the
 same spot, the vertical sentinel next to the bottom wall; once past it, the robot always reaches the exit.
-In some episodes it waits hidden behind the wall before going.
 
-![Stage 2 with three sentinels: robot trajectories](docs/stages/img/stage2_trajectories.png)
+| Before (Stage 1 model) | After (Stage 2 model) |
+|---|---|
+| ![before, 3 sentinels](docs/stages/img/stage2_base_3sentinels_trajectories.png) | ![after, 3 sentinels](docs/stages/img/stage2_trajectories.png) |
 
 ---
 
@@ -227,7 +283,9 @@ The `info` dict of each step contains `is_success`, `detected`, `checkpoint_reac
 │   ├── sentinel_room.wbt        # base Webots world: arena, e-puck agent, checkpoint & exit pads
 │   ├── stage0_demo.wbt          # watch the stage-0 model
 │   ├── stage1_demo.wbt          # watch the stage-1 model
-│   └── stage2_demo.wbt          # watch the stage-2 model
+│   ├── stage2_demo.wbt          # watch the stage-2 model (after training)
+│   ├── stage2_before_demo.wbt   # stage-2 room with the stage-1 model (before training)
+│   └── stage2_warmup_demo.wbt   # stage-2 room with 1 sentinel and the warm-up model
 ├── docs/
 │   └── stages/                  # one document per project stage (goal, changes, commands, results)
 ├── tools/
@@ -373,7 +431,7 @@ At the end it prints the success, detection and timeout rates. The quickest way 
 to open its demo world (`worlds/stage0_demo.wbt`, `worlds/stage1_demo.wbt`, `worlds/stage2_demo.wbt`), which already has these
 arguments.
 
-**5. Plot the trajectories** (like the [images above](#latest-results-stage-2-trajectories)). Evaluate with
+**5. Plot the trajectories** (like the [images above](#latest-results-stage-2-trajectories-before-vs-after-training)). Evaluate with
 `--trajectory-file`, here in fast mode so it takes a minute:
 ```
 controllerArgs [ "--mode" "eval" "--stage" "2" "--model" "models/stage2_final.zip" "--episodes" "20"

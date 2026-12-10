@@ -10,6 +10,7 @@ models/*
 !models/stage0_final.zip
 !models/stage1_final.zip
 !models/stage2_final.zip
+!models/stage2e_final.zip
 logs/
 
 # Webots
