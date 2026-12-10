@@ -147,3 +147,124 @@ def test_danger_penalty_only_in_stage1():
     assert make_stage_config("0").rewards.danger_penalty == 0.0
     assert EnvConfig().rewards.danger_penalty == 0.0
     assert make_stage_config("1").rewards.danger_penalty < 0.0
+
+
+# --------------------------------------------------------------------------- #
+# Stage 2: obstacles (line of sight) and three sentinels
+# --------------------------------------------------------------------------- #
+def _inflate(box, margin):
+    cx, cy, sx, sy = box
+    return (cx, cy, sx + 2 * margin, sy + 2 * margin)
+
+
+def test_segment_hits_box_and_line_of_sight():
+    from logic import line_of_sight, segment_hits_box
+
+    box = (0.0, 0.0, 0.2, 0.2)
+    assert segment_hits_box((-1, 0), (1, 0), box)  # straight through
+    assert not segment_hits_box((-1, 0.5), (1, 0.5), box)  # passes above
+    assert not segment_hits_box((-1, 0), (-0.5, 0), box)  # stops before it
+    assert segment_hits_box((-1, -1), (1, 1), box)  # diagonal
+    assert segment_hits_box((0, 0), (0, 0), box)  # point inside
+    assert line_of_sight((-1, 0), (1, 0), [])
+    assert not line_of_sight((-1, 0), (1, 0), [box])
+
+
+def test_obstacle_hides_robot_from_sentinel():
+    from logic import can_see
+
+    wall = (0.2, 0.0, 0.05, 0.4)
+    assert can_see((0, 0), 0.0, (0.35, 0.0), 0.4, math.radians(30))
+    assert not can_see((0, 0), 0.0, (0.35, 0.0), 0.4, math.radians(30), [wall])
+
+
+def test_stage2_preset():
+    from config import STAGE2_OBSTACLES, STAGE2_ROUTES
+
+    cfg = make_stage_config("2")
+    assert cfg.sentinels.num_sentinels == 3 <= cfg.sentinels.max_sentinels
+    assert cfg.arena.obstacles == STAGE2_OBSTACLES
+    assert cfg.sentinels.routes == STAGE2_ROUTES
+    assert cfg.sentinels.random_start_phase
+    # Stages 0 and 1 have no obstacles, so their models and results are unchanged.
+    assert make_stage_config("0").arena.obstacles == []
+    assert make_stage_config("1").arena.obstacles == []
+
+
+def test_stage2_obstacles_keep_pads_and_routes_free():
+    from logic import segment_hits_box
+
+    cfg = make_stage_config("2")
+    a = cfg.arena
+    robot_r, sentinel_r = 0.04, 0.035
+    for box in a.obstacles:
+        for point, r in ((a.spawn, robot_r), (a.checkpoint, a.checkpoint_radius), (a.exit, a.exit_radius)):
+            assert not segment_hits_box(point, point, _inflate(box, r + 0.02))
+        for route in cfg.sentinels.routes:
+            for p, q in zip(route, route[1:] + route[:1]):
+                assert not segment_hits_box(p, q, _inflate(box, sentinel_r))
+        # inside the arena
+        cx, cy, sx, sy = box
+        assert abs(cx) + sx / 2 <= a.half_size and abs(cy) + sy / 2 <= a.half_size
+
+
+def test_stage2_direct_path_is_blocked():
+    """The memorized stage-0/1 straight line spawn -> checkpoint now hits a wall."""
+    from logic import line_of_sight
+
+    a = make_stage_config("2").arena
+    assert not line_of_sight(a.spawn, a.checkpoint, a.obstacles)
+
+
+def test_stage2_spawn_never_visible_at_start():
+    from logic import can_see
+
+    cfg = make_stage_config("2")
+    s_cfg = cfg.sentinels
+    for route in s_cfg.routes:
+        s = WaypointSentinel(route, s_cfg.speed)
+        for d in np.linspace(0, s.loop_length, 200, endpoint=False):
+            s.reset(float(d))
+            assert not can_see(s.position, s.heading, cfg.arena.spawn, s_cfg.detection_range,
+                               s_cfg.detection_half_angle, cfg.arena.obstacles)
+
+
+def test_stage2_env_creates_obstacles_and_sentinels():
+    sup = FakeSupervisor()
+    env = SentinelEscapeEnv(sup, make_stage_config("2"))
+    obs, _ = env.reset(seed=0)
+    assert obs.shape == (31,)  # same observation size -> can continue from stage-1 models
+    assert len(env.sentinels) == 3
+    for i, (cx, cy, _, _) in enumerate(make_stage_config("2").arena.obstacles):
+        x, y, z = sup.getFromDef(f"OBSTACLE_{i}").getPosition()
+        assert (x, y) == pytest.approx((cx, cy)) and z > 0
+    for _ in range(20):
+        obs, *_ = env.step(env.action_space.sample())
+    assert obs.shape == (31,)
+
+
+def test_path_distance_goes_around_walls():
+    import time
+
+    from logic import PathDistance, distance
+
+    a = make_stage_config("2").arena
+    t = time.perf_counter()
+    field = PathDistance(a.checkpoint, a.half_size, a.obstacles)
+    assert time.perf_counter() - t < 5.0  # computed once per env, must stay cheap
+    assert field(a.checkpoint) == pytest.approx(0.0, abs=0.03)
+    # Behind the bottom wall: the path is clearly longer than the straight line.
+    behind = (-0.15, -0.85)
+    assert field(behind) > distance(behind, a.checkpoint) + 0.3
+    # Going up along the wall (around it) is progress, unlike in straight-line distance.
+    up = (-0.15, -0.35)
+    assert field(up) < field(behind)
+    # Without obstacles it equals the straight line (within the grid resolution).
+    free = PathDistance(a.checkpoint, a.half_size, [])
+    assert free(a.spawn) == pytest.approx(distance(a.spawn, a.checkpoint), abs=0.08)
+
+
+def test_path_progress_only_in_stage2():
+    assert not make_stage_config("0").rewards.path_progress
+    assert not make_stage_config("1").rewards.path_progress
+    assert make_stage_config("2").rewards.path_progress

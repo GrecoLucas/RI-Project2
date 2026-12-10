@@ -28,15 +28,17 @@ from logic import (
     NUM_IR_SENSORS,
     StepEvents,
     build_observation,
+    can_see,
     compute_reward,
     distance,
     danger_level,
-    in_fov_cone,
     observation_size,
+    PathDistance,
 )
 from sentinels import WaypointSentinel
 
 Vec2 = Tuple[float, float]
+MAX_OBSTACLES = 8  # OBSTACLE_i nodes beyond the active ones are hidden under the floor
 
 
 class SimulationEnded(RuntimeError):
@@ -101,6 +103,24 @@ DEF {def_name} Pose {{
 """
 
 
+def obstacle_vrml(def_name: str, size_x: float, size_y: float, height: float) -> str:
+    """VRML for a static box obstacle (no Physics node -> it never moves, but it collides)."""
+    box = f"Box {{ size {size_x} {size_y} {height} }}"
+    return f"""
+DEF {def_name} Solid {{
+  translation 0 0 {height / 2}
+  children [
+    Shape {{
+      appearance PBRAppearance {{ baseColor 0.45 0.45 0.5 roughness 1 metalness 0 }}
+      geometry {box}
+    }}
+  ]
+  name "{def_name.lower()}"
+  boundingObject {box}
+}}
+"""
+
+
 class SentinelEscapeEnv(gym.Env):
     """Robot must touch the checkpoint, then reach the exit, without being seen."""
 
@@ -136,6 +156,22 @@ class SentinelEscapeEnv(gym.Env):
 
         self._place_node(self._ensure_node("CHECKPOINT", pad_vrml("CHECKPOINT", a.checkpoint_radius, (0.1, 0.8, 0.2))), a.checkpoint, 0.0005)
         self._place_node(self._ensure_node("EXIT", pad_vrml("EXIT", a.exit_radius, (0.1, 0.3, 0.9))), a.exit, 0.0005)
+
+        # Obstacles: created once, then left in place (they are static).
+        h = a.obstacle_height
+        for i, (cx, cy, sx, sy) in enumerate(a.obstacles):
+            name = f"OBSTACLE_{i}"
+            self._place_node(self._ensure_node(name, obstacle_vrml(name, sx, sy, h)), (cx, cy), h / 2)
+        for i in range(len(a.obstacles), MAX_OBSTACLES):
+            node = robot.getFromDef(f"OBSTACLE_{i}")
+            if node is not None:
+                self._place_node(node, (0.0, 0.0), -5.0)
+
+        # Progress metric for the reward (path around obstacles, or straight line).
+        self._path = {}
+        if self.cfg.rewards.path_progress and a.obstacles:
+            for goal in (a.checkpoint, a.exit):
+                self._path[tuple(goal)] = PathDistance(goal, a.half_size, a.obstacles)
 
         self.sentinels: List[WaypointSentinel] = []
         self.sentinel_nodes = []
@@ -197,6 +233,11 @@ class SentinelEscapeEnv(gym.Env):
     # ------------------------------------------------------------------ #
     # Episode logic
     # ------------------------------------------------------------------ #
+    def _progress_dist(self, xy: Vec2) -> float:
+        """Distance to the current target used by the progress reward."""
+        field = self._path.get(tuple(self.target))
+        return field(xy) if field is not None else distance(xy, self.target)
+
     @property
     def target(self) -> Vec2:
         return self.cfg.arena.exit if self.checkpoint_reached else self.cfg.arena.checkpoint
@@ -245,7 +286,7 @@ class SentinelEscapeEnv(gym.Env):
         self.steps = 0
         self.checkpoint_reached = False
         xy, _ = self._robot_pose()
-        self.prev_target_dist = distance(xy, self.target)
+        self.prev_target_dist = self._progress_dist(xy)
         return self._observe(), {}
 
     def step(self, action):
@@ -269,17 +310,18 @@ class SentinelEscapeEnv(gym.Env):
             self.checkpoint_reached = True
             reached_checkpoint = True
             # Switch target: restart progress shaping from the new target distance.
-            self.prev_target_dist = distance(xy, self.target)
+            self.prev_target_dist = self._progress_dist(xy)
 
-        target_dist = distance(xy, self.target)
-        reached_exit = self.checkpoint_reached and target_dist <= arena.exit_radius
+        target_dist = self._progress_dist(xy)
+        reached_exit = self.checkpoint_reached and distance(xy, self.target) <= arena.exit_radius
+        walls = arena.obstacles
         detected = any(
-            in_fov_cone(s.position, s.heading, xy, s_cfg.detection_range, s_cfg.detection_half_angle)
+            can_see(s.position, s.heading, xy, s_cfg.detection_range, s_cfg.detection_half_angle, walls)
             for s in self.sentinels
         )
         r_cfg = self.cfg.rewards
         danger = max(
-            (danger_level(s.position, s.heading, xy, r_cfg.danger_range, r_cfg.danger_half_angle)
+            (danger_level(s.position, s.heading, xy, r_cfg.danger_range, r_cfg.danger_half_angle, walls)
              for s in self.sentinels),
             default=0.0,
         )

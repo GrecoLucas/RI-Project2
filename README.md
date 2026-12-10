@@ -24,7 +24,26 @@ Details, commands and results of each stage are in its own document; see the [st
 |---|---|---|---|---|
 | [0](docs/stages/stage-0.md) | Fixed layout, no sentinel | ✅ | Checkpoint → exit on one fixed layout. 100% success (memorized route). | `worlds/stage0_demo.wbt` |
 | [1](docs/stages/stage-1.md) | Fixed patrol sentinel | 🟡 partial | One sentinel patrols across the robot's path, starting at a random point each episode. 84% success (stage-0 model: 78%); the robot dodges more often but does not yet learn to wait. | `worlds/stage1_demo.wbt` |
-| 2+ | Random layout, more sentinels, walls, … | ⬜ | Planned; see the [stage index](docs/stages/README.md). | |
+| [2](docs/stages/stage-2.md) | Obstacles and three sentinels | 🟡 partial | Three obstacles that block the robot and the sentinels' view, three patrolling sentinels. 42% success (stage-1 model: 0%, stuck at the new wall); the robot goes around the wall and adapts to the sentinels. | `worlds/stage2_demo.wbt` |
+| 3+ | Egocentric observation, random layout, … | ⬜ | Planned; see the [stage index](docs/stages/README.md). | |
+
+### Latest results: Stage 2 trajectories
+
+Every episode of the two Stage 2 demos (20 episodes each, same seed), recorded straight from the
+simulation with `--trajectory-file` and drawn with [`tools/plot_trajectories.py`](tools/plot_trajectories.py).
+Green = success, red = detected (✖ = where it was seen; the red cones show the sentinels at that moment),
+grey boxes = obstacles, black square = start, green pad = checkpoint, blue pad = exit.
+
+**Obstacles + 1 sentinel** (first step of the Stage 2 curriculum): **14/20 successes**. Every episode goes
+around the top of the bottom wall, because the old route along the bottom is now blocked.
+
+![Stage 2 with one sentinel: robot trajectories](docs/stages/img/stage2_1sentinel_trajectories.png)
+
+**Obstacles + 3 sentinels** (`worlds/stage2_demo.wbt`): **10/20 successes**. All detections happen at the
+same spot, the vertical sentinel next to the bottom wall; once past it, the robot always reaches the exit.
+In some episodes it waits hidden behind the wall before going.
+
+![Stage 2 with three sentinels: robot trajectories](docs/stages/img/stage2_trajectories.png)
 
 ---
 
@@ -74,7 +93,7 @@ Legend: ✅ implemented in this version · 🟡 partially implemented (code is r
 
 **Main (final) goals**
 - 🟡 Full experiment: one or more checkpoints, flee the room, evade moving sentinels, learn with RL
-- 🟡 A working, dynamic sentinel system (waypoint sentinels exist, N sentinels supported)
+- 🟡 A working, dynamic sentinel system (waypoint sentinels exist, N sentinels supported) → [Stage 2](docs/stages/stage-2.md): 3 sentinels + obstacles that block their view, 42% success
 
 **Extra merit**
 - ⬜ Sentinels that follow/surround the robot using RL
@@ -207,9 +226,12 @@ The `info` dict of each step contains `is_success`, `detected`, `checkpoint_reac
 ├── worlds/
 │   ├── sentinel_room.wbt        # base Webots world: arena, e-puck agent, checkpoint & exit pads
 │   ├── stage0_demo.wbt          # watch the stage-0 model
-│   └── stage1_demo.wbt          # watch the stage-1 model
+│   ├── stage1_demo.wbt          # watch the stage-1 model
+│   └── stage2_demo.wbt          # watch the stage-2 model
 ├── docs/
 │   └── stages/                  # one document per project stage (goal, changes, commands, results)
+├── tools/
+│   └── plot_trajectories.py     # draw the trajectories saved with --trajectory-file
 ├── tests/
 │   ├── test_logic.py            # unit tests for logic.py / sentinels.py
 │   ├── test_env_fake.py         # env tests against a fake Webots supervisor (+ tiny PPO run)
@@ -315,6 +337,8 @@ Edit it in the scene tree (left panel → `DEF AGENT E-puck` → `controllerArgs
 | `--run-name NAME` | `ppo_sentinel` | prefix for saved models and TensorBoard runs |
 | `--realtime` | off | train in real-time mode instead of fast mode |
 | `--fast` | off | run `check` / `eval` in fast mode (for headless evaluations) |
+| `--stochastic` | off | `eval`: sample the actions from the policy instead of always taking the mean action (used for stage 2) |
+| `--trajectory-file PATH` | – | `eval`: save every episode's robot and sentinel positions to a JSON file; draw it with `python tools/plot_trajectories.py PATH` (needs `matplotlib`) |
 | `--seed N` | 1000 | seed of the `eval` episodes: the same seed gives the same sentinel start points, so models can be compared fairly |
 | `--quit` | off | close Webots when finished (useful for headless runs) |
 | `--log-file PATH` | – | also write all output, errors included, to this file (useful when the Webots console is hidden, e.g. headless training) |
@@ -346,8 +370,19 @@ controllerArgs [ "--mode" "train" "--stage" "1" "--timesteps" "400000" "--ent-co
 controllerArgs [ "--mode" "eval" "--stage" "1" "--model" "models/stage1_final.zip" "--episodes" "20" ]
 ```
 At the end it prints the success, detection and timeout rates. The quickest way to watch a stage is
-to open its demo world (`worlds/stage0_demo.wbt`, `worlds/stage1_demo.wbt`), which already has these
+to open its demo world (`worlds/stage0_demo.wbt`, `worlds/stage1_demo.wbt`, `worlds/stage2_demo.wbt`), which already has these
 arguments.
+
+**5. Plot the trajectories** (like the [images above](#latest-results-stage-2-trajectories)). Evaluate with
+`--trajectory-file`, here in fast mode so it takes a minute:
+```
+controllerArgs [ "--mode" "eval" "--stage" "2" "--model" "models/stage2_final.zip" "--episodes" "20"
+                 "--stochastic" "--fast" "--trajectory-file" "logs/traj_stage2.json" ]
+```
+Then, in a terminal with the venv active (needs `matplotlib`, included in `requirements.txt`):
+```
+python tools/plot_trajectories.py logs/traj_stage2.json -o docs/stages/img/stage2_trajectories.png
+```
 
 Training automatically switches Webots to **fast mode**. For extra speed, turn off rendering
 (**View → Rendering**, or the eye button in the toolbar).
@@ -409,6 +444,7 @@ python -m pytest -v
 Results are documented per stage, together with the exact commands to reproduce them:
 - [Stage 0: fixed layout, no sentinel](docs/stages/stage-0.md#results)
 - [Stage 1: fixed patrol sentinel](docs/stages/stage-1.md#results)
+- [Stage 2: obstacles and three sentinels](docs/stages/stage-2.md#results)
 
 The trained models of finished stages are included in the repository (`models/stageN_final.zip`, ~185 KB
 each), so you can watch them without training.
@@ -447,9 +483,8 @@ The roadmap is the list of upcoming [project stages](docs/stages/README.md). Eac
 
 | Next stage | What it adds | Contract item |
 |---|---|---|
-| 2 | Random spawn, checkpoint and exit, so the robot **learns** to navigate instead of memorizing a route (probably with a fast 2D training simulator, keeping Webots for validation and demos) | Main goals; limitation "spawn and exit should be random" |
-| 3 | Several patrolling sentinels | Main goal: dynamic sentinel system |
-| 4 | Random interior walls; sentinels cannot see through them | Different environments (extra merit) |
+| 3 | Egocentric observation: the robot only knows what its sensors see (no absolute position, sentinels only when in view), so it learns reactions instead of a memorized route | Main goals; makes the next stages learnable |
+| 4 | Random spawn, checkpoint, exit and obstacles, so the robot **learns** to navigate instead of memorizing a route | Main goals; limitation "spawn and exit should be random" |
 | 5 | Several checkpoints and different exit points | General objective: "multiple checkpoints" |
 | 6 | Sentinels that follow the robot (scripted, then learned) | Extra merit: sentinels that chase / surround |
 | 7 | Several robots working together | Professor's suggestion (to be added to the contract) |
@@ -491,6 +526,6 @@ From the contract:
   hog a checkpoint or the exit**, which would make success impossible for the robot.
 
 Current implementation limitations:
-- Simulation only. Detection uses ground-truth poses and ignores line of sight.
+- Simulation only. Detection uses ground-truth poses; obstacles block the line of sight (stage 2), but the observation still gives the robot every sentinel, even hidden ones.
 - Sentinels are kinematic (no collisions with the robot).
 - A single room layout.

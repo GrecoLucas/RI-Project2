@@ -19,7 +19,9 @@ Examples (controllerArgs):
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import importlib.util
+import json
 import sys
 from pathlib import Path
 
@@ -47,6 +49,11 @@ def parse_args(argv):
     p.add_argument("--run-name", type=str, default="ppo_sentinel", help="prefix for saved models/logs")
     p.add_argument("--realtime", action="store_true", help="train in real-time instead of fast mode")
     p.add_argument("--fast", action="store_true", help="run check/eval in fast mode (headless evaluations)")
+    p.add_argument("--stochastic", action="store_true",
+                   help="eval: sample actions from the policy instead of always taking the mean action")
+    p.add_argument("--trajectory-file", type=str, default=None,
+                   help="eval: save every episode's robot/sentinel positions to this JSON file "
+                        "(plot it with tools/plot_trajectories.py)")
     p.add_argument("--seed", type=int, default=1000,
                    help="seed of the eval episodes (same seed -> same sentinel start points)")
     p.add_argument("--quit", action="store_true", help="quit Webots when done (useful for headless runs)")
@@ -133,18 +140,45 @@ def run_eval(env: SentinelEscapeEnv, args) -> None:
     if not args.model:
         raise SystemExit("[eval] --model is required")
     model = PPO.load(resolve(args.model), device="cpu")
+    if args.stochastic:
+        model.set_random_seed(args.seed)  # reproducible sampled actions
+        print("[eval] stochastic policy (sampled actions)")
     stats = {"success": 0, "detected": 0, "timeout": 0}
+    episodes = []
     for ep in range(args.episodes):
         obs, _ = env.reset(seed=args.seed if ep == 0 else None)
         done, total, info, trunc = False, 0.0, {}, False
+        robot_xy, sentinel_xy = [], []
+
+        def record():
+            xy, _ = env._robot_pose()
+            robot_xy.append([round(xy[0], 4), round(xy[1], 4)])
+            sentinel_xy.append([[round(v, 4) for v in s.position] for s in env.sentinels])
+
+        record()
         while not done:
-            action, _ = model.predict(obs, deterministic=True)
+            action, _ = model.predict(obs, deterministic=not args.stochastic)
             obs, r, term, trunc, info = env.step(action)
             total += r
             done = term or trunc
+            record()
         outcome = "success" if info["is_success"] else "detected" if info["detected"] else "timeout"
         stats[outcome] += 1
+        episodes.append({"episode": ep, "outcome": outcome, "steps": info["steps"], "return": round(total, 3),
+                         "checkpoint_reached": info["checkpoint_reached"], "robot": robot_xy,
+                         "sentinels": sentinel_xy})
         print(f"[eval] episode {ep}: {outcome:8s} return={total:.2f} steps={info['steps']}")
+    if args.trajectory_file:
+        out = resolve(args.trajectory_file)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        cfg = env.cfg
+        meta = {"model": args.model, "stage": args.stage, "stochastic": args.stochastic, "seed": args.seed,
+                "arena": dataclasses.asdict(cfg.arena),
+                "sentinels": {"routes": [r for r in cfg.sentinels.routes[:cfg.sentinels.num_sentinels]],
+                              "detection_range": cfg.sentinels.detection_range,
+                              "detection_half_angle": cfg.sentinels.detection_half_angle}}
+        out.write_text(json.dumps({"meta": meta, "episodes": episodes}), encoding="utf-8")
+        print(f"[eval] trajectories saved to {out}")
     n = max(1, args.episodes)
     print("[eval] " + "  ".join(f"{k}={v}/{n} ({100 * v / n:.0f}%)" for k, v in stats.items()))
 

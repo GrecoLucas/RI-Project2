@@ -6,15 +6,17 @@ pytest (see ``tests/test_logic.py``).
 
 from __future__ import annotations
 
+import heapq
 import math
 from dataclasses import dataclass
-from typing import Sequence, Tuple
+from typing import Optional, Sequence, Tuple
 
 import numpy as np
 
 from config import RewardConfig
 
 Vec2 = Tuple[float, float]
+Box = Tuple[float, float, float, float]  # centre x, centre y, size x, size y
 
 NUM_IR_SENSORS = 8
 IR_MAX_VALUE = 4096.0  # e-puck proximity sensors return roughly 0..4095
@@ -50,7 +52,7 @@ def in_fov_cone(
 ) -> bool:
     """True if ``target_xy`` lies inside the observer's vision cone.
 
-    Line-of-sight occlusion by obstacles is intentionally ignored for now.
+    Obstacles are ignored here; use ``can_see`` for the check with line of sight.
     """
     d = distance(observer_xy, target_xy)
     if d > max_range:
@@ -61,19 +63,120 @@ def in_fov_cone(
     return abs(wrap_angle(bearing - observer_heading)) <= half_angle
 
 
+def segment_hits_box(a: Vec2, b: Vec2, box: Box) -> bool:
+    """True if the segment a-b crosses the axis-aligned box (slab / Liang-Barsky test)."""
+    cx, cy, sx, sy = box
+    lo = (cx - sx / 2.0, cy - sy / 2.0)
+    hi = (cx + sx / 2.0, cy + sy / 2.0)
+    t0, t1 = 0.0, 1.0
+    for k in range(2):
+        d = b[k] - a[k]
+        if abs(d) < 1e-12:
+            if a[k] < lo[k] or a[k] > hi[k]:
+                return False
+            continue
+        ta, tb = (lo[k] - a[k]) / d, (hi[k] - a[k]) / d
+        if ta > tb:
+            ta, tb = tb, ta
+        t0, t1 = max(t0, ta), min(t1, tb)
+        if t0 > t1:
+            return False
+    return True
+
+
+def line_of_sight(a: Vec2, b: Vec2, obstacles: Optional[Sequence[Box]] = None) -> bool:
+    """True if no obstacle blocks the straight line between a and b."""
+    return not any(segment_hits_box(a, b, box) for box in (obstacles or ()))
+
+
+def can_see(
+    observer_xy: Vec2,
+    observer_heading: float,
+    target_xy: Vec2,
+    max_range: float,
+    half_angle: float,
+    obstacles: Optional[Sequence[Box]] = None,
+) -> bool:
+    """Vision cone check plus line of sight (obstacles hide the target)."""
+    return in_fov_cone(observer_xy, observer_heading, target_xy, max_range, half_angle) and line_of_sight(
+        observer_xy, target_xy, obstacles
+    )
+
+
+class PathDistance:
+    """Shortest-path distance to a goal that goes AROUND the obstacles.
+
+    Dijkstra on a 16-connected grid (``resolution`` metres per cell) where cells inside an
+    obstacle inflated by ``margin`` (about the robot radius) are blocked. Used for the
+    progress reward: moving around a wall counts as progress, unlike the straight-line distance.
+    """
+
+    def __init__(self, goal: Vec2, half_size: float, obstacles: Sequence[Box],
+                 resolution: float = 0.02, margin: float = 0.05):
+        self.half, self.res = half_size, resolution
+        n = self.n = int(round(2 * half_size / resolution))
+        centres = (np.arange(n) + 0.5) * resolution - half_size
+        xs, ys = np.meshgrid(centres, centres, indexing="ij")
+        blocked = np.zeros((n, n), dtype=bool)
+        for cx, cy, sx, sy in obstacles:
+            blocked |= (np.abs(xs - cx) <= sx / 2 + margin) & (np.abs(ys - cy) <= sy / 2 + margin)
+        self.blocked = blocked
+        dist = np.full((n, n), np.inf)
+        g = self._cell(goal)
+        dist[g] = 0.0
+        heap = [(0.0, g)]
+        # 16-connected moves (8 neighbours + knight moves): within ~3% of the true distance.
+        moves = [(dx, dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy]
+        moves += [(dx, dy) for dx in (-2, -1, 1, 2) for dy in (-2, -1, 1, 2) if abs(dx) != abs(dy)]
+        steps = [(dx, dy, resolution * math.hypot(dx, dy)) for dx, dy in moves]
+        while heap:
+            d, (i, j) = heapq.heappop(heap)
+            if d > dist[i, j]:
+                continue
+            for dx, dy, w in steps:
+                a, b = i + dx, j + dy
+                if not (0 <= a < n and 0 <= b < n) or blocked[a, b]:
+                    continue
+                if (abs(dx) == 2 or abs(dy) == 2) and blocked[i + dx // 2 if abs(dx) == 2 else i,
+                                                               j + dy // 2 if abs(dy) == 2 else j]:
+                    continue  # knight move must not jump over a blocked cell
+                if d + w < dist[a, b]:
+                    dist[a, b] = d + w
+                    heapq.heappush(heap, (d + w, (a, b)))
+        # Blocked cells (robot touching an obstacle): use the distance of the nearest free cell.
+        free = np.isfinite(dist)
+        if (~free).any() and free.any():
+            fi, fj = np.nonzero(free)
+            for i, j in zip(*np.nonzero(~free)):
+                k = np.argmin((fi - i) ** 2 + (fj - j) ** 2)
+                dist[i, j] = dist[fi[k], fj[k]] + resolution * math.hypot(fi[k] - i, fj[k] - j)
+        self.dist = dist
+        self.goal = goal
+
+    def _cell(self, xy: Vec2) -> Tuple[int, int]:
+        i = int((xy[0] + self.half) / self.res)
+        j = int((xy[1] + self.half) / self.res)
+        return min(max(i, 0), self.n - 1), min(max(j, 0), self.n - 1)
+
+    def __call__(self, xy: Vec2) -> float:
+        """Path distance from ``xy`` to the goal (never shorter than the straight line)."""
+        return max(float(self.dist[self._cell(xy)]), distance(xy, self.goal))
+
+
 def danger_level(
     observer_xy: Vec2,
     observer_heading: float,
     target_xy: Vec2,
     danger_range: float,
     danger_half_angle: float,
+    obstacles: Optional[Sequence[Box]] = None,
 ) -> float:
     """How close ``target_xy`` is to being seen, in [0, 1].
 
-    0 outside the (wide) danger cone, rising linearly to 1 at the observer.
+    0 outside the (wide) danger cone or behind an obstacle, rising linearly to 1 at the observer.
     """
-    if danger_range <= 0.0 or not in_fov_cone(observer_xy, observer_heading, target_xy,
-                                               danger_range, danger_half_angle):
+    if danger_range <= 0.0 or not can_see(observer_xy, observer_heading, target_xy,
+                                           danger_range, danger_half_angle, obstacles):
         return 0.0
     return max(0.0, 1.0 - distance(observer_xy, target_xy) / danger_range)
 

@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 from typing import List, Tuple
 
 Vec2 = Tuple[float, float]
+Box = Tuple[float, float, float, float]  # axis-aligned obstacle: centre x, centre y, size x, size y
 
 
 @dataclass
@@ -26,6 +27,10 @@ class ArenaConfig:
     exit: Vec2 = (0.75, 0.75)
     exit_radius: float = 0.12
     randomize_exit: bool = False  # TODO (final goal): random exit location
+    # Static obstacles (boxes) placed by the supervisor. They block the robot physically
+    # (its IR sensors see them) and block the sentinels' line of sight.
+    obstacles: List[Box] = field(default_factory=list)
+    obstacle_height: float = 0.10
 
 
 @dataclass
@@ -66,6 +71,9 @@ class RewardConfig:
     danger_penalty: float = 0.0
     danger_range: float = 0.70  # m
     danger_half_angle: float = math.radians(45.0)
+    # Progress is measured along the shortest path AROUND the obstacles instead of in a straight
+    # line, so going around a wall is rewarded. False (or no obstacles) -> straight-line distance.
+    path_progress: bool = False
 
 
 @dataclass
@@ -103,11 +111,24 @@ class PPOConfig:
 STAGES = {
     "0": "Fixed layout, no sentinel (intermediate goal 1)",
     "1": "Fixed layout + one sentinel on a fixed back-and-forth patrol, random start point (intermediate goal 2)",
+    "2": "Fixed layout + 3 obstacles that block the view + 3 sentinels on fixed patrols, random start points",
 }
 
 # Stage 1 patrol: back and forth across the middle of the room, crossing the
 # corridor between the checkpoint (0.6, -0.6) and the exit (0.75, 0.75).
 STAGE1_ROUTE: List[Vec2] = [(-0.3, 0.1), (0.9, 0.1)]
+
+# Stage 2: three obstacles and three sentinels.
+STAGE2_OBSTACLES: List[Box] = [
+    (0.00, -0.75, 0.10, 0.50),  # wall from the bottom edge: blocks the memorized route along the bottom
+    (0.35, 0.45, 0.50, 0.10),   # horizontal wall between the middle patrol and the exit
+    (-0.50, 0.35, 0.30, 0.30),  # block on the left side
+]
+STAGE2_ROUTES: List[List[Vec2]] = [
+    [(-0.3, 0.1), (0.9, 0.1)],    # the stage-1 patrol across the middle
+    [(0.25, -0.9), (0.25, -0.15)],  # vertical patrol on the way to the checkpoint
+    [(-0.6, 0.8), (0.3, 0.8)],    # top patrol, left of the exit
+]
 
 
 def make_stage_config(stage: str) -> EnvConfig:
@@ -121,6 +142,13 @@ def make_stage_config(stage: str) -> EnvConfig:
     elif stage == "1":
         cfg.sentinels.num_sentinels = 1
         cfg.sentinels.routes = [list(STAGE1_ROUTE)]
+        cfg.sentinels.random_start_phase = True
+        cfg.rewards.danger_penalty = -0.1
+    elif stage == "2":
+        cfg.arena.obstacles = list(STAGE2_OBSTACLES)
+        cfg.rewards.path_progress = True
+        cfg.sentinels.num_sentinels = 3
+        cfg.sentinels.routes = [list(r) for r in STAGE2_ROUTES]
         cfg.sentinels.random_start_phase = True
         cfg.rewards.danger_penalty = -0.1
     return cfg
