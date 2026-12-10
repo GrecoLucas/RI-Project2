@@ -1,0 +1,221 @@
+{
+  "validation": [
+    {
+      "name": "original_0",
+      "model": "original",
+      "scale": 0,
+      "episodes": 50,
+      "success": 3,
+      "detected": 12,
+      "timeout": 35,
+      "success_rate": 0.06,
+      "success_wilson_95": [
+        0.020614596364630478,
+        0.16217343370877002
+      ],
+      "successful_duration_mean_s": 49.77066666666667,
+      "successful_duration_median_s": 51.072,
+      "detected_by": {
+        "1": 9,
+        "0": 3
+      }
+    },
+    {
+      "name": "original_25",
+      "model": "original",
+      "scale": 0.25,
+      "episodes": 50,
+      "success": 12,
+      "detected": 16,
+      "timeout": 22,
+      "success_rate": 0.24,
+      "success_wilson_95": [
+        0.14297252401872207,
+        0.3741294937519236
+      ],
+      "successful_duration_mean_s": 48.074666666666666,
+      "successful_duration_median_s": 48.896,
+      "detected_by": {
+        "1": 15,
+        "0": 1
+      }
+    },
+    {
+      "name": "original_50",
+      "model": "original",
+      "scale": 0.5,
+      "episodes": 50,
+      "success": 17,
+      "detected": 30,
+      "timeout": 3,
+      "success_rate": 0.34,
+      "success_wilson_95": [
+        0.2243676963506106,
+        0.47846431458517147
+      ],
+      "successful_duration_mean_s": 43.403294117647064,
+      "successful_duration_median_s": 43.584,
+      "detected_by": {
+        "1": 29,
+        "0": 1
+      }
+    },
+    {
+      "name": "original_75",
+      "model": "original",
+      "scale": 0.75,
+      "episodes": 50,
+      "success": 17,
+      "detected": 33,
+      "timeout": 0,
+      "success_rate": 0.34,
+      "success_wilson_95": [
+        0.2243676963506106,
+        0.47846431458517147
+      ],
+      "successful_duration_mean_s": 36.871529411764705,
+      "successful_duration_median_s": 37.504,
+      "detected_by": {
+        "1": 32,
+        "0": 1
+      }
+    },
+    {
+      "name": "original_100",
+      "model": "original",
+      "scale": 1,
+      "episodes": 50,
+      "success": 25,
+      "detected": 25,
+      "timeout": 0,
+      "success_rate": 0.5,
+      "success_wilson_95": [
+        0.36644286412332855,
+        0.6335571358766714
+      ],
+      "successful_duration_mean_s": 30.63552,
+      "successful_duration_median_s": 29.248,
+      "detected_by": {
+        "0": 2,
+        "1": 23
+      }
+    },
+    {
+      "name": "vertical_0",
+      "model": "vertical",
+      "scale": 0,
+      "episodes": 50,
+      "success": 12,
+      "detected": 37,
+      "timeout": 1,
+      "success_rate": 0.24,
+      "success_wilson_95": [
+        0.14297252401872207,
+        0.3741294937519236
+      ],
+      "successful_duration_mean_s": 37.904,
+      "successful_duration_median_s": 39.04,
+      "detected_by": {
+        "1": 33,
+        "0": 4
+      }
+    },
+    {
+      "name": "vertical_25",
+      "model": "vertical",
+      "scale": 0.25,
+      "episodes": 50,
+      "success": 8,
+      "detected": 33,
+      "timeout": 9,
+      "success_rate": 0.16,
+      "success_wilson_95": [
+        0.08337321362087696,
+        0.2851448096176598
+      ],
+      "successful_duration_mean_s": 34.456,
+      "successful_duration_median_s": 33.6,
+      "detected_by": {
+        "1": 26,
+        "0": 7
+      }
+    },
+    {
+      "name": "vertical_50",
+      "model": "vertical",
+      "scale": 0.5,
+      "episodes": 50,
+      "success": 0,
+      "detected": 7,
+      "timeout": 43,
+      "success_rate": 0.0,
+      "success_wilson_95": [
+        0.0,
+        0.07135003417431873
+      ],
+      "successful_duration_mean_s": null,
+      "successful_duration_median_s": null,
+      "detected_by": {
+        "1": 7
+      }
+    },
+    {
+      "name": "vertical_75",
+      "model": "vertical",
+      "scale": 0.75,
+      "episodes": 50,
+      "success": 0,
+      "detected": 2,
+      "timeout": 48,
+      "success_rate": 0.0,
+      "success_wilson_95": [
+        0.0,
+        0.07135003417431873
+      ],
+      "successful_duration_mean_s": null,
+      "successful_duration_median_s": null,
+      "detected_by": {
+        "1": 2
+      }
+    },
+    {
+      "name": "vertical_100",
+      "model": "vertical",
+      "scale": 1,
+      "episodes": 50,
+      "success": 1,
+      "detected": 4,
+      "timeout": 45,
+      "success_rate": 0.02,
+      "success_wilson_95": [
+        0.0035391680889764604,
+        0.10495686471836953
+      ],
+      "successful_duration_mean_s": 73.664,
+      "successful_duration_median_s": 73.664,
+      "detected_by": {
+        "1": 4
+      }
+    }
+  ],
+  "selected": {
+    "name": "original_100",
+    "model": "original",
+    "scale": 1,
+    "episodes": 50,
+    "success": 25,
+    "detected": 25,
+    "timeout": 0,
+    "success_rate": 0.5,
+    "success_wilson_95": [
+      0.36644286412332855,
+      0.6335571358766714
+    ],
+    "successful_duration_mean_s": 30.63552,
+    "successful_duration_median_s": 29.248,
+    "detected_by": {
+      "0": 2,
+      "1": 23
+    }
+  }
+}

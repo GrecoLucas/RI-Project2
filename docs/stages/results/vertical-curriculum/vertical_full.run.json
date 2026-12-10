@@ -1,0 +1,36 @@
+{
+  "name": "vertical_full",
+  "controller_args": [
+    "--mode",
+    "train",
+    "--stage",
+    "2",
+    "--model",
+    "models/stage2_vertical_warmup_final.zip",
+    "--timesteps",
+    "400000",
+    "--ent-coef",
+    "0.005",
+    "--train-seed",
+    "0",
+    "--run-name",
+    "stage2_vertical",
+    "--fast",
+    "--quit",
+    "--log-file",
+    "/home/aqueiros_22/Secret\u00e1ria/RI-Project2/logs/vertical_curriculum/vertical_full.controller.log"
+  ],
+  "python": "/home/aqueiros_22/Secret\u00e1ria/RI-Project2/venv/bin/python",
+  "command": [
+    "/usr/local/bin/webots",
+    "--mode=fast",
+    "--no-rendering",
+    "--batch",
+    "--minimize",
+    "--stdout",
+    "--stderr",
+    "/home/aqueiros_22/Secret\u00e1ria/RI-Project2/worlds/_experiment_vertical_full.wbt"
+  ],
+  "status": "complete",
+  "elapsed_seconds": 466.0705980529965
+}

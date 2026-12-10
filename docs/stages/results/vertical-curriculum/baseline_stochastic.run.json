@@ -1,0 +1,38 @@
+{
+  "name": "baseline_stochastic",
+  "controller_args": [
+    "--mode",
+    "eval",
+    "--stage",
+    "2",
+    "--model",
+    "models/stage2_final.zip",
+    "--episodes",
+    "50",
+    "--eval-seeds",
+    "1000",
+    "2000",
+    "3000",
+    "4000",
+    "--results-file",
+    "logs/vertical_curriculum/baseline_stochastic.json",
+    "--stochastic",
+    "--fast",
+    "--quit",
+    "--log-file",
+    "/home/aqueiros_22/Secret\u00e1ria/RI-Project2/logs/vertical_curriculum/baseline_stochastic.controller.log"
+  ],
+  "python": "/home/aqueiros_22/Secret\u00e1ria/RI-Project2/venv/bin/python",
+  "command": [
+    "/usr/local/bin/webots",
+    "--mode=fast",
+    "--no-rendering",
+    "--batch",
+    "--minimize",
+    "--stdout",
+    "--stderr",
+    "/home/aqueiros_22/Secret\u00e1ria/RI-Project2/worlds/_experiment_baseline_stochastic.wbt"
+  ],
+  "status": "complete",
+  "elapsed_seconds": 54.0074162000019
+}

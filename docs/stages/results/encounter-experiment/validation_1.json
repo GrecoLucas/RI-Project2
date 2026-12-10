@@ -1,0 +1,4783 @@
+{
+  "meta": {
+    "stage": "2",
+    "stochastic": true,
+    "seed": 1000,
+    "seeds": [
+      18000,
+      19000
+    ],
+    "phase_sweep": null,
+    "control_period_s": 0.064,
+    "action_seed_protocol": "per_episode",
+    "versions": {
+      "gymnasium": "1.4.0",
+      "stable_baselines3": "2.9.2",
+      "torch": "2.15.0+cu132"
+    },
+    "arena": {
+      "half_size": 1.0,
+      "spawn": [
+        -0.8,
+        -0.8
+      ],
+      "spawn_heading": 0.0,
+      "encounter_start_probability": 0.0,
+      "randomize_spawn": false,
+      "checkpoint": [
+        0.6,
+        -0.6
+      ],
+      "checkpoint_radius": 0.1,
+      "exit": [
+        0.75,
+        0.75
+      ],
+      "exit_radius": 0.12,
+      "randomize_exit": false,
+      "obstacles": [
+        [
+          0.0,
+          -0.75,
+          0.1,
+          0.5
+        ],
+        [
+          0.35,
+          0.45,
+          0.5,
+          0.1
+        ],
+        [
+          -0.5,
+          0.35,
+          0.3,
+          0.3
+        ]
+      ],
+      "obstacle_height": 0.1
+    },
+    "config": {
+      "control_period_ms": 64,
+      "max_episode_steps": 1500,
+      "max_wheel_speed": 6.28,
+      "wall_ir_threshold": 0.2,
+      "arena": {
+        "half_size": 1.0,
+        "spawn": [
+          -0.8,
+          -0.8
+        ],
+        "spawn_heading": 0.0,
+        "encounter_start_probability": 0.0,
+        "randomize_spawn": false,
+        "checkpoint": [
+          0.6,
+          -0.6
+        ],
+        "checkpoint_radius": 0.1,
+        "exit": [
+          0.75,
+          0.75
+        ],
+        "exit_radius": 0.12,
+        "randomize_exit": false,
+        "obstacles": [
+          [
+            0.0,
+            -0.75,
+            0.1,
+            0.5
+          ],
+          [
+            0.35,
+            0.45,
+            0.5,
+            0.1
+          ],
+          [
+            -0.5,
+            0.35,
+            0.3,
+            0.3
+          ]
+        ],
+        "obstacle_height": 0.1
+      },
+      "sentinels": {
+        "num_sentinels": 3,
+        "max_sentinels": 3,
+        "speed": 0.08,
+        "detection_range": 0.4,
+        "detection_half_angle": 0.5235987755982988,
+        "routes": [
+          [
+            [
+              -0.3,
+              0.1
+            ],
+            [
+              0.9,
+              0.1
+            ]
+          ],
+          [
+            [
+              0.25,
+              -0.9
+            ],
+            [
+              0.25,
+              -0.15
+            ]
+          ],
+          [
+            [
+              -0.6,
+              0.8
+            ],
+            [
+              0.3,
+              0.8
+            ]
+          ]
+        ],
+        "random_start_phase": true,
+        "active_ids": null
+      },
+      "rewards": {
+        "progress_scale": 10.0,
+        "checkpoint_bonus": 10.0,
+        "exit_bonus": 25.0,
+        "detected_penalty": -25.0,
+        "wall_penalty": -0.5,
+        "step_penalty": -0.005,
+        "danger_penalty": -0.1,
+        "danger_range": 0.7,
+        "danger_half_angle": 0.7853981633974483,
+        "path_progress": true
+      }
+    },
+    "sentinels": {
+      "ids": [
+        0,
+        1,
+        2
+      ],
+      "routes": [
+        [
+          [
+            -0.3,
+            0.1
+          ],
+          [
+            0.9,
+            0.1
+          ]
+        ],
+        [
+          [
+            0.25,
+            -0.9
+          ],
+          [
+            0.25,
+            -0.15
+          ]
+        ],
+        [
+          [
+            -0.6,
+            0.8
+          ],
+          [
+            0.3,
+            0.8
+          ]
+        ]
+      ],
+      "detection_range": 0.4,
+      "detection_half_angle": 0.5235987755982988
+    },
+    "noise_scale": 1.0,
+    "model": "models/stage2_encounter_1305424_steps.zip",
+    "model_sha256": "1206596ba5657a0e9e293563d1f8af6b01907695cd29bacffa864e8391b53c9e"
+  },
+  "summary": {
+    "episodes": 100,
+    "success": 40,
+    "detected": 60,
+    "timeout": 0,
+    "success_rate": 0.4,
+    "success_wilson_95": [
+      0.3093997461136028,
+      0.4979992153815976
+    ],
+    "successful_duration_mean_s": 30.240000000000002,
+    "successful_duration_median_s": 27.456,
+    "detected_by": {
+      "1": 56,
+      "2": 1,
+      "0": 3
+    }
+  },
+  "by_seed": {
+    "18000": {
+      "episodes": 50,
+      "success": 24,
+      "detected": 26,
+      "timeout": 0,
+      "success_rate": 0.48,
+      "success_wilson_95": [
+        0.3479691239550571,
+        0.6148848774119157
+      ],
+      "successful_duration_mean_s": 30.240000000000002,
+      "successful_duration_median_s": 27.552,
+      "detected_by": {
+        "1": 24,
+        "2": 1,
+        "0": 1
+      }
+    },
+    "19000": {
+      "episodes": 50,
+      "success": 16,
+      "detected": 34,
+      "timeout": 0,
+      "success_rate": 0.32,
+      "success_wilson_95": [
+        0.20758044093999403,
+        0.45810557136276076
+      ],
+      "successful_duration_mean_s": 30.240000000000002,
+      "successful_duration_median_s": 27.392,
+      "detected_by": {
+        "1": 32,
+        "0": 2
+      }
+    }
+  },
+  "episodes": [
+    {
+      "episode": 0,
+      "seed": 18000,
+      "outcome": "success",
+      "steps": 464,
+      "return": 54.15407836767124,
+      "checkpoint_reached": true,
+      "detected_by": [],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            -0.2377892626327923,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.48812551527598613
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.4681684998315906,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.7813833094743449,
+        0.6363140980712368
+      ],
+      "path_length_m": 2.9932273429877965,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 173
+    },
+    {
+      "episode": 1,
+      "seed": 18000,
+      "outcome": "success",
+      "steps": 409,
+      "return": 55.56819527908604,
+      "checkpoint_reached": true,
+      "detected_by": [],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.09016968254287538,
+            0.1
+          ],
+          "heading": 3.141592653589793
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.6029253741966074
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            0.05989324619186148,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.8019771274236267,
+        0.6501768950037694
+      ],
+      "path_length_m": 2.8502284672114904,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 160
+    },
+    {
+      "episode": 2,
+      "seed": 18000,
+      "outcome": "detected",
+      "steps": 252,
+      "return": -18.82736367286718,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.018177322531259033,
+            0.1
+          ],
+          "heading": 3.141592653589793
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.4780731754612243
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.2973481162132304,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.17321239218765339,
+        -0.4059542707527351
+      ],
+      "path_length_m": 1.215747010496711,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 243
+    },
+    {
+      "episode": 3,
+      "seed": 18000,
+      "outcome": "success",
+      "steps": 499,
+      "return": 55.766623287045704,
+      "checkpoint_reached": true,
+      "detected_by": [],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.48174212462228494,
+            0.1
+          ],
+          "heading": 3.141592653589793
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.8096826907034864
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            0.004238204758622022,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.8380625128807087,
+        0.6763526793382114
+      ],
+      "path_length_m": 3.0746714547426692,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 218
+    },
+    {
+      "episode": 4,
+      "seed": 18000,
+      "outcome": "success",
+      "steps": 421,
+      "return": 38.42952346828482,
+      "checkpoint_reached": true,
+      "detected_by": [],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            -0.16563290477330755,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.19927589533950027
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            0.036633491989161715,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.8647711514743661,
+        0.7425322265865834
+      ],
+      "path_length_m": 3.034730238870097,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 129
+    },
+    {
+      "episode": 5,
+      "seed": 18000,
+      "outcome": "detected",
+      "steps": 218,
+      "return": -15.653054301449941,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.4440581782843363,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.5377500827532006
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.4305763808462725,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.2955729640460312,
+        -0.4134161322479165
+      ],
+      "path_length_m": 1.266319124234304,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 194
+    },
+    {
+      "episode": 6,
+      "seed": 18000,
+      "outcome": "detected",
+      "steps": 417,
+      "return": -20.583698492779575,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.8403613695539134,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.38438251782019217
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            0.27056580252284745,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.052992101302194373,
+        -0.4330063610221924
+      ],
+      "path_length_m": 1.0499261974931977,
+      "approach_slow_s": 12.672,
+      "approach_hidden_slow_s": 4.672,
+      "crossed_wall_step": null
+    },
+    {
+      "episode": 7,
+      "seed": 18000,
+      "outcome": "detected",
+      "steps": 167,
+      "return": -18.26373972639918,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            -0.0011298293309338625,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.7969072882903131
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.5615799001198537,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.24810486824676292,
+        -0.37590693602497055
+      ],
+      "path_length_m": 1.1846751524013988,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 148
+    },
+    {
+      "episode": 8,
+      "seed": 18000,
+      "outcome": "success",
+      "steps": 411,
+      "return": 57.666980673998935,
+      "checkpoint_reached": true,
+      "detected_by": [],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            -0.25709322513411526,
+            0.1
+          ],
+          "heading": 3.141592653589793
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.7977464196426653
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.06730149361990417,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.7735392528360145,
+        0.637236136846552
+      ],
+      "path_length_m": 2.9350637962994086,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 137
+    },
+    {
+      "episode": 9,
+      "seed": 18000,
+      "outcome": "success",
+      "steps": 438,
+      "return": 35.528066718895786,
+      "checkpoint_reached": true,
+      "detected_by": [],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            -0.07410649329444291,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.19145408552694318
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.1251162466217875,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.8688906284955656,
+        0.7388443322694901
+      ],
+      "path_length_m": 3.0831778107292656,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 129
+    },
+    {
+      "episode": 10,
+      "seed": 18000,
+      "outcome": "detected",
+      "steps": 149,
+      "return": -17.43238270813325,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            -0.034067771874566666,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.7619527220196596
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            0.0278623994388289,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.2313713274238015,
+        -0.33362156157448414
+      ],
+      "path_length_m": 1.140525138958713,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 132
+    },
+    {
+      "episode": 11,
+      "seed": 18000,
+      "outcome": "success",
+      "steps": 429,
+      "return": 55.26267094680885,
+      "checkpoint_reached": true,
+      "detected_by": [],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.15680609494270337,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.8584968477585966
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.1733171518329495,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.7172067343640213,
+        0.6395023718196379
+      ],
+      "path_length_m": 2.851529999259737,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 164
+    },
+    {
+      "episode": 12,
+      "seed": 18000,
+      "outcome": "detected",
+      "steps": 271,
+      "return": -18.35539893787877,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.33796489446652844,
+            0.1
+          ],
+          "heading": 3.141592653589793
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.3384137582972271
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.4763809232777843,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.21039774780387419,
+        -0.37520063499840417
+      ],
+      "path_length_m": 1.266326186450088,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 256
+    },
+    {
+      "episode": 13,
+      "seed": 18000,
+      "outcome": "success",
+      "steps": 389,
+      "return": 59.05439084137792,
+      "checkpoint_reached": true,
+      "detected_by": [],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.21048845590566073,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.6153782350260621
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            0.08546702412478363,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.7887025499205028,
+        0.6377095894350656
+      ],
+      "path_length_m": 2.8699268018085378,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 135
+    },
+    {
+      "episode": 14,
+      "seed": 18000,
+      "outcome": "detected",
+      "steps": 310,
+      "return": -40.958828411124514,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.5939256087510697,
+            0.1
+          ],
+          "heading": 3.141592653589793
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.43580760420037257
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.005616510285767484,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.23000407660529518,
+        -0.30850285020428453
+      ],
+      "path_length_m": 1.395189170348687,
+      "approach_slow_s": 5.696,
+      "approach_hidden_slow_s": 5.696,
+      "crossed_wall_step": 289
+    },
+    {
+      "episode": 15,
+      "seed": 18000,
+      "outcome": "success",
+      "steps": 420,
+      "return": 51.8762864883313,
+      "checkpoint_reached": true,
+      "detected_by": [],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            -0.10866874864140741,
+            0.1
+          ],
+          "heading": 3.141592653589793
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.6518753237983651
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.25216454933102234,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.7639709997581617,
+        0.6362264679419792
+      ],
+      "path_length_m": 2.940841798605894,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 145
+    },
+    {
+      "episode": 16,
+      "seed": 18000,
+      "outcome": "detected",
+      "steps": 286,
+      "return": -20.348330087197144,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.5383295762358689,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.34116749748318165
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.5890354447979871,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.16300779396823764,
+        -0.45682429133613306
+      ],
+      "path_length_m": 1.122165030020519,
+      "approach_slow_s": 3.712,
+      "approach_hidden_slow_s": 1.792,
+      "crossed_wall_step": 279
+    },
+    {
+      "episode": 17,
+      "seed": 18000,
+      "outcome": "detected",
+      "steps": 199,
+      "return": -25.610289137482688,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.14083167154139542,
+            0.1
+          ],
+          "heading": 3.141592653589793
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.16676365517587655
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            0.2673471869277488,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.08994124198976544,
+        -0.37039888509151114
+      ],
+      "path_length_m": 1.2036040195611257,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": null
+    },
+    {
+      "episode": 18,
+      "seed": 18000,
+      "outcome": "detected",
+      "steps": 199,
+      "return": -16.48942515134842,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            -0.2750828731589797,
+            0.1
+          ],
+          "heading": 3.141592653589793
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.6357748031767888
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.16850100372666893,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.21091263218489734,
+        -0.3398308518052713
+      ],
+      "path_length_m": 1.276945776633235,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 184
+    },
+    {
+      "episode": 19,
+      "seed": 18000,
+      "outcome": "detected",
+      "steps": 149,
+      "return": -15.56936840885623,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.7465130624517697,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.7332677367765154
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            0.03718814252012964,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.2049295298856312,
+        -0.4109210815830644
+      ],
+      "path_length_m": 1.1130364658131287,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 136
+    },
+    {
+      "episode": 20,
+      "seed": 18000,
+      "outcome": "detected",
+      "steps": 196,
+      "return": -18.13480942402955,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.008722776693695367,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.22420165476225773
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            0.08575340583250479,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.34477113039810237,
+        -0.33474999929595123
+      ],
+      "path_length_m": 1.3401948394086736,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 161
+    },
+    {
+      "episode": 21,
+      "seed": 18000,
+      "outcome": "detected",
+      "steps": 160,
+      "return": -19.4973688765007,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.3180436133682408,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.8335490664062003
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.5562313346647523,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.11177372414384457,
+        -0.43753965887939
+      ],
+      "path_length_m": 1.044454793301634,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 159
+    },
+    {
+      "episode": 22,
+      "seed": 18000,
+      "outcome": "detected",
+      "steps": 245,
+      "return": -17.502794386782526,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.12743319740240644,
+            0.1
+          ],
+          "heading": 3.141592653589793
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.5458891399727448
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.43319094397218666,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.18584543893099834,
+        -0.3981104157193531
+      ],
+      "path_length_m": 1.2189956985108987,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 234
+    },
+    {
+      "episode": 23,
+      "seed": 18000,
+      "outcome": "success",
+      "steps": 479,
+      "return": 40.41062264672127,
+      "checkpoint_reached": true,
+      "detected_by": [],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            -0.25575643073635357,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.5474794164683866
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.2113361356231213,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.7385073481891781,
+        0.6347236752557857
+      ],
+      "path_length_m": 3.1027080423454096,
+      "approach_slow_s": 0.064,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 179
+    },
+    {
+      "episode": 24,
+      "seed": 18000,
+      "outcome": "detected",
+      "steps": 287,
+      "return": -15.989098906772437,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.548734741202967,
+            0.1
+          ],
+          "heading": 3.141592653589793
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.18112960034216083
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            0.13288351446682634,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.3194427298340659,
+        -0.358196129767969
+      ],
+      "path_length_m": 1.42349034183047,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 259
+    },
+    {
+      "episode": 25,
+      "seed": 18000,
+      "outcome": "detected",
+      "steps": 192,
+      "return": -19.039802553792526,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            -0.1813663732616947,
+            0.1
+          ],
+          "heading": 3.141592653589793
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.31543422842231295
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.20103444053794933,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.15384406981331503,
+        -0.33230891859369915
+      ],
+      "path_length_m": 1.1975396517935735,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 184
+    },
+    {
+      "episode": 26,
+      "seed": 18000,
+      "outcome": "detected",
+      "steps": 305,
+      "return": -17.434296322392996,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.2294162192781487,
+            0.1
+          ],
+          "heading": 3.141592653589793
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.20940596918176257
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.3860537171612069,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.283704098912296,
+        -0.3407546601234409
+      ],
+      "path_length_m": 1.3359572594186837,
+      "approach_slow_s": 1.92,
+      "approach_hidden_slow_s": 1.92,
+      "crossed_wall_step": 281
+    },
+    {
+      "episode": 27,
+      "seed": 18000,
+      "outcome": "detected",
+      "steps": 158,
+      "return": -19.6109741688025,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            -0.14559793475424387,
+            0.1
+          ],
+          "heading": 3.141592653589793
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.22278404351722123
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.04682905302824075,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.144390366304641,
+        -0.3834756947591788
+      ],
+      "path_length_m": 1.1206064901803459,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 153
+    },
+    {
+      "episode": 28,
+      "seed": 18000,
+      "outcome": "detected",
+      "steps": 159,
+      "return": -15.492720558644129,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.13199713658392148,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.8364222826740467
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            0.06330678957385788,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.24255525718640214,
+        -0.26805423184324745
+      ],
+      "path_length_m": 1.1814357315193018,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 136
+    },
+    {
+      "episode": 29,
+      "seed": 18000,
+      "outcome": "detected",
+      "steps": 147,
+      "return": -16.569290257503393,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            -0.27889895494552935,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.6073094543468255
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            0.2627644632962952,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.17624939397294515,
+        -0.3112044533140912
+      ],
+      "path_length_m": 1.1036239103749923,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 137
+    },
+    {
+      "episode": 30,
+      "seed": 18000,
+      "outcome": "success",
+      "steps": 375,
+      "return": 58.02658360187364,
+      "checkpoint_reached": true,
+      "detected_by": [],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.22053639818729515,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.4597430605939468
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.525604993858959,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.7017518741787901,
+        0.6447482263338639
+      ],
+      "path_length_m": 2.7177833819806225,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 130
+    },
+    {
+      "episode": 31,
+      "seed": 18000,
+      "outcome": "success",
+      "steps": 562,
+      "return": 56.08750048345077,
+      "checkpoint_reached": true,
+      "detected_by": [],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.1451798344652474,
+            0.1
+          ],
+          "heading": 3.141592653589793
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.8537543463337463
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.4221617782742091,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.7209227221165405,
+        0.6382170198553253
+      ],
+      "path_length_m": 3.1418567044194368,
+      "approach_slow_s": 0.448,
+      "approach_hidden_slow_s": 0.448,
+      "crossed_wall_step": 241
+    },
+    {
+      "episode": 32,
+      "seed": 18000,
+      "outcome": "success",
+      "steps": 428,
+      "return": 25.574088967584967,
+      "checkpoint_reached": true,
+      "detected_by": [],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.39966196793230474,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.6672440731451023
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            0.17258330913722886,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.8469698189415596,
+        0.6896242052141002
+      ],
+      "path_length_m": 2.969330305518811,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 147
+    },
+    {
+      "episode": 33,
+      "seed": 18000,
+      "outcome": "detected",
+      "steps": 130,
+      "return": -16.17508392323717,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.06617858311650127,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.3311081054123064
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.2450543771799874,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.12823761237904888,
+        -0.42342565590858494
+      ],
+      "path_length_m": 1.0095661304808863,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 127
+    },
+    {
+      "episode": 34,
+      "seed": 18000,
+      "outcome": "success",
+      "steps": 470,
+      "return": 54.70903100443515,
+      "checkpoint_reached": true,
+      "detected_by": [],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            -0.19117572858498855,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.5969974893174276
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.26679177052637304,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.785459312697633,
+        0.6399542177826231
+      ],
+      "path_length_m": 3.0426027162246814,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 172
+    },
+    {
+      "episode": 35,
+      "seed": 18000,
+      "outcome": "detected",
+      "steps": 161,
+      "return": -17.071286749764774,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.6449629186899006,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.17295112954553402
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            0.2416347491740607,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.22260523545030514,
+        -0.4042084263211143
+      ],
+      "path_length_m": 1.136669291099361,
+      "approach_slow_s": 0.128,
+      "approach_hidden_slow_s": 0.128,
+      "crossed_wall_step": 146
+    },
+    {
+      "episode": 36,
+      "seed": 18000,
+      "outcome": "success",
+      "steps": 404,
+      "return": 39.99851559270091,
+      "checkpoint_reached": true,
+      "detected_by": [],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.40910451290625466,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.5127713707290692
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.5843949687405217,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.8639781209553831,
+        0.7171519621381179
+      ],
+      "path_length_m": 2.881423514814345,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 146
+    },
+    {
+      "episode": 37,
+      "seed": 18000,
+      "outcome": "success",
+      "steps": 432,
+      "return": 58.374185838302864,
+      "checkpoint_reached": true,
+      "detected_by": [],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.0317513198262484,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.5227346218165836
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            0.2068952649588076,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.8287428124079355,
+        0.667497887270166
+      ],
+      "path_length_m": 2.9726035815140865,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 129
+    },
+    {
+      "episode": 38,
+      "seed": 18000,
+      "outcome": "success",
+      "steps": 422,
+      "return": 58.47928554653724,
+      "checkpoint_reached": true,
+      "detected_by": [],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.02742794977275209,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.5960097305243304
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            0.1931936074516264,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.8013584796589639,
+        0.6455693289410294
+      ],
+      "path_length_m": 2.9273243448216966,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 132
+    },
+    {
+      "episode": 39,
+      "seed": 18000,
+      "outcome": "detected",
+      "steps": 636,
+      "return": 6.187678035275734,
+      "checkpoint_reached": true,
+      "detected_by": [
+        2
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.4143111416318931,
+            0.1
+          ],
+          "heading": 3.141592653589793
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.3864364458484155
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.026931910411802706,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.6484443201997273,
+        0.6436767837079806
+      ],
+      "path_length_m": 3.259984864803869,
+      "approach_slow_s": 0.064,
+      "approach_hidden_slow_s": 0.064,
+      "crossed_wall_step": 293
+    },
+    {
+      "episode": 40,
+      "seed": 18000,
+      "outcome": "success",
+      "steps": 539,
+      "return": 49.64660972631981,
+      "checkpoint_reached": true,
+      "detected_by": [],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.42838522935263496,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.4023012645039597
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.4093582818298175,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.8208732267033662,
+        0.6621713980338825
+      ],
+      "path_length_m": 2.84648054730616,
+      "approach_slow_s": 7.488,
+      "approach_hidden_slow_s": 7.488,
+      "crossed_wall_step": 295
+    },
+    {
+      "episode": 41,
+      "seed": 18000,
+      "outcome": "success",
+      "steps": 402,
+      "return": 58.30182575376264,
+      "checkpoint_reached": true,
+      "detected_by": [],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            -0.08702294608929664,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.31175428786161996
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.013487675905135721,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.8547993921713052,
+        0.6933599096707889
+      ],
+      "path_length_m": 2.912359560726813,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 130
+    },
+    {
+      "episode": 42,
+      "seed": 18000,
+      "outcome": "detected",
+      "steps": 367,
+      "return": -6.008197645780577,
+      "checkpoint_reached": true,
+      "detected_by": [
+        0
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.37531149996369295,
+            0.1
+          ],
+          "heading": 3.141592653589793
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.8653571733484452
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            0.24473765326299812,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.825101783071394,
+        0.1161960654657338
+      ],
+      "path_length_m": 2.3634515042984576,
+      "approach_slow_s": 0.064,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 173
+    },
+    {
+      "episode": 43,
+      "seed": 18000,
+      "outcome": "success",
+      "steps": 718,
+      "return": 53.92201532941483,
+      "checkpoint_reached": true,
+      "detected_by": [],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.7545092113976709,
+            0.1
+          ],
+          "heading": 3.141592653589793
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.5187781319264724
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.1234853541648882,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.7181876614009213,
+        0.6347872722653197
+      ],
+      "path_length_m": 3.168055160841616,
+      "approach_slow_s": 10.432,
+      "approach_hidden_slow_s": 10.112,
+      "crossed_wall_step": 327
+    },
+    {
+      "episode": 44,
+      "seed": 18000,
+      "outcome": "success",
+      "steps": 558,
+      "return": 52.950764492865346,
+      "checkpoint_reached": true,
+      "detected_by": [],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            -0.014408677201419917,
+            0.1
+          ],
+          "heading": 3.141592653589793
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.7755722676726361
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.39979749996643066,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.7353125602651077,
+        0.6388919662413498
+      ],
+      "path_length_m": 3.2677568820324687,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 225
+    },
+    {
+      "episode": 45,
+      "seed": 18000,
+      "outcome": "success",
+      "steps": 626,
+      "return": 55.127027151189,
+      "checkpoint_reached": true,
+      "detected_by": [],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.7634069961703064,
+            0.1
+          ],
+          "heading": 3.141592653589793
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.41761318233828126
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.4778875939663341,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.7735108721660412,
+        0.6388190056983515
+      ],
+      "path_length_m": 3.1715471609711496,
+      "approach_slow_s": 4.8,
+      "approach_hidden_slow_s": 4.8,
+      "crossed_wall_step": 289
+    },
+    {
+      "episode": 46,
+      "seed": 18000,
+      "outcome": "success",
+      "steps": 639,
+      "return": 54.43977865400841,
+      "checkpoint_reached": true,
+      "detected_by": [],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.4124876916351964,
+            0.1
+          ],
+          "heading": 3.141592653589793
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.4456729723498648
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.2744650133027547,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.7354015338720977,
+        0.6317866780362141
+      ],
+      "path_length_m": 3.2192438242192165,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 285
+    },
+    {
+      "episode": 47,
+      "seed": 18000,
+      "outcome": "success",
+      "steps": 406,
+      "return": 57.75679233704888,
+      "checkpoint_reached": true,
+      "detected_by": [],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            -0.1367108175043656,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.7651584259546425
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.45565849704779043,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.7377110223021338,
+        0.6365182324672597
+      ],
+      "path_length_m": 2.9133211960319225,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 134
+    },
+    {
+      "episode": 48,
+      "seed": 18000,
+      "outcome": "detected",
+      "steps": 255,
+      "return": -18.2579840541349,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.35779261250382277,
+            0.1
+          ],
+          "heading": 3.141592653589793
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.3806968305170618
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            0.02025384990908602,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.11757109891967961,
+        -0.4198425355057289
+      ],
+      "path_length_m": 1.176114122914417,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 253
+    },
+    {
+      "episode": 49,
+      "seed": 18000,
+      "outcome": "detected",
+      "steps": 179,
+      "return": -18.921757834415356,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.07947560092595846,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.26292611869335536
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.07606246592588872,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.12421738810399652,
+        -0.39596104988803404
+      ],
+      "path_length_m": 1.14379421280098,
+      "approach_slow_s": 0.064,
+      "approach_hidden_slow_s": 0.064,
+      "crossed_wall_step": 176
+    },
+    {
+      "episode": 0,
+      "seed": 19000,
+      "outcome": "success",
+      "steps": 592,
+      "return": 55.01620383647531,
+      "checkpoint_reached": true,
+      "detected_by": [],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.7983964005745174,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.459694967983362
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.5146982427458178,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.8226072874803699,
+        0.662351559954258
+      ],
+      "path_length_m": 3.022227920165672,
+      "approach_slow_s": 0.064,
+      "approach_hidden_slow_s": 0.064,
+      "crossed_wall_step": 307
+    },
+    {
+      "episode": 1,
+      "seed": 19000,
+      "outcome": "detected",
+      "steps": 168,
+      "return": -15.92152613089923,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            -0.18446740576815623,
+            0.1
+          ],
+          "heading": 3.141592653589793
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.7929877048485315
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.4583659551515034,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.25074251728691416,
+        -0.3681608630300966
+      ],
+      "path_length_m": 1.1947750961570385,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 148
+    },
+    {
+      "episode": 2,
+      "seed": 19000,
+      "outcome": "detected",
+      "steps": 171,
+      "return": -17.898997146231792,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.44807909417654807,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.8082932416192837
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            0.09801114082793239,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.22982098138374674,
+        -0.40425718586042675
+      ],
+      "path_length_m": 1.1885963578617569,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 154
+    },
+    {
+      "episode": 3,
+      "seed": 19000,
+      "outcome": "detected",
+      "steps": 191,
+      "return": -15.072078561947361,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.050558468752854135,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.15414280188028073
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            0.20962477723289602,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.43931105996256814,
+        -0.32566679012467165
+      ],
+      "path_length_m": 1.394582637041552,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 131
+    },
+    {
+      "episode": 4,
+      "seed": 19000,
+      "outcome": "success",
+      "steps": 413,
+      "return": 11.75399296736413,
+      "checkpoint_reached": true,
+      "detected_by": [],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.5676492809663676,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.6223842966777952
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.12900485981809068,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.8330161192203784,
+        0.6710648873265507
+      ],
+      "path_length_m": 2.933608226564671,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 129
+    },
+    {
+      "episode": 5,
+      "seed": 19000,
+      "outcome": "success",
+      "steps": 427,
+      "return": 57.58270731377624,
+      "checkpoint_reached": true,
+      "detected_by": [],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            -0.05297855553880393,
+            0.1
+          ],
+          "heading": 3.141592653589793
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.6923416730069528
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            0.24467248084483373,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.7803804312206543,
+        0.6410184180056158
+      ],
+      "path_length_m": 2.894452016500929,
+      "approach_slow_s": 0.128,
+      "approach_hidden_slow_s": 0.128,
+      "crossed_wall_step": 153
+    },
+    {
+      "episode": 6,
+      "seed": 19000,
+      "outcome": "success",
+      "steps": 658,
+      "return": 53.33091192230613,
+      "checkpoint_reached": true,
+      "detected_by": [],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.8571039521440836,
+            0.1
+          ],
+          "heading": 3.141592653589793
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.2805113073822635
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.187941510329186,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.7365448757810609,
+        0.6370072005707341
+      ],
+      "path_length_m": 3.1345160490500508,
+      "approach_slow_s": 5.888,
+      "approach_hidden_slow_s": 4.992,
+      "crossed_wall_step": 317
+    },
+    {
+      "episode": 7,
+      "seed": 19000,
+      "outcome": "success",
+      "steps": 656,
+      "return": 56.81679550499571,
+      "checkpoint_reached": true,
+      "detected_by": [],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.8898679357905617,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.2689195633629673
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            0.09839833540927012,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.8085253240233516,
+        0.6481510219501408
+      ],
+      "path_length_m": 3.068251450449871,
+      "approach_slow_s": 1.472,
+      "approach_hidden_slow_s": 1.472,
+      "crossed_wall_step": 360
+    },
+    {
+      "episode": 8,
+      "seed": 19000,
+      "outcome": "detected",
+      "steps": 262,
+      "return": -17.34900966300057,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.32361252843179533,
+            0.1
+          ],
+          "heading": 3.141592653589793
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.31329007657311414
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.24759682447070436,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.1816716206523785,
+        -0.3934031806486872
+      ],
+      "path_length_m": 1.204239037754277,
+      "approach_slow_s": 0.192,
+      "approach_hidden_slow_s": 0.192,
+      "crossed_wall_step": 248
+    },
+    {
+      "episode": 9,
+      "seed": 19000,
+      "outcome": "detected",
+      "steps": 281,
+      "return": -17.696796067500607,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.5602101873650386,
+            0.1
+          ],
+          "heading": 3.141592653589793
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.21582864652117525
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            0.2560331130547015,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.20377692112135634,
+        -0.3929157172363016
+      ],
+      "path_length_m": 1.2957511704248497,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 268
+    },
+    {
+      "episode": 10,
+      "seed": 19000,
+      "outcome": "detected",
+      "steps": 235,
+      "return": -20.826249526323824,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.04093474823357324,
+            0.1
+          ],
+          "heading": 3.141592653589793
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.4827704344631293
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.3030079351323973,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.17519927240394287,
+        -0.3159686780252226
+      ],
+      "path_length_m": 1.318680918346847,
+      "approach_slow_s": 0.064,
+      "approach_hidden_slow_s": 0.064,
+      "crossed_wall_step": 224
+    },
+    {
+      "episode": 11,
+      "seed": 19000,
+      "outcome": "detected",
+      "steps": 208,
+      "return": -18.246063067659673,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            -0.20489544105718693,
+            0.1
+          ],
+          "heading": 3.141592653589793
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.3353303857616501
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.5435742208709086,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.1330824504230684,
+        -0.39108090817190944
+      ],
+      "path_length_m": 1.138391065861221,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 204
+    },
+    {
+      "episode": 12,
+      "seed": 19000,
+      "outcome": "detected",
+      "steps": 155,
+      "return": -15.423526097772378,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.15306098645528232,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.8591495315862975
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            0.12792502636428343,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.23966958479726763,
+        -0.31510082218231933
+      ],
+      "path_length_m": 1.156563890571596,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 132
+    },
+    {
+      "episode": 13,
+      "seed": 19000,
+      "outcome": "detected",
+      "steps": 145,
+      "return": -15.655031552012124,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            -0.23387500204130707,
+            0.1
+          ],
+          "heading": 3.141592653589793
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.6112633455280515
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.23160593669524504,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.21308822125677454,
+        -0.3768812928495806
+      ],
+      "path_length_m": 1.1152793628884756,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 130
+    },
+    {
+      "episode": 14,
+      "seed": 19000,
+      "outcome": "detected",
+      "steps": 272,
+      "return": -19.749277855949785,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.67901458488231,
+            0.1
+          ],
+          "heading": 3.141592653589793
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.44814079442054433
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            0.1924637597310106,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.22223175308103796,
+        -0.3893824578939256
+      ],
+      "path_length_m": 1.3229834981033752,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 256
+    },
+    {
+      "episode": 15,
+      "seed": 19000,
+      "outcome": "detected",
+      "steps": 191,
+      "return": -18.141390394463613,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.31216861730692563,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.2718828926121589
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.06672143671336173,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.2521463441330775,
+        -0.3946176518814524
+      ],
+      "path_length_m": 1.2472868583955947,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 172
+    },
+    {
+      "episode": 16,
+      "seed": 19000,
+      "outcome": "detected",
+      "steps": 211,
+      "return": -16.314122513529515,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.08960843809643865,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.3557804053226924
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.21920855869338185,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.2714434961444234,
+        -0.37645527884052105
+      ],
+      "path_length_m": 1.3078082371401094,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 189
+    },
+    {
+      "episode": 17,
+      "seed": 19000,
+      "outcome": "detected",
+      "steps": 289,
+      "return": -16.59221155584845,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.44081860365775205,
+            0.1
+          ],
+          "heading": 3.141592653589793
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.17040119026652586
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.39383844141567886,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.2161675220732498,
+        -0.33714144754296776
+      ],
+      "path_length_m": 1.3065234091892624,
+      "approach_slow_s": 3.712,
+      "approach_hidden_slow_s": 3.712,
+      "crossed_wall_step": 273
+    },
+    {
+      "episode": 18,
+      "seed": 19000,
+      "outcome": "detected",
+      "steps": 234,
+      "return": -17.774036353778207,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            -0.12936241969647796,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.4521486652884791
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.5058648600355432,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.3677808391236118,
+        -0.36971137039900553
+      ],
+      "path_length_m": 1.3806964586587829,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 199
+    },
+    {
+      "episode": 19,
+      "seed": 19000,
+      "outcome": "success",
+      "steps": 403,
+      "return": 58.62491462445611,
+      "checkpoint_reached": true,
+      "detected_by": [],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            -0.048407930369667895,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.4484401299984674
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.42440188530187545,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.7381070180677262,
+        0.6381972261295638
+      ],
+      "path_length_m": 2.763052075672644,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 128
+    },
+    {
+      "episode": 20,
+      "seed": 19000,
+      "outcome": "detected",
+      "steps": 133,
+      "return": -17.139617575832656,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.10283419500191443,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.5390478371738209
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            0.2046504626529158,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.11291542321494283,
+        -0.3319790892617307
+      ],
+      "path_length_m": 1.036480403678245,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 131
+    },
+    {
+      "episode": 21,
+      "seed": 19000,
+      "outcome": "success",
+      "steps": 376,
+      "return": 59.46219663542546,
+      "checkpoint_reached": true,
+      "detected_by": [],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.41420070567399464,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.42982897151641736
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.2532117185565748,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.81256998170066,
+        0.6516036405195839
+      ],
+      "path_length_m": 2.77528599273239,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 132
+    },
+    {
+      "episode": 22,
+      "seed": 19000,
+      "outcome": "success",
+      "steps": 412,
+      "return": 55.6590853064849,
+      "checkpoint_reached": true,
+      "detected_by": [],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.1771657960761152,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.6217139289375702
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.21573149767327737,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.7087076232736086,
+        0.6447407645734877
+      ],
+      "path_length_m": 2.827177528272302,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 151
+    },
+    {
+      "episode": 23,
+      "seed": 19000,
+      "outcome": "success",
+      "steps": 412,
+      "return": 53.02537149494927,
+      "checkpoint_reached": true,
+      "detected_by": [],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.1807345766019698,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.7091954362790093
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.11240848903277223,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.7129337584873051,
+        0.6407944630364121
+      ],
+      "path_length_m": 2.8656885984456664,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 150
+    },
+    {
+      "episode": 24,
+      "seed": 19000,
+      "outcome": "detected",
+      "steps": 249,
+      "return": -16.5320989398993,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.5581634281821928,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.3794839902893995
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.3824253359265283,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.37567768080656844,
+        -0.42458596907037144
+      ],
+      "path_length_m": 1.3384018878124864,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 214
+    },
+    {
+      "episode": 25,
+      "seed": 19000,
+      "outcome": "success",
+      "steps": 431,
+      "return": 58.07773841202014,
+      "checkpoint_reached": true,
+      "detected_by": [],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            -0.09564747862839645,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.3378583499305724
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.2384166485943276,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.7405607365104433,
+        0.6322511388686022
+      ],
+      "path_length_m": 2.8181877115141187,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 132
+    },
+    {
+      "episode": 26,
+      "seed": 19000,
+      "outcome": "detected",
+      "steps": 188,
+      "return": -17.63311060942452,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            -0.14141000752134322,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.6892951802395234
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.4023282770403026,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.18623023764708746,
+        -0.3543893035262301
+      ],
+      "path_length_m": 1.176154080361091,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 175
+    },
+    {
+      "episode": 27,
+      "seed": 19000,
+      "outcome": "detected",
+      "steps": 471,
+      "return": 0.25420441846910435,
+      "checkpoint_reached": true,
+      "detected_by": [
+        0
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.8892562477893791,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.6267123211601348
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.1903911166164759,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.8141003475915666,
+        0.1433571731339574
+      ],
+      "path_length_m": 2.3893373853137185,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 285
+    },
+    {
+      "episode": 28,
+      "seed": 19000,
+      "outcome": "detected",
+      "steps": 188,
+      "return": -20.265583118832225,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            -0.20360908957889923,
+            0.1
+          ],
+          "heading": 3.141592653589793
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.2634851974161556
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.49893920821193266,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.15900335988101827,
+        -0.41472734283472323
+      ],
+      "path_length_m": 1.1510312114676684,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 181
+    },
+    {
+      "episode": 29,
+      "seed": 19000,
+      "outcome": "detected",
+      "steps": 138,
+      "return": -17.624358240963602,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.7336934148423269,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.4675529726419628
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            0.19522164038923034,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.12618294132032476,
+        -0.40272078827248925
+      ],
+      "path_length_m": 1.0311170337585949,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 135
+    },
+    {
+      "episode": 30,
+      "seed": 19000,
+      "outcome": "detected",
+      "steps": 176,
+      "return": -18.677982981779824,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.007895852414611049,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.541603965262084
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            0.06444702042798278,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.24897847258395037,
+        -0.3481377780836253
+      ],
+      "path_length_m": 1.2240500512848473,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 155
+    },
+    {
+      "episode": 31,
+      "seed": 19000,
+      "outcome": "success",
+      "steps": 473,
+      "return": 56.423016638184606,
+      "checkpoint_reached": true,
+      "detected_by": [],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            -0.0987085910045501,
+            0.1
+          ],
+          "heading": 3.141592653589793
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.4685507520052452
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.045388815838735885,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.7321107040352237,
+        0.6392197322933784
+      ],
+      "path_length_m": 3.0023845995441123,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 174
+    },
+    {
+      "episode": 32,
+      "seed": 19000,
+      "outcome": "detected",
+      "steps": 151,
+      "return": -18.028845364820143,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            -0.17612265485223355,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.27358313921009814
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            0.05323455852465342,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.1286157031879173,
+        -0.3737411604399396
+      ],
+      "path_length_m": 1.0855898434412339,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 147
+    },
+    {
+      "episode": 33,
+      "seed": 19000,
+      "outcome": "success",
+      "steps": 391,
+      "return": 57.71612429088651,
+      "checkpoint_reached": true,
+      "detected_by": [],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.003463981023756779,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.32619284130479564
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.5619778768016204,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.8092246792305224,
+        0.6463997782716949
+      ],
+      "path_length_m": 2.7987722143472715,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 133
+    },
+    {
+      "episode": 34,
+      "seed": 19000,
+      "outcome": "detected",
+      "steps": 430,
+      "return": -19.906995057127695,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.8133204173291951,
+            0.1
+          ],
+          "heading": 3.141592653589793
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.6292975635529366
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            0.2951477759553652,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.1828636171404016,
+        -0.3524552316105956
+      ],
+      "path_length_m": 1.290266074410143,
+      "approach_slow_s": 10.112,
+      "approach_hidden_slow_s": 10.112,
+      "crossed_wall_step": 418
+    },
+    {
+      "episode": 35,
+      "seed": 19000,
+      "outcome": "detected",
+      "steps": 135,
+      "return": -16.37725462485301,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.7741360887795636,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.791324351902194
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.3238696710898917,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.11758661045986142,
+        -0.43455350952557065
+      ],
+      "path_length_m": 1.015237361239968,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 133
+    },
+    {
+      "episode": 36,
+      "seed": 19000,
+      "outcome": "detected",
+      "steps": 301,
+      "return": -17.616903700107983,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.7658208416267606,
+            0.1
+          ],
+          "heading": 3.141592653589793
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.7473737203383166
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.4899118533668419,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.07947378722099584,
+        -0.40702456093347894
+      ],
+      "path_length_m": 1.1411619947833582,
+      "approach_slow_s": 1.984,
+      "approach_hidden_slow_s": 1.984,
+      "crossed_wall_step": null
+    },
+    {
+      "episode": 37,
+      "seed": 19000,
+      "outcome": "detected",
+      "steps": 178,
+      "return": -14.702791425222077,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.1217283653763449,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.16180924561067922
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.005573482474171609,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.3905313961566878,
+        -0.3769095879499092
+      ],
+      "path_length_m": 1.3234336405242628,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 134
+    },
+    {
+      "episode": 38,
+      "seed": 19000,
+      "outcome": "detected",
+      "steps": 370,
+      "return": -20.2310247652918,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.6727052328546498,
+            0.1
+          ],
+          "heading": 3.141592653589793
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.8407007971988539
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.07844659277159677,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.15350949520489873,
+        -0.3916713974490828
+      ],
+      "path_length_m": 1.1865983968100215,
+      "approach_slow_s": 8.064,
+      "approach_hidden_slow_s": 7.936,
+      "crossed_wall_step": 359
+    },
+    {
+      "episode": 39,
+      "seed": 19000,
+      "outcome": "detected",
+      "steps": 142,
+      "return": -17.844789965961645,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            -0.1325904215896496,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.3132086694243188
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            0.1694624969866857,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.05348480563975706,
+        -0.4130705730161623
+      ],
+      "path_length_m": 0.9992841732101324,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": null
+    },
+    {
+      "episode": 40,
+      "seed": 19000,
+      "outcome": "detected",
+      "steps": 196,
+      "return": -18.178313845142473,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            -0.14254946085284248,
+            0.1
+          ],
+          "heading": 3.141592653589793
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.7959088659404118
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.5005328109881717,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.19050712892440683,
+        -0.40879001055228903
+      ],
+      "path_length_m": 1.1789071684897385,
+      "approach_slow_s": 0.128,
+      "approach_hidden_slow_s": 0.128,
+      "crossed_wall_step": 185
+    },
+    {
+      "episode": 41,
+      "seed": 19000,
+      "outcome": "success",
+      "steps": 571,
+      "return": 56.502070463606685,
+      "checkpoint_reached": true,
+      "detected_by": [],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.5948755550861661,
+            0.1
+          ],
+          "heading": 3.141592653589793
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.5534598758943768
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.47711575215628615,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.7884529142822265,
+        0.6391798836414633
+      ],
+      "path_length_m": 3.1185456013702804,
+      "approach_slow_s": 5.5040000000000004,
+      "approach_hidden_slow_s": 5.5040000000000004,
+      "crossed_wall_step": 293
+    },
+    {
+      "episode": 42,
+      "seed": 19000,
+      "outcome": "success",
+      "steps": 391,
+      "return": 57.12375221013872,
+      "checkpoint_reached": true,
+      "detected_by": [],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.48505685157479134,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.627819389610434
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            0.2843880100062491,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.789656331079235,
+        0.6378032453680121
+      ],
+      "path_length_m": 2.806784758149453,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 131
+    },
+    {
+      "episode": 43,
+      "seed": 19000,
+      "outcome": "detected",
+      "steps": 304,
+      "return": -18.09567124755073,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.8218895279190098,
+            0.1
+          ],
+          "heading": 3.141592653589793
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.8300390485844851
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.11644140008103332,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.1599214268198525,
+        -0.3851525400309216
+      ],
+      "path_length_m": 1.2935337435274346,
+      "approach_slow_s": 0.448,
+      "approach_hidden_slow_s": 0.448,
+      "crossed_wall_step": 297
+    },
+    {
+      "episode": 44,
+      "seed": 19000,
+      "outcome": "detected",
+      "steps": 204,
+      "return": -18.640987766293332,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.12132294300280433,
+            0.1
+          ],
+          "heading": 3.141592653589793
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.15377382463179834
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            0.22309106849369575,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.1200490003266421,
+        -0.37821088091718535
+      ],
+      "path_length_m": 1.193792149530593,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 202
+    },
+    {
+      "episode": 45,
+      "seed": 19000,
+      "outcome": "detected",
+      "steps": 173,
+      "return": -15.330866920986455,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.45514073156300444,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.17174987206452197
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            0.22810978943901344,
+            0.8
+          ],
+          "heading": 3.141592653589793
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.3957480151938653,
+        -0.41799182368151433
+      ],
+      "path_length_m": 1.2882860941017615,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 132
+    },
+    {
+      "episode": 46,
+      "seed": 19000,
+      "outcome": "detected",
+      "steps": 513,
+      "return": 2.3421095524044055,
+      "checkpoint_reached": true,
+      "detected_by": [
+        0
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.6740995959968874,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.25420410677184235
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.4328078892710178,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.7690021324152533,
+        0.17036926425241597
+      ],
+      "path_length_m": 2.3435011419540257,
+      "approach_slow_s": 9.024000000000001,
+      "approach_hidden_slow_s": 5.888,
+      "crossed_wall_step": 319
+    },
+    {
+      "episode": 47,
+      "seed": 19000,
+      "outcome": "success",
+      "steps": 525,
+      "return": 38.402240032911806,
+      "checkpoint_reached": true,
+      "detected_by": [],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.4261284797728401,
+            0.1
+          ],
+          "heading": 3.141592653589793
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.17295133328515763
+          ],
+          "heading": -1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            0.07111022600678296,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.7698430511799185,
+        0.6374008988661329
+      ],
+      "path_length_m": 3.1349839193468303,
+      "approach_slow_s": 1.408,
+      "approach_hidden_slow_s": 1.408,
+      "crossed_wall_step": 242
+    },
+    {
+      "episode": 48,
+      "seed": 19000,
+      "outcome": "detected",
+      "steps": 226,
+      "return": -17.492022778321825,
+      "checkpoint_reached": false,
+      "detected_by": [
+        1
+      ],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.6916593304885694,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.4965777603851671
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            0.12644333828489074,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.3262984245443512,
+        -0.447815089444214
+      ],
+      "path_length_m": 1.3085151890989324,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 191
+    },
+    {
+      "episode": 49,
+      "seed": 19000,
+      "outcome": "success",
+      "steps": 429,
+      "return": 54.482443160881246,
+      "checkpoint_reached": true,
+      "detected_by": [],
+      "initial_sentinels": [
+        {
+          "id": 0,
+          "position": [
+            0.2914582743924797,
+            0.1
+          ],
+          "heading": 0.0
+        },
+        {
+          "id": 1,
+          "position": [
+            0.25,
+            -0.5106475457367253
+          ],
+          "heading": 1.5707963267948966
+        },
+        {
+          "id": 2,
+          "position": [
+            -0.21518604704065236,
+            0.8
+          ],
+          "heading": 0.0
+        }
+      ],
+      "phase": null,
+      "final_position": [
+        0.7879316475953033,
+        0.6363961710439331
+      ],
+      "path_length_m": 2.820327316542914,
+      "approach_slow_s": 0.0,
+      "approach_hidden_slow_s": 0.0,
+      "crossed_wall_step": 173
+    }
+  ]
+}

@@ -8,7 +8,7 @@ started as an extern controller (``webots-controller``).
 Modes:
     check  - random actions for a few episodes + Gymnasium API check (no training)
     train  - train PPO (optionally continue from --model)
-    eval   - run a trained model deterministically and print statistics
+    eval   - evaluate deterministic or sampled actions and save statistics
 
 Examples (controllerArgs):
     "--mode" "eval" "--stage" "1" "--model" "models/stage1_final.zip"
@@ -19,13 +19,11 @@ Examples (controllerArgs):
 from __future__ import annotations
 
 import argparse
-import dataclasses
+import hashlib
 import importlib.util
 import json
 import sys
 from pathlib import Path
-
-from controller import Supervisor  # provided by Webots
 
 from config import STAGES, EnvConfig, PPOConfig, make_stage_config
 from env import SentinelEscapeEnv, SimulationEnded
@@ -40,7 +38,14 @@ def parse_args(argv):
     p.add_argument("--mode", choices=["check", "train", "eval"], default="check")
     p.add_argument("--stage", choices=sorted(STAGES), default=None,
                    help="project stage preset (see docs/stages); without it the config.py defaults are used")
+    p.add_argument("--patrol-motion", choices=["gradual", "instant"], default="gradual",
+                   help="sentinel braking/turning profile; instant reproduces historical motion")
     p.add_argument("--sentinels", type=int, default=None, help="override number of active sentinels")
+    p.add_argument("--sentinel-ids", type=int, nargs="+", default=None,
+                   help="activate only these population IDs, preserving their observation slots")
+    p.add_argument("--encounter-start-probability", type=float, default=0.0, help="train Stage 2: fraction of local starts near the bottom-wall encounter")
+    p.add_argument("--checkpoint-every", type=int, default=25000, help="training steps between saved checkpoints")
+    p.add_argument("--train-seed", type=int, default=0, help="RNG seed for new/continued training")
     p.add_argument("--timesteps", type=int, default=None, help="override PPO total timesteps")
     p.add_argument("--ent-coef", type=float, default=None,
                    help="override PPO entropy coefficient (more exploration), also when continuing a model")
@@ -54,12 +59,33 @@ def parse_args(argv):
     p.add_argument("--trajectory-file", type=str, default=None,
                    help="eval: save every episode's robot/sentinel positions to this JSON file "
                         "(plot it with tools/plot_trajectories.py)")
+    p.add_argument("--noise-scale", type=float, default=None, help="eval: scale learned action standard deviation (0..1)")
     p.add_argument("--seed", type=int, default=1000,
                    help="seed of the eval episodes (same seed -> same sentinel start points)")
+    p.add_argument("--eval-seeds", type=int, nargs="+", default=None,
+                   help="evaluate --episodes per seed; save per-seed and pooled statistics")
+    p.add_argument("--results-file", type=str, default=None, help="compact evaluation JSON")
+    p.add_argument("--phase-sweep", type=int, default=None, metavar="SENTINEL_ID",
+                   help="sweep this sentinel's starting phase over --episodes; fix all others")
     p.add_argument("--quit", action="store_true", help="quit Webots when done (useful for headless runs)")
     p.add_argument("--log-file", type=str, default=None,
                    help="also write all output (incl. errors) to this file - useful for headless runs")
-    return p.parse_args(argv)
+    args = p.parse_args(argv)
+    if args.noise_scale is not None and not 0 <= args.noise_scale <= 1:
+        p.error("--noise-scale must be in [0, 1]")
+    if not 0 <= args.encounter_start_probability <= 1:
+        p.error("--encounter-start-probability must be in [0, 1]")
+    if args.encounter_start_probability and (args.mode != "train" or args.stage != "2"):
+        p.error("local encounter starts require --mode train --stage 2")
+    if args.checkpoint_every < 1:
+        p.error("--checkpoint-every must be positive")
+    if args.episodes < 1:
+        p.error("--episodes must be positive")
+    if args.sentinels is not None and args.sentinel_ids is not None:
+        p.error("use --sentinels or --sentinel-ids, not both")
+    if args.eval_seeds and len(set(args.eval_seeds)) != len(args.eval_seeds):
+        p.error("--eval-seeds must be distinct")
+    return args
 
 
 def resolve(path: str) -> Path:
@@ -90,7 +116,8 @@ def run_train(env: SentinelEscapeEnv, args, ppo_cfg: PPOConfig) -> None:
 
     MODELS_DIR.mkdir(exist_ok=True)
     LOGS_DIR.mkdir(exist_ok=True)
-    menv = Monitor(env, info_keywords=("is_success", "detected", "checkpoint_reached"))
+    menv = Monitor(env, filename=str(LOGS_DIR / f"{args.run_name}.monitor.csv"),
+                   info_keywords=("is_success", "detected", "checkpoint_reached", "encounter_start"))
 
     # TensorBoard is optional: without it SB3 would crash at learn(), so fall back to console logs.
     tb_log = str(LOGS_DIR)
@@ -102,7 +129,11 @@ def run_train(env: SentinelEscapeEnv, args, ppo_cfg: PPOConfig) -> None:
     if args.model:
         print(f"[train] continuing from {args.model}")
         model = PPO.load(resolve(args.model), env=menv, device=ppo_cfg.device, tensorboard_log=tb_log,
-                         ent_coef=ppo_cfg.ent_coef)
+                         ent_coef=ppo_cfg.ent_coef, seed=ppo_cfg.seed)
+        # A saved checkpoint also carries rolling episode statistics from its old task.
+        # Start fresh logs so early curriculum metrics describe this environment.
+        model.ep_info_buffer = None
+        model.ep_success_buffer = None
     else:
         model = PPO(
             "MlpPolicy",
@@ -140,47 +171,30 @@ def run_eval(env: SentinelEscapeEnv, args) -> None:
     if not args.model:
         raise SystemExit("[eval] --model is required")
     model = PPO.load(resolve(args.model), device="cpu")
-    if args.stochastic:
-        model.set_random_seed(args.seed)  # reproducible sampled actions
-        print("[eval] stochastic policy (sampled actions)")
-    stats = {"success": 0, "detected": 0, "timeout": 0}
-    episodes = []
-    for ep in range(args.episodes):
-        obs, _ = env.reset(seed=args.seed if ep == 0 else None)
-        done, total, info, trunc = False, 0.0, {}, False
-        robot_xy, sentinel_xy = [], []
+    from evaluation import evaluate
+    if args.noise_scale is not None:
+        import math
+        import torch
+        args.stochastic = args.noise_scale > 0
+        if 0 < args.noise_scale < 1:
+            with torch.no_grad():
+                model.policy.log_std.add_(math.log(args.noise_scale))
 
-        def record():
-            xy, _ = env._robot_pose()
-            robot_xy.append([round(xy[0], 4), round(xy[1], 4)])
-            sentinel_xy.append([[round(v, 4) for v in s.position] for s in env.sentinels])
-
-        record()
-        while not done:
-            action, _ = model.predict(obs, deterministic=not args.stochastic)
-            obs, r, term, trunc, info = env.step(action)
-            total += r
-            done = term or trunc
-            record()
-        outcome = "success" if info["is_success"] else "detected" if info["detected"] else "timeout"
-        stats[outcome] += 1
-        episodes.append({"episode": ep, "outcome": outcome, "steps": info["steps"], "return": round(total, 3),
-                         "checkpoint_reached": info["checkpoint_reached"], "robot": robot_xy,
-                         "sentinels": sentinel_xy})
-        print(f"[eval] episode {ep}: {outcome:8s} return={total:.2f} steps={info['steps']}")
-    if args.trajectory_file:
-        out = resolve(args.trajectory_file)
-        out.parent.mkdir(parents=True, exist_ok=True)
-        cfg = env.cfg
-        meta = {"model": args.model, "stage": args.stage, "stochastic": args.stochastic, "seed": args.seed,
-                "arena": dataclasses.asdict(cfg.arena),
-                "sentinels": {"routes": [r for r in cfg.sentinels.routes[:cfg.sentinels.num_sentinels]],
-                              "detection_range": cfg.sentinels.detection_range,
-                              "detection_half_angle": cfg.sentinels.detection_half_angle}}
-        out.write_text(json.dumps({"meta": meta, "episodes": episodes}), encoding="utf-8")
-        print(f"[eval] trajectories saved to {out}")
-    n = max(1, args.episodes)
-    print("[eval] " + "  ".join(f"{k}={v}/{n} ({100 * v / n:.0f}%)" for k, v in stats.items()))
+    data = evaluate(env, model, args)
+    data["meta"]["noise_scale"] = args.noise_scale
+    data["meta"]["model"] = args.model
+    data["meta"]["model_sha256"] = hashlib.sha256(resolve(args.model).read_bytes()).hexdigest()
+    for path, trajectories in ((args.results_file, False), (args.trajectory_file, True)):
+        if path:
+            out = resolve(path)
+            out.parent.mkdir(parents=True, exist_ok=True)
+            result = data if trajectories else {
+                **data, "episodes": [{k: v for k, v in ep.items()
+                                      if k not in ("robot", "sentinels", "sentinel_headings", "sentinel_states", "sentinel_speeds")}
+                                     for ep in data["episodes"]]}
+            out.write_text(json.dumps(result, indent=None if trajectories else 2), encoding="utf-8")
+            print(f"[eval] saved {out}", flush=True)
+    print("[eval] " + json.dumps(data["summary"]), flush=True)
 
 
 class _Tee:
@@ -200,6 +214,8 @@ class _Tee:
 
 
 def main() -> None:
+    from controller import Supervisor  # provided by Webots; CLI helpers remain testable
+
     args = parse_args(sys.argv[1:])
     if args.log_file:
         log_path = resolve(args.log_file)
@@ -213,6 +229,12 @@ def main() -> None:
     ppo_cfg = PPOConfig()
     if args.sentinels is not None:
         env_cfg.sentinels.num_sentinels = args.sentinels
+    if args.patrol_motion == "instant":
+        env_cfg.sentinels.slowdown_distance = 0.0
+    env_cfg.arena.encounter_start_probability = args.encounter_start_probability
+    env_cfg.sentinels.active_ids = args.sentinel_ids
+    ppo_cfg.seed = args.train_seed
+    ppo_cfg.checkpoint_every = args.checkpoint_every
     if args.ent_coef is not None:
         ppo_cfg.ent_coef = args.ent_coef
     if args.timesteps is not None:
@@ -226,7 +248,7 @@ def main() -> None:
     env = SentinelEscapeEnv(robot, env_cfg)
     stage_desc = f"{args.stage} ({STAGES[args.stage]})" if args.stage is not None else "none (config.py defaults)"
     print(f"[main] stage={stage_desc}")
-    print(f"[main] mode={args.mode} sentinels={env_cfg.sentinels.num_sentinels} "
+    print(f"[main] mode={args.mode} sentinel_ids={env.sentinel_ids} "
           f"random_start_phase={env_cfg.sentinels.random_start_phase} "
           f"obs_dim={env.observation_space.shape[0]}")
     try:

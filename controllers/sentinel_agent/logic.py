@@ -195,7 +195,7 @@ def build_observation(
     robot_heading: float,
     target_xy: Vec2,
     checkpoint_reached: bool,
-    sentinels: Sequence[Tuple[Vec2, float]],
+    sentinels: Sequence[Optional[Tuple[Vec2, float]]],
     max_sentinels: int,
     arena_half_size: float,
 ) -> np.ndarray:
@@ -227,7 +227,7 @@ def build_observation(
 
     # 5) sentinels (fixed number of slots, zero-padded)
     for i in range(max_sentinels):
-        if i < len(sentinels):
+        if i < len(sentinels) and sentinels[i] is not None:
             s_xy, s_heading = sentinels[i]
             sx, sy = to_robot_frame(robot_xy, robot_heading, s_xy)
             rel = wrap_angle(s_heading - robot_heading)

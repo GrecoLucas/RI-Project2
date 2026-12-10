@@ -1,0 +1,10 @@
+{
+  "True": {
+    "episodes": 652,
+    "success": 239
+  },
+  "False": {
+    "episodes": 441,
+    "success": 182
+  }
+}

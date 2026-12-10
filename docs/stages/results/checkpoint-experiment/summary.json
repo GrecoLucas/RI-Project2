@@ -1,0 +1,218 @@
+{
+  "validation": [
+    {
+      "model": "models/stage2_final.zip",
+      "summary": {
+        "episodes": 100,
+        "success": 44,
+        "detected": 56,
+        "timeout": 0,
+        "success_rate": 0.44,
+        "success_wilson_95": [
+          0.34671865400968327,
+          0.537720722887437
+        ],
+        "successful_duration_mean_s": 33.857454545454544,
+        "successful_duration_median_s": 32.544,
+        "detected_by": {
+          "1": 55,
+          "0": 1
+        }
+      }
+    },
+    {
+      "model": "models/stage2_checkpoint_1305424_steps.zip",
+      "summary": {
+        "episodes": 100,
+        "success": 47,
+        "detected": 53,
+        "timeout": 0,
+        "success_rate": 0.47,
+        "success_wilson_95": [
+          0.3751065198210374,
+          0.5671131686275227
+        ],
+        "successful_duration_mean_s": 33.77974468085107,
+        "successful_duration_median_s": 32.512,
+        "detected_by": {
+          "1": 52,
+          "0": 1
+        }
+      }
+    },
+    {
+      "model": "models/stage2_checkpoint_1355424_steps.zip",
+      "summary": {
+        "episodes": 100,
+        "success": 52,
+        "detected": 48,
+        "timeout": 0,
+        "success_rate": 0.52,
+        "success_wilson_95": [
+          0.4231640509017654,
+          0.6153561567991945
+        ],
+        "successful_duration_mean_s": 32.630153846153846,
+        "successful_duration_median_s": 30.688000000000002,
+        "detected_by": {
+          "1": 45,
+          "0": 3
+        }
+      }
+    },
+    {
+      "model": "models/stage2_checkpoint_1405424_steps.zip",
+      "summary": {
+        "episodes": 100,
+        "success": 46,
+        "detected": 54,
+        "timeout": 0,
+        "success_rate": 0.46,
+        "success_wilson_95": [
+          0.36560643853331865,
+          0.5573531460647615
+        ],
+        "successful_duration_mean_s": 32.64,
+        "successful_duration_median_s": 31.104,
+        "detected_by": {
+          "1": 53,
+          "0": 1
+        }
+      }
+    },
+    {
+      "model": "models/stage2_checkpoint_1455424_steps.zip",
+      "summary": {
+        "episodes": 100,
+        "success": 53,
+        "detected": 47,
+        "timeout": 0,
+        "success_rate": 0.53,
+        "success_wilson_95": [
+          0.4328868313724773,
+          0.6248934801789626
+        ],
+        "successful_duration_mean_s": 31.94445283018868,
+        "successful_duration_median_s": 30.400000000000002,
+        "detected_by": {
+          "1": 45,
+          "0": 2
+        }
+      }
+    },
+    {
+      "model": "models/stage2_checkpoint_1505424_steps.zip",
+      "summary": {
+        "episodes": 100,
+        "success": 45,
+        "detected": 55,
+        "timeout": 0,
+        "success_rate": 0.45,
+        "success_wilson_95": [
+          0.3561437510640346,
+          0.5475557296835656
+        ],
+        "successful_duration_mean_s": 29.61777777777778,
+        "successful_duration_median_s": 28.416,
+        "detected_by": {
+          "1": 45,
+          "0": 10
+        }
+      }
+    },
+    {
+      "model": "models/stage2_checkpoint_1555424_steps.zip",
+      "summary": {
+        "episodes": 100,
+        "success": 41,
+        "detected": 59,
+        "timeout": 0,
+        "success_rate": 0.41,
+        "success_wilson_95": [
+          0.31867157095664655,
+          0.5079874943890338
+        ],
+        "successful_duration_mean_s": 29.243317073170733,
+        "successful_duration_median_s": 28.48,
+        "detected_by": {
+          "1": 51,
+          "0": 8
+        }
+      }
+    },
+    {
+      "model": "models/stage2_checkpoint_final.zip",
+      "summary": {
+        "episodes": 100,
+        "success": 42,
+        "detected": 58,
+        "timeout": 0,
+        "success_rate": 0.42,
+        "success_wilson_95": [
+          0.327982249185113,
+          0.5179369200110473
+        ],
+        "successful_duration_mean_s": 30.218666666666667,
+        "successful_duration_median_s": 28.832,
+        "detected_by": {
+          "1": 50,
+          "0": 8
+        }
+      }
+    }
+  ],
+  "selected": {
+    "model": "models/stage2_checkpoint_1455424_steps.zip",
+    "summary": {
+      "episodes": 100,
+      "success": 53,
+      "detected": 47,
+      "timeout": 0,
+      "success_rate": 0.53,
+      "success_wilson_95": [
+        0.4328868313724773,
+        0.6248934801789626
+      ],
+      "successful_duration_mean_s": 31.94445283018868,
+      "successful_duration_median_s": 30.400000000000002,
+      "detected_by": {
+        "1": 45,
+        "0": 2
+      }
+    }
+  },
+  "holdout_selected": {
+    "episodes": 200,
+    "success": 90,
+    "detected": 110,
+    "timeout": 0,
+    "success_rate": 0.45,
+    "success_wilson_95": [
+      0.38263948633754313,
+      0.519245114254289
+    ],
+    "successful_duration_mean_s": 30.255644444444446,
+    "successful_duration_median_s": 29.184,
+    "detected_by": {
+      "1": 107,
+      "0": 3
+    }
+  },
+  "holdout_reference": {
+    "episodes": 200,
+    "success": 89,
+    "detected": 111,
+    "timeout": 0,
+    "success_rate": 0.445,
+    "success_wilson_95": [
+      0.3778048169746545,
+      0.5142682436763609
+    ],
+    "successful_duration_mean_s": 32.868674157303374,
+    "successful_duration_median_s": 30.912,
+    "detected_by": {
+      "1": 110,
+      "0": 1
+    }
+  }
+}

@@ -131,8 +131,20 @@ class SentinelEscapeEnv(gym.Env):
         self.robot = robot
         self.cfg = cfg or EnvConfig()
         a, s = self.cfg.arena, self.cfg.sentinels
-        if s.num_sentinels > s.max_sentinels:
-            raise ValueError("num_sentinels cannot exceed max_sentinels")
+        if not 0 <= s.num_sentinels <= s.max_sentinels:
+            raise ValueError("num_sentinels must be between 0 and max_sentinels")
+        if not 0 <= a.encounter_start_probability <= 1:
+            raise ValueError("encounter_start_probability must be in [0, 1]")
+        self.sentinel_ids = list(range(s.num_sentinels)) if s.active_ids is None else list(s.active_ids)
+        if (len(set(self.sentinel_ids)) != len(self.sentinel_ids)
+                or any(i < 0 or i >= s.num_sentinels for i in self.sentinel_ids)):
+            raise ValueError("active_ids must be distinct IDs in the configured sentinel population")
+        # Keep the full population's RNG draws, even when only a subset is active.
+        # Thus a given seed gives S1 the same starting phase in isolated/full runs.
+        self._population = [WaypointSentinel(s.routes[i % len(s.routes)], s.speed,
+                            slowdown_distance=s.slowdown_distance, turn_speed=s.turn_speed,
+                            stop_duration=s.stop_duration)
+                            for i in range(s.num_sentinels)]
 
         self.basic_ts = int(robot.getBasicTimeStep())
         self.control_ms = max(self.basic_ts, self.cfg.control_period_ms)
@@ -175,15 +187,14 @@ class SentinelEscapeEnv(gym.Env):
 
         self.sentinels: List[WaypointSentinel] = []
         self.sentinel_nodes = []
-        for i in range(s.num_sentinels):
-            route = s.routes[i % len(s.routes)]
-            self.sentinels.append(WaypointSentinel(route, s.speed))
+        for i in self.sentinel_ids:
+            self.sentinels.append(self._population[i])
             name = f"SENTINEL_{i}"
             self.sentinel_nodes.append(
                 self._ensure_node(name, sentinel_vrml(name, s.detection_range, s.detection_half_angle))
             )
         # Hide sentinels that exist in the world file but are not active.
-        for i in range(s.num_sentinels, s.max_sentinels):
+        for i in set(range(s.max_sentinels)) - set(self.sentinel_ids):
             node = robot.getFromDef(f"SENTINEL_{i}")
             if node is not None:
                 self._place_node(node, (0.0, 0.0), -5.0)
@@ -244,6 +255,12 @@ class SentinelEscapeEnv(gym.Env):
 
     def _spawn_pose(self) -> Tuple[Vec2, float]:
         a = self.cfg.arena
+        if a.encounter_start_probability > 0 and self.np_random.random() < a.encounter_start_probability:
+            # Approach from the hidden side of the bottom wall, before the checkpoint.
+            self.encounter_start = True
+            return (float(self.np_random.uniform(-0.35, -0.18)),
+                    float(self.np_random.uniform(-0.70, -0.48))), float(
+                        self.np_random.uniform(math.pi / 2 - 0.35, math.pi / 2 + 0.35))
         if a.randomize_spawn:
             # TODO (final goal): sample a free spot far from checkpoint/exit/sentinels.
             h = a.half_size - 0.15
@@ -253,32 +270,54 @@ class SentinelEscapeEnv(gym.Env):
 
     def _observe(self) -> np.ndarray:
         xy, heading = self._robot_pose()
+        slots = [None] * self.cfg.sentinels.max_sentinels
+        for i, s in zip(self.sentinel_ids, self.sentinels):
+            slots[i] = (s.position, s.heading)
         return build_observation(
             self._ir_values(),
             xy,
             heading,
             self.target,
             self.checkpoint_reached,
-            [(s.position, s.heading) for s in self.sentinels],
+            slots,
             self.cfg.sentinels.max_sentinels,
             self.cfg.arena.half_size,
         )
 
     def reset(self, *, seed: Optional[int] = None, options: Optional[Dict] = None):
         super().reset(seed=seed)
+        phases = (options or {}).get("sentinel_phases", {})
+        if any(i not in range(len(self._population)) or not 0 <= phase < 1
+               for i, phase in phases.items()):
+            raise ValueError("sentinel_phases maps population IDs to fractions in [0, 1)")
         self.left_motor.setVelocity(0.0)
         self.right_motor.setVelocity(0.0)
 
+        self.encounter_start = False
         spawn_xy, spawn_heading = self._spawn_pose()
         self.trans_field.setSFVec3f([spawn_xy[0], spawn_xy[1], self.spawn_z])
         self.rot_field.setSFRotation([0.0, 0.0, 1.0, spawn_heading])
         self.self_node.resetPhysics()
 
-        for sentinel in self.sentinels:
+        for i, sentinel in enumerate(self._population):
             start = 0.0
             if self.cfg.sentinels.random_start_phase:
                 start = float(self.np_random.uniform(0.0, sentinel.loop_length))
+            if i in phases:
+                start = phases[i] * sentinel.loop_length
             sentinel.reset(start)
+        if self.encounter_start:
+            # Only accept local starts outside every active vision cone.
+            for _ in range(100):
+                if not any(can_see(s.position, s.heading, spawn_xy,
+                                   self.cfg.sentinels.detection_range,
+                                   self.cfg.sentinels.detection_half_angle,
+                                   self.cfg.arena.obstacles) for s in self.sentinels):
+                    break
+                for sentinel in self._population:
+                    sentinel.reset(float(self.np_random.uniform(0, sentinel.loop_length)))
+            else:
+                raise RuntimeError("Could not sample a safe encounter start")
         self._sync_sentinel_nodes()
 
         self._sim_step()  # let Webots apply the new poses
@@ -287,7 +326,7 @@ class SentinelEscapeEnv(gym.Env):
         self.checkpoint_reached = False
         xy, _ = self._robot_pose()
         self.prev_target_dist = self._progress_dist(xy)
-        return self._observe(), {}
+        return self._observe(), {"encounter_start": self.encounter_start}
 
     def step(self, action):
         a = np.clip(np.asarray(action, dtype=np.float64), -1.0, 1.0)
@@ -315,10 +354,10 @@ class SentinelEscapeEnv(gym.Env):
         target_dist = self._progress_dist(xy)
         reached_exit = self.checkpoint_reached and distance(xy, self.target) <= arena.exit_radius
         walls = arena.obstacles
-        detected = any(
-            can_see(s.position, s.heading, xy, s_cfg.detection_range, s_cfg.detection_half_angle, walls)
-            for s in self.sentinels
-        )
+        detected_by = [i for i, s in zip(self.sentinel_ids, self.sentinels)
+                       if can_see(s.position, s.heading, xy, s_cfg.detection_range,
+                                  s_cfg.detection_half_angle, walls)]
+        detected = bool(detected_by)
         r_cfg = self.cfg.rewards
         danger = max(
             (danger_level(s.position, s.heading, xy, r_cfg.danger_range, r_cfg.danger_half_angle, walls)
@@ -343,6 +382,10 @@ class SentinelEscapeEnv(gym.Env):
         info = {
             "is_success": bool(reached_exit and not detected),
             "detected": bool(detected),
+            "detected_by": detected_by,
+            "detected_states": {str(i): s.state for i, s in zip(self.sentinel_ids, self.sentinels)
+                                if i in detected_by},
+            "encounter_start": self.encounter_start,
             "checkpoint_reached": bool(self.checkpoint_reached),
             "steps": self.steps,
         }

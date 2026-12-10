@@ -1,0 +1,220 @@
+{
+  "validation": [
+    {
+      "model": "models/stage2_final.zip",
+      "summary": {
+        "episodes": 100,
+        "success": 40,
+        "detected": 60,
+        "timeout": 0,
+        "success_rate": 0.4,
+        "success_wilson_95": [
+          0.3093997461136028,
+          0.4979992153815976
+        ],
+        "successful_duration_mean_s": 31.44,
+        "successful_duration_median_s": 29.344,
+        "detected_by": {
+          "1": 58,
+          "0": 2
+        }
+      }
+    },
+    {
+      "model": "models/stage2_encounter_1305424_steps.zip",
+      "summary": {
+        "episodes": 100,
+        "success": 40,
+        "detected": 60,
+        "timeout": 0,
+        "success_rate": 0.4,
+        "success_wilson_95": [
+          0.3093997461136028,
+          0.4979992153815976
+        ],
+        "successful_duration_mean_s": 30.240000000000002,
+        "successful_duration_median_s": 27.456,
+        "detected_by": {
+          "1": 56,
+          "2": 1,
+          "0": 3
+        }
+      }
+    },
+    {
+      "model": "models/stage2_encounter_1355424_steps.zip",
+      "summary": {
+        "episodes": 100,
+        "success": 43,
+        "detected": 57,
+        "timeout": 0,
+        "success_rate": 0.43,
+        "success_wilson_95": [
+          0.3373313900052838,
+          0.5278478830413564
+        ],
+        "successful_duration_mean_s": 33.18325581395349,
+        "successful_duration_median_s": 31.168,
+        "detected_by": {
+          "1": 54,
+          "0": 3
+        }
+      }
+    },
+    {
+      "model": "models/stage2_encounter_1405424_steps.zip",
+      "summary": {
+        "episodes": 100,
+        "success": 44,
+        "detected": 56,
+        "timeout": 0,
+        "success_rate": 0.44,
+        "success_wilson_95": [
+          0.34671865400968327,
+          0.537720722887437
+        ],
+        "successful_duration_mean_s": 34.64,
+        "successful_duration_median_s": 32.384,
+        "detected_by": {
+          "1": 53,
+          "0": 3
+        }
+      }
+    },
+    {
+      "model": "models/stage2_encounter_1455424_steps.zip",
+      "summary": {
+        "episodes": 100,
+        "success": 39,
+        "detected": 61,
+        "timeout": 0,
+        "success_rate": 0.39,
+        "success_wilson_95": [
+          0.300167219319702,
+          0.48797163832501844
+        ],
+        "successful_duration_mean_s": 36.56697435897436,
+        "successful_duration_median_s": 34.432,
+        "detected_by": {
+          "1": 57,
+          "0": 4
+        }
+      }
+    },
+    {
+      "model": "models/stage2_encounter_1505424_steps.zip",
+      "summary": {
+        "episodes": 100,
+        "success": 39,
+        "detected": 61,
+        "timeout": 0,
+        "success_rate": 0.39,
+        "success_wilson_95": [
+          0.300167219319702,
+          0.48797163832501844
+        ],
+        "successful_duration_mean_s": 32.06564102564103,
+        "successful_duration_median_s": 31.936,
+        "detected_by": {
+          "1": 54,
+          "0": 6,
+          "2": 1
+        }
+      }
+    },
+    {
+      "model": "models/stage2_encounter_1555424_steps.zip",
+      "summary": {
+        "episodes": 100,
+        "success": 43,
+        "detected": 56,
+        "timeout": 1,
+        "success_rate": 0.43,
+        "success_wilson_95": [
+          0.3373313900052838,
+          0.5278478830413564
+        ],
+        "successful_duration_mean_s": 36.01711627906977,
+        "successful_duration_median_s": 33.6,
+        "detected_by": {
+          "1": 55,
+          "0": 1
+        }
+      }
+    },
+    {
+      "model": "models/stage2_encounter_final.zip",
+      "summary": {
+        "episodes": 100,
+        "success": 39,
+        "detected": 59,
+        "timeout": 2,
+        "success_rate": 0.39,
+        "success_wilson_95": [
+          0.300167219319702,
+          0.48797163832501844
+        ],
+        "successful_duration_mean_s": 34.386051282051284,
+        "successful_duration_median_s": 32.832,
+        "detected_by": {
+          "1": 55,
+          "0": 4
+        }
+      }
+    }
+  ],
+  "selected": {
+    "model": "models/stage2_encounter_1405424_steps.zip",
+    "summary": {
+      "episodes": 100,
+      "success": 44,
+      "detected": 56,
+      "timeout": 0,
+      "success_rate": 0.44,
+      "success_wilson_95": [
+        0.34671865400968327,
+        0.537720722887437
+      ],
+      "successful_duration_mean_s": 34.64,
+      "successful_duration_median_s": 32.384,
+      "detected_by": {
+        "1": 53,
+        "0": 3
+      }
+    }
+  },
+  "holdout_selected": {
+    "episodes": 200,
+    "success": 76,
+    "detected": 124,
+    "timeout": 0,
+    "success_rate": 0.38,
+    "success_wilson_95": [
+      0.3155889366123922,
+      0.4489341048080049
+    ],
+    "successful_duration_mean_s": 35.05347368421053,
+    "successful_duration_median_s": 34.144000000000005,
+    "detected_by": {
+      "1": 120,
+      "0": 4
+    }
+  },
+  "holdout_reference": {
+    "episodes": 200,
+    "success": 78,
+    "detected": 122,
+    "timeout": 0,
+    "success_rate": 0.39,
+    "success_wilson_95": [
+      0.325082297194914,
+      0.45906382410711677
+    ],
+    "successful_duration_mean_s": 34.555076923076925,
+    "successful_duration_median_s": 34.56,
+    "detected_by": {
+      "1": 120,
+      "0": 2
+    }
+  }
+}

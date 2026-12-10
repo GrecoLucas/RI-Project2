@@ -11,6 +11,8 @@ models/*
 !models/stage1_final.zip
 !models/stage2_final.zip
 !models/stage2e_final.zip
+!models/stage2_vertical_warmup_final.zip
+!models/stage2_vertical_final.zip
 logs/
 
 # Webots
@@ -26,3 +28,12 @@ Thumbs.db
 
 # Temporary worlds for headless train/eval runs
 worlds/_*.wbt
+
+!models/stage2_checkpoint_best.zip
+!models/stage2_checkpoint_final.zip
+
+!models/stage2_encounter_best.zip
+!models/stage2_encounter_final.zip
+
+!models/stage2_gradual_best.zip
+!models/stage2_gradual_final.zip

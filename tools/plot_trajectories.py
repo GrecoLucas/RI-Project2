@@ -69,7 +69,8 @@ def draw_episode(ax, ep, meta, lw=1.5, alpha=1.0, detail=True):
         for i in range(len(ep["sentinels"][-1])):
             track = [step[i] for step in ep["sentinels"]]
             sx, sy = track[-1]
-            hd = math.degrees(heading(track, len(track) - 1))
+            hd = math.degrees(ep["sentinel_headings"][-1][i] if ep.get("sentinel_headings")
+                              else heading(track, len(track) - 1))
             ax.add_patch(Wedge((sx, sy), rng, hd - half, hd + half, color="#d62728", alpha=0.18, zorder=3))
             ax.plot(sx, sy, marker="o", color="#b00000", ms=5, zorder=6)
 

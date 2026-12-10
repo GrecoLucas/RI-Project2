@@ -1,0 +1,37 @@
+{
+  "name": "vertical_deterministic",
+  "controller_args": [
+    "--mode",
+    "eval",
+    "--stage",
+    "2",
+    "--model",
+    "models/stage2_vertical_final.zip",
+    "--episodes",
+    "50",
+    "--eval-seeds",
+    "1000",
+    "2000",
+    "3000",
+    "4000",
+    "--results-file",
+    "logs/vertical_curriculum/vertical_deterministic.json",
+    "--fast",
+    "--quit",
+    "--log-file",
+    "/home/aqueiros_22/Secret\u00e1ria/RI-Project2/logs/vertical_curriculum/vertical_deterministic.controller.log"
+  ],
+  "python": "/home/aqueiros_22/Secret\u00e1ria/RI-Project2/venv/bin/python",
+  "command": [
+    "/usr/local/bin/webots",
+    "--mode=fast",
+    "--no-rendering",
+    "--batch",
+    "--minimize",
+    "--stdout",
+    "--stderr",
+    "/home/aqueiros_22/Secret\u00e1ria/RI-Project2/worlds/_experiment_vertical_deterministic.wbt"
+  ],
+  "status": "complete",
+  "elapsed_seconds": 72.00841252499959
+}

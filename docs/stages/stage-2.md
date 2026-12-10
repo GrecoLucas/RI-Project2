@@ -152,6 +152,11 @@ episodes it waits behind the wall (hidden by the line of sight) before going (e.
 - Obstacles are axis-aligned boxes.
 
 ## What comes next
+
+Follow-up completed: [vertical-sentinel curriculum experiment](stage-2-vertical-curriculum.md).
+It improved deterministic navigation but degraded stochastic performance; the
+original Stage 2 model remains the reference. The report includes 200-episode
+evaluations per model/mode, phase diagnostics and the next proposed experiment.
 - **Egocentric observation** (Xavier's idea): the robot only knows what its sensors see (no absolute
   position; a sentinel is only observed when in view). It should learn *reactions* to sentinels
   instead of a memorized sequence of actions.

@@ -21,6 +21,7 @@ class ArenaConfig:
     half_size: float = 1.0  # RectangleArena floorSize 2 x 2 -> walls at +-1.0 m
     spawn: Vec2 = (-0.8, -0.8)
     spawn_heading: float = 0.0  # radians, 0 = facing +x
+    encounter_start_probability: float = 0.0  # training-only Stage 2 spawn mixture
     randomize_spawn: bool = False  # TODO (final goal): random spawn location
     checkpoint: Vec2 = (0.6, -0.6)
     checkpoint_radius: float = 0.10
@@ -40,7 +41,10 @@ class SentinelConfig:
     # Size of the observation slots reserved for sentinels. Keep it fixed so a
     # policy trained with 0 sentinels can keep training with 1, 2, ... sentinels.
     max_sentinels: int = 3
-    speed: float = 0.08  # m/s along the patrol route
+    speed: float = 0.08  # m/s maximum along the patrol route
+    slowdown_distance: float = 0.12  # m to brake (also used to accelerate after turning)
+    turn_speed: float = math.radians(60.0)  # rad/s: a U-turn takes 3 seconds
+    stop_duration: float = 0.3  # seconds at rest before turning
     detection_range: float = 0.40  # m
     detection_half_angle: float = math.radians(30.0)  # half of the field of view
     # One looping patrol route per sentinel (sentinel i uses routes[i % len(routes)]).
@@ -54,6 +58,8 @@ class SentinelConfig:
     # If True, each episode a sentinel starts at a random point of its route, so the
     # robot cannot memorize *when* the sentinel passes (the route itself stays fixed).
     random_start_phase: bool = False
+    # Optional subset of the existing sentinel IDs; observation slots stay fixed.
+    active_ids: List[int] | None = None
 
 
 @dataclass

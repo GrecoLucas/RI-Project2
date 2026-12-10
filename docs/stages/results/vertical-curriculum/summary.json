@@ -1,0 +1,1663 @@
+{
+  "baseline_stochastic": {
+    "meta": {
+      "stage": "2",
+      "stochastic": true,
+      "seeds": [
+        1000,
+        2000,
+        3000,
+        4000
+      ],
+      "phase_sweep": null,
+      "control_period_s": 0.064,
+      "action_seed_protocol": "per_episode",
+      "versions": {
+        "gymnasium": "1.4.0",
+        "stable_baselines3": "2.9.2",
+        "torch": "2.15.0+cu132"
+      },
+      "arena": {
+        "half_size": 1.0,
+        "spawn": [
+          -0.8,
+          -0.8
+        ],
+        "spawn_heading": 0.0,
+        "randomize_spawn": false,
+        "checkpoint": [
+          0.6,
+          -0.6
+        ],
+        "checkpoint_radius": 0.1,
+        "exit": [
+          0.75,
+          0.75
+        ],
+        "exit_radius": 0.12,
+        "randomize_exit": false,
+        "obstacles": [
+          [
+            0.0,
+            -0.75,
+            0.1,
+            0.5
+          ],
+          [
+            0.35,
+            0.45,
+            0.5,
+            0.1
+          ],
+          [
+            -0.5,
+            0.35,
+            0.3,
+            0.3
+          ]
+        ],
+        "obstacle_height": 0.1
+      },
+      "config": {
+        "control_period_ms": 64,
+        "max_episode_steps": 1500,
+        "max_wheel_speed": 6.28,
+        "wall_ir_threshold": 0.2,
+        "arena": {
+          "half_size": 1.0,
+          "spawn": [
+            -0.8,
+            -0.8
+          ],
+          "spawn_heading": 0.0,
+          "randomize_spawn": false,
+          "checkpoint": [
+            0.6,
+            -0.6
+          ],
+          "checkpoint_radius": 0.1,
+          "exit": [
+            0.75,
+            0.75
+          ],
+          "exit_radius": 0.12,
+          "randomize_exit": false,
+          "obstacles": [
+            [
+              0.0,
+              -0.75,
+              0.1,
+              0.5
+            ],
+            [
+              0.35,
+              0.45,
+              0.5,
+              0.1
+            ],
+            [
+              -0.5,
+              0.35,
+              0.3,
+              0.3
+            ]
+          ],
+          "obstacle_height": 0.1
+        },
+        "sentinels": {
+          "num_sentinels": 3,
+          "max_sentinels": 3,
+          "speed": 0.08,
+          "detection_range": 0.4,
+          "detection_half_angle": 0.5235987755982988,
+          "routes": [
+            [
+              [
+                -0.3,
+                0.1
+              ],
+              [
+                0.9,
+                0.1
+              ]
+            ],
+            [
+              [
+                0.25,
+                -0.9
+              ],
+              [
+                0.25,
+                -0.15
+              ]
+            ],
+            [
+              [
+                -0.6,
+                0.8
+              ],
+              [
+                0.3,
+                0.8
+              ]
+            ]
+          ],
+          "random_start_phase": true,
+          "active_ids": null
+        },
+        "rewards": {
+          "progress_scale": 10.0,
+          "checkpoint_bonus": 10.0,
+          "exit_bonus": 25.0,
+          "detected_penalty": -25.0,
+          "wall_penalty": -0.5,
+          "step_penalty": -0.005,
+          "danger_penalty": -0.1,
+          "danger_range": 0.7,
+          "danger_half_angle": 0.7853981633974483,
+          "path_progress": true
+        }
+      },
+      "sentinels": {
+        "ids": [
+          0,
+          1,
+          2
+        ],
+        "routes": [
+          [
+            [
+              -0.3,
+              0.1
+            ],
+            [
+              0.9,
+              0.1
+            ]
+          ],
+          [
+            [
+              0.25,
+              -0.9
+            ],
+            [
+              0.25,
+              -0.15
+            ]
+          ],
+          [
+            [
+              -0.6,
+              0.8
+            ],
+            [
+              0.3,
+              0.8
+            ]
+          ]
+        ],
+        "detection_range": 0.4,
+        "detection_half_angle": 0.5235987755982988
+      },
+      "model": "models/stage2_final.zip",
+      "model_sha256": "296a27fbd3b0d97db1700d5675de8d0daf4f05334c43b34609197f019bd2d95b"
+    },
+    "summary": {
+      "episodes": 200,
+      "success": 90,
+      "detected": 110,
+      "timeout": 0,
+      "success_rate": 0.45,
+      "success_wilson_95": [
+        0.38263948633754313,
+        0.519245114254289
+      ],
+      "successful_duration_mean_s": 32.40817777777778,
+      "successful_duration_median_s": 30.144000000000002,
+      "detected_by": {
+        "1": 108,
+        "0": 2
+      }
+    },
+    "by_seed": {
+      "1000": {
+        "episodes": 50,
+        "success": 14,
+        "detected": 36,
+        "timeout": 0,
+        "success_rate": 0.28,
+        "success_wilson_95": [
+          0.17474014357680362,
+          0.4166538714598967
+        ],
+        "successful_duration_mean_s": 32.352000000000004,
+        "successful_duration_median_s": 31.328000000000003,
+        "detected_by": {
+          "1": 35,
+          "0": 1
+        }
+      },
+      "2000": {
+        "episodes": 50,
+        "success": 24,
+        "detected": 26,
+        "timeout": 0,
+        "success_rate": 0.48,
+        "success_wilson_95": [
+          0.3479691239550571,
+          0.6148848774119157
+        ],
+        "successful_duration_mean_s": 34.474666666666664,
+        "successful_duration_median_s": 35.52,
+        "detected_by": {
+          "1": 26
+        }
+      },
+      "3000": {
+        "episodes": 50,
+        "success": 29,
+        "detected": 21,
+        "timeout": 0,
+        "success_rate": 0.58,
+        "success_wilson_95": [
+          0.4423319668777783,
+          0.7062520276543307
+        ],
+        "successful_duration_mean_s": 32.379586206896555,
+        "successful_duration_median_s": 30.144000000000002,
+        "detected_by": {
+          "1": 21
+        }
+      },
+      "4000": {
+        "episodes": 50,
+        "success": 23,
+        "detected": 27,
+        "timeout": 0,
+        "success_rate": 0.46,
+        "success_wilson_95": [
+          0.3296943460178263,
+          0.5960136567161192
+        ],
+        "successful_duration_mean_s": 30.32208695652174,
+        "successful_duration_median_s": 27.776,
+        "detected_by": {
+          "1": 26,
+          "0": 1
+        }
+      }
+    }
+  },
+  "baseline_deterministic": {
+    "meta": {
+      "stage": "2",
+      "stochastic": false,
+      "seed": 1000,
+      "seeds": [
+        1000,
+        2000,
+        3000,
+        4000
+      ],
+      "phase_sweep": null,
+      "control_period_s": 0.064,
+      "action_seed_protocol": "per_episode",
+      "versions": {
+        "gymnasium": "1.4.0",
+        "stable_baselines3": "2.9.2",
+        "torch": "2.15.0+cu132"
+      },
+      "arena": {
+        "half_size": 1.0,
+        "spawn": [
+          -0.8,
+          -0.8
+        ],
+        "spawn_heading": 0.0,
+        "randomize_spawn": false,
+        "checkpoint": [
+          0.6,
+          -0.6
+        ],
+        "checkpoint_radius": 0.1,
+        "exit": [
+          0.75,
+          0.75
+        ],
+        "exit_radius": 0.12,
+        "randomize_exit": false,
+        "obstacles": [
+          [
+            0.0,
+            -0.75,
+            0.1,
+            0.5
+          ],
+          [
+            0.35,
+            0.45,
+            0.5,
+            0.1
+          ],
+          [
+            -0.5,
+            0.35,
+            0.3,
+            0.3
+          ]
+        ],
+        "obstacle_height": 0.1
+      },
+      "config": {
+        "control_period_ms": 64,
+        "max_episode_steps": 1500,
+        "max_wheel_speed": 6.28,
+        "wall_ir_threshold": 0.2,
+        "arena": {
+          "half_size": 1.0,
+          "spawn": [
+            -0.8,
+            -0.8
+          ],
+          "spawn_heading": 0.0,
+          "randomize_spawn": false,
+          "checkpoint": [
+            0.6,
+            -0.6
+          ],
+          "checkpoint_radius": 0.1,
+          "exit": [
+            0.75,
+            0.75
+          ],
+          "exit_radius": 0.12,
+          "randomize_exit": false,
+          "obstacles": [
+            [
+              0.0,
+              -0.75,
+              0.1,
+              0.5
+            ],
+            [
+              0.35,
+              0.45,
+              0.5,
+              0.1
+            ],
+            [
+              -0.5,
+              0.35,
+              0.3,
+              0.3
+            ]
+          ],
+          "obstacle_height": 0.1
+        },
+        "sentinels": {
+          "num_sentinels": 3,
+          "max_sentinels": 3,
+          "speed": 0.08,
+          "detection_range": 0.4,
+          "detection_half_angle": 0.5235987755982988,
+          "routes": [
+            [
+              [
+                -0.3,
+                0.1
+              ],
+              [
+                0.9,
+                0.1
+              ]
+            ],
+            [
+              [
+                0.25,
+                -0.9
+              ],
+              [
+                0.25,
+                -0.15
+              ]
+            ],
+            [
+              [
+                -0.6,
+                0.8
+              ],
+              [
+                0.3,
+                0.8
+              ]
+            ]
+          ],
+          "random_start_phase": true,
+          "active_ids": null
+        },
+        "rewards": {
+          "progress_scale": 10.0,
+          "checkpoint_bonus": 10.0,
+          "exit_bonus": 25.0,
+          "detected_penalty": -25.0,
+          "wall_penalty": -0.5,
+          "step_penalty": -0.005,
+          "danger_penalty": -0.1,
+          "danger_range": 0.7,
+          "danger_half_angle": 0.7853981633974483,
+          "path_progress": true
+        }
+      },
+      "sentinels": {
+        "ids": [
+          0,
+          1,
+          2
+        ],
+        "routes": [
+          [
+            [
+              -0.3,
+              0.1
+            ],
+            [
+              0.9,
+              0.1
+            ]
+          ],
+          [
+            [
+              0.25,
+              -0.9
+            ],
+            [
+              0.25,
+              -0.15
+            ]
+          ],
+          [
+            [
+              -0.6,
+              0.8
+            ],
+            [
+              0.3,
+              0.8
+            ]
+          ]
+        ],
+        "detection_range": 0.4,
+        "detection_half_angle": 0.5235987755982988
+      },
+      "model": "models/stage2_final.zip",
+      "model_sha256": "296a27fbd3b0d97db1700d5675de8d0daf4f05334c43b34609197f019bd2d95b"
+    },
+    "summary": {
+      "episodes": 200,
+      "success": 26,
+      "detected": 48,
+      "timeout": 126,
+      "success_rate": 0.13,
+      "success_wilson_95": [
+        0.09028141365225628,
+        0.18366463072730121
+      ],
+      "successful_duration_mean_s": 49.565538461538466,
+      "successful_duration_median_s": 47.36,
+      "detected_by": {
+        "1": 42,
+        "0": 6
+      }
+    },
+    "by_seed": {
+      "1000": {
+        "episodes": 50,
+        "success": 6,
+        "detected": 12,
+        "timeout": 32,
+        "success_rate": 0.12,
+        "success_wilson_95": [
+          0.05617523710624646,
+          0.23805078886623582
+        ],
+        "successful_duration_mean_s": 51.242666666666665,
+        "successful_duration_median_s": 49.696,
+        "detected_by": {
+          "1": 11,
+          "0": 1
+        }
+      },
+      "2000": {
+        "episodes": 50,
+        "success": 5,
+        "detected": 12,
+        "timeout": 33,
+        "success_rate": 0.1,
+        "success_wilson_95": [
+          0.04347512399157111,
+          0.2136049033478839
+        ],
+        "successful_duration_mean_s": 46.5664,
+        "successful_duration_median_s": 46.336,
+        "detected_by": {
+          "1": 10,
+          "0": 2
+        }
+      },
+      "3000": {
+        "episodes": 50,
+        "success": 8,
+        "detected": 7,
+        "timeout": 35,
+        "success_rate": 0.16,
+        "success_wilson_95": [
+          0.08337321362087696,
+          0.2851448096176598
+        ],
+        "successful_duration_mean_s": 50.712,
+        "successful_duration_median_s": 45.76,
+        "detected_by": {
+          "1": 4,
+          "0": 3
+        }
+      },
+      "4000": {
+        "episodes": 50,
+        "success": 7,
+        "detected": 17,
+        "timeout": 26,
+        "success_rate": 0.14,
+        "success_wilson_95": [
+          0.06950745262022862,
+          0.2618645719852809
+        ],
+        "successful_duration_mean_s": 48.96,
+        "successful_duration_median_s": 46.72,
+        "detected_by": {
+          "1": 17
+        }
+      }
+    }
+  },
+  "baseline_phase_sweep": {
+    "meta": {
+      "stage": "2",
+      "stochastic": false,
+      "seed": 5000,
+      "seeds": [
+        5000
+      ],
+      "phase_sweep": 1,
+      "control_period_s": 0.064,
+      "action_seed_protocol": "per_episode",
+      "versions": {
+        "gymnasium": "1.4.0",
+        "stable_baselines3": "2.9.2",
+        "torch": "2.15.0+cu132"
+      },
+      "arena": {
+        "half_size": 1.0,
+        "spawn": [
+          -0.8,
+          -0.8
+        ],
+        "spawn_heading": 0.0,
+        "randomize_spawn": false,
+        "checkpoint": [
+          0.6,
+          -0.6
+        ],
+        "checkpoint_radius": 0.1,
+        "exit": [
+          0.75,
+          0.75
+        ],
+        "exit_radius": 0.12,
+        "randomize_exit": false,
+        "obstacles": [
+          [
+            0.0,
+            -0.75,
+            0.1,
+            0.5
+          ],
+          [
+            0.35,
+            0.45,
+            0.5,
+            0.1
+          ],
+          [
+            -0.5,
+            0.35,
+            0.3,
+            0.3
+          ]
+        ],
+        "obstacle_height": 0.1
+      },
+      "config": {
+        "control_period_ms": 64,
+        "max_episode_steps": 1500,
+        "max_wheel_speed": 6.28,
+        "wall_ir_threshold": 0.2,
+        "arena": {
+          "half_size": 1.0,
+          "spawn": [
+            -0.8,
+            -0.8
+          ],
+          "spawn_heading": 0.0,
+          "randomize_spawn": false,
+          "checkpoint": [
+            0.6,
+            -0.6
+          ],
+          "checkpoint_radius": 0.1,
+          "exit": [
+            0.75,
+            0.75
+          ],
+          "exit_radius": 0.12,
+          "randomize_exit": false,
+          "obstacles": [
+            [
+              0.0,
+              -0.75,
+              0.1,
+              0.5
+            ],
+            [
+              0.35,
+              0.45,
+              0.5,
+              0.1
+            ],
+            [
+              -0.5,
+              0.35,
+              0.3,
+              0.3
+            ]
+          ],
+          "obstacle_height": 0.1
+        },
+        "sentinels": {
+          "num_sentinels": 3,
+          "max_sentinels": 3,
+          "speed": 0.08,
+          "detection_range": 0.4,
+          "detection_half_angle": 0.5235987755982988,
+          "routes": [
+            [
+              [
+                -0.3,
+                0.1
+              ],
+              [
+                0.9,
+                0.1
+              ]
+            ],
+            [
+              [
+                0.25,
+                -0.9
+              ],
+              [
+                0.25,
+                -0.15
+              ]
+            ],
+            [
+              [
+                -0.6,
+                0.8
+              ],
+              [
+                0.3,
+                0.8
+              ]
+            ]
+          ],
+          "random_start_phase": true,
+          "active_ids": null
+        },
+        "rewards": {
+          "progress_scale": 10.0,
+          "checkpoint_bonus": 10.0,
+          "exit_bonus": 25.0,
+          "detected_penalty": -25.0,
+          "wall_penalty": -0.5,
+          "step_penalty": -0.005,
+          "danger_penalty": -0.1,
+          "danger_range": 0.7,
+          "danger_half_angle": 0.7853981633974483,
+          "path_progress": true
+        }
+      },
+      "sentinels": {
+        "ids": [
+          0,
+          1,
+          2
+        ],
+        "routes": [
+          [
+            [
+              -0.3,
+              0.1
+            ],
+            [
+              0.9,
+              0.1
+            ]
+          ],
+          [
+            [
+              0.25,
+              -0.9
+            ],
+            [
+              0.25,
+              -0.15
+            ]
+          ],
+          [
+            [
+              -0.6,
+              0.8
+            ],
+            [
+              0.3,
+              0.8
+            ]
+          ]
+        ],
+        "detection_range": 0.4,
+        "detection_half_angle": 0.5235987755982988
+      },
+      "model": "models/stage2_final.zip",
+      "model_sha256": "296a27fbd3b0d97db1700d5675de8d0daf4f05334c43b34609197f019bd2d95b"
+    },
+    "summary": {
+      "episodes": 20,
+      "success": 2,
+      "detected": 11,
+      "timeout": 7,
+      "success_rate": 0.1,
+      "success_wilson_95": [
+        0.027865893984153206,
+        0.30103820641179335
+      ],
+      "successful_duration_mean_s": 45.024,
+      "successful_duration_median_s": 45.024,
+      "detected_by": {
+        "1": 11
+      }
+    },
+    "by_seed": {
+      "5000": {
+        "episodes": 20,
+        "success": 2,
+        "detected": 11,
+        "timeout": 7,
+        "success_rate": 0.1,
+        "success_wilson_95": [
+          0.027865893984153206,
+          0.30103820641179335
+        ],
+        "successful_duration_mean_s": 45.024,
+        "successful_duration_median_s": 45.024,
+        "detected_by": {
+          "1": 11
+        }
+      }
+    }
+  },
+  "vertical_stochastic": {
+    "meta": {
+      "stage": "2",
+      "stochastic": true,
+      "seed": 1000,
+      "seeds": [
+        1000,
+        2000,
+        3000,
+        4000
+      ],
+      "phase_sweep": null,
+      "control_period_s": 0.064,
+      "action_seed_protocol": "per_episode",
+      "versions": {
+        "gymnasium": "1.4.0",
+        "stable_baselines3": "2.9.2",
+        "torch": "2.15.0+cu132"
+      },
+      "arena": {
+        "half_size": 1.0,
+        "spawn": [
+          -0.8,
+          -0.8
+        ],
+        "spawn_heading": 0.0,
+        "randomize_spawn": false,
+        "checkpoint": [
+          0.6,
+          -0.6
+        ],
+        "checkpoint_radius": 0.1,
+        "exit": [
+          0.75,
+          0.75
+        ],
+        "exit_radius": 0.12,
+        "randomize_exit": false,
+        "obstacles": [
+          [
+            0.0,
+            -0.75,
+            0.1,
+            0.5
+          ],
+          [
+            0.35,
+            0.45,
+            0.5,
+            0.1
+          ],
+          [
+            -0.5,
+            0.35,
+            0.3,
+            0.3
+          ]
+        ],
+        "obstacle_height": 0.1
+      },
+      "config": {
+        "control_period_ms": 64,
+        "max_episode_steps": 1500,
+        "max_wheel_speed": 6.28,
+        "wall_ir_threshold": 0.2,
+        "arena": {
+          "half_size": 1.0,
+          "spawn": [
+            -0.8,
+            -0.8
+          ],
+          "spawn_heading": 0.0,
+          "randomize_spawn": false,
+          "checkpoint": [
+            0.6,
+            -0.6
+          ],
+          "checkpoint_radius": 0.1,
+          "exit": [
+            0.75,
+            0.75
+          ],
+          "exit_radius": 0.12,
+          "randomize_exit": false,
+          "obstacles": [
+            [
+              0.0,
+              -0.75,
+              0.1,
+              0.5
+            ],
+            [
+              0.35,
+              0.45,
+              0.5,
+              0.1
+            ],
+            [
+              -0.5,
+              0.35,
+              0.3,
+              0.3
+            ]
+          ],
+          "obstacle_height": 0.1
+        },
+        "sentinels": {
+          "num_sentinels": 3,
+          "max_sentinels": 3,
+          "speed": 0.08,
+          "detection_range": 0.4,
+          "detection_half_angle": 0.5235987755982988,
+          "routes": [
+            [
+              [
+                -0.3,
+                0.1
+              ],
+              [
+                0.9,
+                0.1
+              ]
+            ],
+            [
+              [
+                0.25,
+                -0.9
+              ],
+              [
+                0.25,
+                -0.15
+              ]
+            ],
+            [
+              [
+                -0.6,
+                0.8
+              ],
+              [
+                0.3,
+                0.8
+              ]
+            ]
+          ],
+          "random_start_phase": true,
+          "active_ids": null
+        },
+        "rewards": {
+          "progress_scale": 10.0,
+          "checkpoint_bonus": 10.0,
+          "exit_bonus": 25.0,
+          "detected_penalty": -25.0,
+          "wall_penalty": -0.5,
+          "step_penalty": -0.005,
+          "danger_penalty": -0.1,
+          "danger_range": 0.7,
+          "danger_half_angle": 0.7853981633974483,
+          "path_progress": true
+        }
+      },
+      "sentinels": {
+        "ids": [
+          0,
+          1,
+          2
+        ],
+        "routes": [
+          [
+            [
+              -0.3,
+              0.1
+            ],
+            [
+              0.9,
+              0.1
+            ]
+          ],
+          [
+            [
+              0.25,
+              -0.9
+            ],
+            [
+              0.25,
+              -0.15
+            ]
+          ],
+          [
+            [
+              -0.6,
+              0.8
+            ],
+            [
+              0.3,
+              0.8
+            ]
+          ]
+        ],
+        "detection_range": 0.4,
+        "detection_half_angle": 0.5235987755982988
+      },
+      "model": "models/stage2_vertical_final.zip",
+      "model_sha256": "ba580074a26e83fb68b2b3d32fe3a934f17c3c746975b772b08048356826b4bf"
+    },
+    "summary": {
+      "episodes": 200,
+      "success": 2,
+      "detected": 14,
+      "timeout": 184,
+      "success_rate": 0.01,
+      "success_wilson_95": [
+        0.0027466006037749346,
+        0.03572248519617954
+      ],
+      "successful_duration_mean_s": 62.239999999999995,
+      "successful_duration_median_s": 62.239999999999995,
+      "detected_by": {
+        "0": 7,
+        "1": 7
+      }
+    },
+    "by_seed": {
+      "1000": {
+        "episodes": 50,
+        "success": 0,
+        "detected": 2,
+        "timeout": 48,
+        "success_rate": 0.0,
+        "success_wilson_95": [
+          0.0,
+          0.07135003417431873
+        ],
+        "successful_duration_mean_s": null,
+        "successful_duration_median_s": null,
+        "detected_by": {
+          "0": 2
+        }
+      },
+      "2000": {
+        "episodes": 50,
+        "success": 1,
+        "detected": 6,
+        "timeout": 43,
+        "success_rate": 0.02,
+        "success_wilson_95": [
+          0.0035391680889764604,
+          0.10495686471836953
+        ],
+        "successful_duration_mean_s": 62.016,
+        "successful_duration_median_s": 62.016,
+        "detected_by": {
+          "0": 2,
+          "1": 4
+        }
+      },
+      "3000": {
+        "episodes": 50,
+        "success": 1,
+        "detected": 4,
+        "timeout": 45,
+        "success_rate": 0.02,
+        "success_wilson_95": [
+          0.0035391680889764604,
+          0.10495686471836953
+        ],
+        "successful_duration_mean_s": 62.464,
+        "successful_duration_median_s": 62.464,
+        "detected_by": {
+          "1": 2,
+          "0": 2
+        }
+      },
+      "4000": {
+        "episodes": 50,
+        "success": 0,
+        "detected": 2,
+        "timeout": 48,
+        "success_rate": 0.0,
+        "success_wilson_95": [
+          0.0,
+          0.07135003417431873
+        ],
+        "successful_duration_mean_s": null,
+        "successful_duration_median_s": null,
+        "detected_by": {
+          "0": 1,
+          "1": 1
+        }
+      }
+    }
+  },
+  "vertical_deterministic": {
+    "meta": {
+      "stage": "2",
+      "stochastic": false,
+      "seed": 1000,
+      "seeds": [
+        1000,
+        2000,
+        3000,
+        4000
+      ],
+      "phase_sweep": null,
+      "control_period_s": 0.064,
+      "action_seed_protocol": "per_episode",
+      "versions": {
+        "gymnasium": "1.4.0",
+        "stable_baselines3": "2.9.2",
+        "torch": "2.15.0+cu132"
+      },
+      "arena": {
+        "half_size": 1.0,
+        "spawn": [
+          -0.8,
+          -0.8
+        ],
+        "spawn_heading": 0.0,
+        "randomize_spawn": false,
+        "checkpoint": [
+          0.6,
+          -0.6
+        ],
+        "checkpoint_radius": 0.1,
+        "exit": [
+          0.75,
+          0.75
+        ],
+        "exit_radius": 0.12,
+        "randomize_exit": false,
+        "obstacles": [
+          [
+            0.0,
+            -0.75,
+            0.1,
+            0.5
+          ],
+          [
+            0.35,
+            0.45,
+            0.5,
+            0.1
+          ],
+          [
+            -0.5,
+            0.35,
+            0.3,
+            0.3
+          ]
+        ],
+        "obstacle_height": 0.1
+      },
+      "config": {
+        "control_period_ms": 64,
+        "max_episode_steps": 1500,
+        "max_wheel_speed": 6.28,
+        "wall_ir_threshold": 0.2,
+        "arena": {
+          "half_size": 1.0,
+          "spawn": [
+            -0.8,
+            -0.8
+          ],
+          "spawn_heading": 0.0,
+          "randomize_spawn": false,
+          "checkpoint": [
+            0.6,
+            -0.6
+          ],
+          "checkpoint_radius": 0.1,
+          "exit": [
+            0.75,
+            0.75
+          ],
+          "exit_radius": 0.12,
+          "randomize_exit": false,
+          "obstacles": [
+            [
+              0.0,
+              -0.75,
+              0.1,
+              0.5
+            ],
+            [
+              0.35,
+              0.45,
+              0.5,
+              0.1
+            ],
+            [
+              -0.5,
+              0.35,
+              0.3,
+              0.3
+            ]
+          ],
+          "obstacle_height": 0.1
+        },
+        "sentinels": {
+          "num_sentinels": 3,
+          "max_sentinels": 3,
+          "speed": 0.08,
+          "detection_range": 0.4,
+          "detection_half_angle": 0.5235987755982988,
+          "routes": [
+            [
+              [
+                -0.3,
+                0.1
+              ],
+              [
+                0.9,
+                0.1
+              ]
+            ],
+            [
+              [
+                0.25,
+                -0.9
+              ],
+              [
+                0.25,
+                -0.15
+              ]
+            ],
+            [
+              [
+                -0.6,
+                0.8
+              ],
+              [
+                0.3,
+                0.8
+              ]
+            ]
+          ],
+          "random_start_phase": true,
+          "active_ids": null
+        },
+        "rewards": {
+          "progress_scale": 10.0,
+          "checkpoint_bonus": 10.0,
+          "exit_bonus": 25.0,
+          "detected_penalty": -25.0,
+          "wall_penalty": -0.5,
+          "step_penalty": -0.005,
+          "danger_penalty": -0.1,
+          "danger_range": 0.7,
+          "danger_half_angle": 0.7853981633974483,
+          "path_progress": true
+        }
+      },
+      "sentinels": {
+        "ids": [
+          0,
+          1,
+          2
+        ],
+        "routes": [
+          [
+            [
+              -0.3,
+              0.1
+            ],
+            [
+              0.9,
+              0.1
+            ]
+          ],
+          [
+            [
+              0.25,
+              -0.9
+            ],
+            [
+              0.25,
+              -0.15
+            ]
+          ],
+          [
+            [
+              -0.6,
+              0.8
+            ],
+            [
+              0.3,
+              0.8
+            ]
+          ]
+        ],
+        "detection_range": 0.4,
+        "detection_half_angle": 0.5235987755982988
+      },
+      "model": "models/stage2_vertical_final.zip",
+      "model_sha256": "ba580074a26e83fb68b2b3d32fe3a934f17c3c746975b772b08048356826b4bf"
+    },
+    "summary": {
+      "episodes": 200,
+      "success": 53,
+      "detected": 141,
+      "timeout": 6,
+      "success_rate": 0.265,
+      "success_wilson_95": [
+        0.20868060011609973,
+        0.33017702266551113
+      ],
+      "successful_duration_mean_s": 36.92679245283019,
+      "successful_duration_median_s": 37.312,
+      "detected_by": {
+        "1": 125,
+        "0": 16
+      }
+    },
+    "by_seed": {
+      "1000": {
+        "episodes": 50,
+        "success": 15,
+        "detected": 33,
+        "timeout": 2,
+        "success_rate": 0.3,
+        "success_wilson_95": [
+          0.1910338908960936,
+          0.4375061227736339
+        ],
+        "successful_duration_mean_s": 37.5424,
+        "successful_duration_median_s": 38.016,
+        "detected_by": {
+          "1": 31,
+          "0": 2
+        }
+      },
+      "2000": {
+        "episodes": 50,
+        "success": 16,
+        "detected": 34,
+        "timeout": 0,
+        "success_rate": 0.32,
+        "success_wilson_95": [
+          0.20758044093999403,
+          0.45810557136276076
+        ],
+        "successful_duration_mean_s": 36.268,
+        "successful_duration_median_s": 36.06400000000001,
+        "detected_by": {
+          "1": 31,
+          "0": 3
+        }
+      },
+      "3000": {
+        "episodes": 50,
+        "success": 14,
+        "detected": 35,
+        "timeout": 1,
+        "success_rate": 0.28,
+        "success_wilson_95": [
+          0.17474014357680362,
+          0.4166538714598967
+        ],
+        "successful_duration_mean_s": 36.29714285714286,
+        "successful_duration_median_s": 36.992000000000004,
+        "detected_by": {
+          "0": 6,
+          "1": 29
+        }
+      },
+      "4000": {
+        "episodes": 50,
+        "success": 8,
+        "detected": 39,
+        "timeout": 3,
+        "success_rate": 0.16,
+        "success_wilson_95": [
+          0.08337321362087696,
+          0.2851448096176598
+        ],
+        "successful_duration_mean_s": 38.192,
+        "successful_duration_median_s": 38.239999999999995,
+        "detected_by": {
+          "1": 34,
+          "0": 5
+        }
+      }
+    }
+  },
+  "vertical_phase_sweep": {
+    "meta": {
+      "stage": "2",
+      "stochastic": false,
+      "seed": 5000,
+      "seeds": [
+        5000
+      ],
+      "phase_sweep": 1,
+      "control_period_s": 0.064,
+      "action_seed_protocol": "per_episode",
+      "versions": {
+        "gymnasium": "1.4.0",
+        "stable_baselines3": "2.9.2",
+        "torch": "2.15.0+cu132"
+      },
+      "arena": {
+        "half_size": 1.0,
+        "spawn": [
+          -0.8,
+          -0.8
+        ],
+        "spawn_heading": 0.0,
+        "randomize_spawn": false,
+        "checkpoint": [
+          0.6,
+          -0.6
+        ],
+        "checkpoint_radius": 0.1,
+        "exit": [
+          0.75,
+          0.75
+        ],
+        "exit_radius": 0.12,
+        "randomize_exit": false,
+        "obstacles": [
+          [
+            0.0,
+            -0.75,
+            0.1,
+            0.5
+          ],
+          [
+            0.35,
+            0.45,
+            0.5,
+            0.1
+          ],
+          [
+            -0.5,
+            0.35,
+            0.3,
+            0.3
+          ]
+        ],
+        "obstacle_height": 0.1
+      },
+      "config": {
+        "control_period_ms": 64,
+        "max_episode_steps": 1500,
+        "max_wheel_speed": 6.28,
+        "wall_ir_threshold": 0.2,
+        "arena": {
+          "half_size": 1.0,
+          "spawn": [
+            -0.8,
+            -0.8
+          ],
+          "spawn_heading": 0.0,
+          "randomize_spawn": false,
+          "checkpoint": [
+            0.6,
+            -0.6
+          ],
+          "checkpoint_radius": 0.1,
+          "exit": [
+            0.75,
+            0.75
+          ],
+          "exit_radius": 0.12,
+          "randomize_exit": false,
+          "obstacles": [
+            [
+              0.0,
+              -0.75,
+              0.1,
+              0.5
+            ],
+            [
+              0.35,
+              0.45,
+              0.5,
+              0.1
+            ],
+            [
+              -0.5,
+              0.35,
+              0.3,
+              0.3
+            ]
+          ],
+          "obstacle_height": 0.1
+        },
+        "sentinels": {
+          "num_sentinels": 3,
+          "max_sentinels": 3,
+          "speed": 0.08,
+          "detection_range": 0.4,
+          "detection_half_angle": 0.5235987755982988,
+          "routes": [
+            [
+              [
+                -0.3,
+                0.1
+              ],
+              [
+                0.9,
+                0.1
+              ]
+            ],
+            [
+              [
+                0.25,
+                -0.9
+              ],
+              [
+                0.25,
+                -0.15
+              ]
+            ],
+            [
+              [
+                -0.6,
+                0.8
+              ],
+              [
+                0.3,
+                0.8
+              ]
+            ]
+          ],
+          "random_start_phase": true,
+          "active_ids": null
+        },
+        "rewards": {
+          "progress_scale": 10.0,
+          "checkpoint_bonus": 10.0,
+          "exit_bonus": 25.0,
+          "detected_penalty": -25.0,
+          "wall_penalty": -0.5,
+          "step_penalty": -0.005,
+          "danger_penalty": -0.1,
+          "danger_range": 0.7,
+          "danger_half_angle": 0.7853981633974483,
+          "path_progress": true
+        }
+      },
+      "sentinels": {
+        "ids": [
+          0,
+          1,
+          2
+        ],
+        "routes": [
+          [
+            [
+              -0.3,
+              0.1
+            ],
+            [
+              0.9,
+              0.1
+            ]
+          ],
+          [
+            [
+              0.25,
+              -0.9
+            ],
+            [
+              0.25,
+              -0.15
+            ]
+          ],
+          [
+            [
+              -0.6,
+              0.8
+            ],
+            [
+              0.3,
+              0.8
+            ]
+          ]
+        ],
+        "detection_range": 0.4,
+        "detection_half_angle": 0.5235987755982988
+      },
+      "model": "models/stage2_vertical_final.zip",
+      "model_sha256": "ba580074a26e83fb68b2b3d32fe3a934f17c3c746975b772b08048356826b4bf"
+    },
+    "summary": {
+      "episodes": 20,
+      "success": 3,
+      "detected": 14,
+      "timeout": 3,
+      "success_rate": 0.15,
+      "success_wilson_95": [
+        0.05236779195949584,
+        0.36042329588695743
+      ],
+      "successful_duration_mean_s": 32.98133333333333,
+      "successful_duration_median_s": 33.024,
+      "detected_by": {
+        "0": 4,
+        "1": 10
+      }
+    },
+    "by_seed": {
+      "5000": {
+        "episodes": 20,
+        "success": 3,
+        "detected": 14,
+        "timeout": 3,
+        "success_rate": 0.15,
+        "success_wilson_95": [
+          0.05236779195949584,
+          0.36042329588695743
+        ],
+        "successful_duration_mean_s": 32.98133333333333,
+        "successful_duration_median_s": 33.024,
+        "detected_by": {
+          "0": 4,
+          "1": 10
+        }
+      }
+    }
+  },
+  "paired_comparison": {
+    "stochastic": {
+      "gained_successes": 0,
+      "lost_successes": 88,
+      "success_difference_pp": -44.0
+    },
+    "deterministic": {
+      "gained_successes": 46,
+      "lost_successes": 19,
+      "success_difference_pp": 13.5
+    }
+  },
+  "training": {
+    "warmup": {
+      "episodes": 216,
+      "last_100_success_rate": 0.06,
+      "model_sha256": "19badc19a1de4ef5f3091c5563bf7f3e389ad7e6429853348ad7e3bc85c81954"
+    },
+    "full": {
+      "episodes": 415,
+      "last_100_success_rate": 0.04,
+      "model_sha256": "ba580074a26e83fb68b2b3d32fe3a934f17c3c746975b772b08048356826b4bf"
+    }
+  }
+}

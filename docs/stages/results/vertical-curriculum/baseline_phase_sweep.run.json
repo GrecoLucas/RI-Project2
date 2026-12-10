@@ -1,0 +1,38 @@
+{
+  "name": "baseline_phase_sweep",
+  "controller_args": [
+    "--mode",
+    "eval",
+    "--stage",
+    "2",
+    "--model",
+    "models/stage2_final.zip",
+    "--episodes",
+    "20",
+    "--seed",
+    "5000",
+    "--phase-sweep",
+    "1",
+    "--results-file",
+    "logs/vertical_curriculum/baseline_phase_sweep.json",
+    "--trajectory-file",
+    "logs/vertical_curriculum/baseline_phase_sweep_trajectories.json",
+    "--fast",
+    "--quit",
+    "--log-file",
+    "/home/aqueiros_22/Secret\u00e1ria/RI-Project2/logs/vertical_curriculum/baseline_phase_sweep.controller.log"
+  ],
+  "python": "/home/aqueiros_22/Secret\u00e1ria/RI-Project2/venv/bin/python",
+  "command": [
+    "/usr/local/bin/webots",
+    "--mode=fast",
+    "--no-rendering",
+    "--batch",
+    "--minimize",
+    "--stdout",
+    "--stderr",
+    "/home/aqueiros_22/Secret\u00e1ria/RI-Project2/worlds/_experiment_baseline_phase_sweep.wbt"
+  ],
+  "status": "complete",
+  "elapsed_seconds": 22.002757743000984
+}

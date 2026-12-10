@@ -1,0 +1,288 @@
+{
+  "validation": [
+    {
+      "model": "models/stage2_final.zip",
+      "summary": {
+        "episodes": 100,
+        "success": 31,
+        "detected": 68,
+        "timeout": 1,
+        "success_rate": 0.31,
+        "success_wilson_95": [
+          0.22779563206132378,
+          0.40626239477955695
+        ],
+        "successful_duration_mean_s": 31.595354838709678,
+        "successful_duration_median_s": 28.928,
+        "detected_by": {
+          "0": 21,
+          "1": 47
+        },
+        "detections_during_turn": 21,
+        "detector_state_counts": {
+          "moving": 47,
+          "stopped": 0,
+          "turning": 21
+        }
+      }
+    },
+    {
+      "model": "models/stage2_gradual_1305424_steps.zip",
+      "summary": {
+        "episodes": 100,
+        "success": 35,
+        "detected": 65,
+        "timeout": 0,
+        "success_rate": 0.35,
+        "success_wilson_95": [
+          0.2636410465347802,
+          0.4474573957080203
+        ],
+        "successful_duration_mean_s": 32.384,
+        "successful_duration_median_s": 27.712,
+        "detected_by": {
+          "0": 23,
+          "1": 42
+        },
+        "detections_during_turn": 20,
+        "detector_state_counts": {
+          "moving": 45,
+          "stopped": 0,
+          "turning": 20
+        }
+      }
+    },
+    {
+      "model": "models/stage2_gradual_1355424_steps.zip",
+      "summary": {
+        "episodes": 100,
+        "success": 27,
+        "detected": 73,
+        "timeout": 0,
+        "success_rate": 0.27,
+        "success_wilson_95": [
+          0.1926946091766482,
+          0.3643230022623127
+        ],
+        "successful_duration_mean_s": 36.69807407407407,
+        "successful_duration_median_s": 29.44,
+        "detected_by": {
+          "1": 50,
+          "0": 22,
+          "2": 1
+        },
+        "detections_during_turn": 24,
+        "detector_state_counts": {
+          "moving": 48,
+          "stopped": 1,
+          "turning": 24
+        }
+      }
+    },
+    {
+      "model": "models/stage2_gradual_1405424_steps.zip",
+      "summary": {
+        "episodes": 100,
+        "success": 49,
+        "detected": 51,
+        "timeout": 0,
+        "success_rate": 0.49,
+        "success_wilson_95": [
+          0.3942183009238615,
+          0.5865215952256586
+        ],
+        "successful_duration_mean_s": 43.62057142857143,
+        "successful_duration_median_s": 40.128,
+        "detected_by": {
+          "0": 6,
+          "1": 45
+        },
+        "detections_during_turn": 11,
+        "detector_state_counts": {
+          "moving": 40,
+          "stopped": 0,
+          "turning": 11
+        }
+      }
+    },
+    {
+      "model": "models/stage2_gradual_1455424_steps.zip",
+      "summary": {
+        "episodes": 100,
+        "success": 52,
+        "detected": 48,
+        "timeout": 0,
+        "success_rate": 0.52,
+        "success_wilson_95": [
+          0.4231640509017654,
+          0.6153561567991945
+        ],
+        "successful_duration_mean_s": 44.67938461538461,
+        "successful_duration_median_s": 44.992000000000004,
+        "detected_by": {
+          "1": 38,
+          "2": 1,
+          "0": 9
+        },
+        "detections_during_turn": 13,
+        "detector_state_counts": {
+          "moving": 35,
+          "stopped": 0,
+          "turning": 13
+        }
+      }
+    },
+    {
+      "model": "models/stage2_gradual_1505424_steps.zip",
+      "summary": {
+        "episodes": 100,
+        "success": 48,
+        "detected": 49,
+        "timeout": 3,
+        "success_rate": 0.48,
+        "success_wilson_95": [
+          0.38464384320080547,
+          0.5768359490982345
+        ],
+        "successful_duration_mean_s": 46.49466666666667,
+        "successful_duration_median_s": 44.288000000000004,
+        "detected_by": {
+          "1": 40,
+          "0": 9
+        },
+        "detections_during_turn": 14,
+        "detector_state_counts": {
+          "moving": 34,
+          "stopped": 1,
+          "turning": 14
+        }
+      }
+    },
+    {
+      "model": "models/stage2_gradual_1555424_steps.zip",
+      "summary": {
+        "episodes": 100,
+        "success": 39,
+        "detected": 34,
+        "timeout": 27,
+        "success_rate": 0.39,
+        "success_wilson_95": [
+          0.300167219319702,
+          0.48797163832501844
+        ],
+        "successful_duration_mean_s": 47.79323076923077,
+        "successful_duration_median_s": 41.92,
+        "detected_by": {
+          "1": 27,
+          "0": 7
+        },
+        "detections_during_turn": 5,
+        "detector_state_counts": {
+          "moving": 29,
+          "stopped": 0,
+          "turning": 5
+        }
+      }
+    },
+    {
+      "model": "models/stage2_gradual_final.zip",
+      "summary": {
+        "episodes": 100,
+        "success": 40,
+        "detected": 42,
+        "timeout": 18,
+        "success_rate": 0.4,
+        "success_wilson_95": [
+          0.3093997461136028,
+          0.4979992153815976
+        ],
+        "successful_duration_mean_s": 46.1008,
+        "successful_duration_median_s": 44.224000000000004,
+        "detected_by": {
+          "1": 36,
+          "0": 6
+        },
+        "detections_during_turn": 12,
+        "detector_state_counts": {
+          "moving": 30,
+          "stopped": 0,
+          "turning": 12
+        }
+      }
+    }
+  ],
+  "selected": {
+    "model": "models/stage2_gradual_1455424_steps.zip",
+    "summary": {
+      "episodes": 100,
+      "success": 52,
+      "detected": 48,
+      "timeout": 0,
+      "success_rate": 0.52,
+      "success_wilson_95": [
+        0.4231640509017654,
+        0.6153561567991945
+      ],
+      "successful_duration_mean_s": 44.67938461538461,
+      "successful_duration_median_s": 44.992000000000004,
+      "detected_by": {
+        "1": 38,
+        "2": 1,
+        "0": 9
+      },
+      "detections_during_turn": 13,
+      "detector_state_counts": {
+        "moving": 35,
+        "stopped": 0,
+        "turning": 13
+      }
+    }
+  },
+  "holdout_selected": {
+    "episodes": 200,
+    "success": 100,
+    "detected": 97,
+    "timeout": 3,
+    "success_rate": 0.5,
+    "success_wilson_95": [
+      0.43135962209034523,
+      0.5686403779096547
+    ],
+    "successful_duration_mean_s": 44.2272,
+    "successful_duration_median_s": 42.912000000000006,
+    "detected_by": {
+      "1": 78,
+      "0": 17,
+      "2": 2
+    },
+    "detections_during_turn": 24,
+    "detector_state_counts": {
+      "moving": 73,
+      "stopped": 0,
+      "turning": 24
+    }
+  },
+  "holdout_reference": {
+    "episodes": 200,
+    "success": 62,
+    "detected": 138,
+    "timeout": 0,
+    "success_rate": 0.31,
+    "success_wilson_95": [
+      0.24998842733633997,
+      0.377173054912622
+    ],
+    "successful_duration_mean_s": 33.92929032258065,
+    "successful_duration_median_s": 30.752,
+    "detected_by": {
+      "1": 98,
+      "0": 40
+    },
+    "detections_during_turn": 43,
+    "detector_state_counts": {
+      "moving": 95,
+      "stopped": 0,
+      "turning": 43
+    }
+  }
+}

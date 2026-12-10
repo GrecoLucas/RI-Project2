@@ -14,7 +14,42 @@ goals can be added without rewriting the core.
 
 ---
 
+## Sentinel turns
+
+[Training with gradual patrols](docs/stages/gradual-training.md): the selected checkpoint achieved **50% success versus 31%** for the original on 200 fresh matched episodes each. Open `worlds/stage2_gradual_demo.wbt` to watch the adapted policy.
+
+[Patrol comparison](docs/stages/patrol-comparison.md): the same policy scored 41% with instantaneous turns and 34% with gradual turns over 200 matched episodes per patrol; 48 detections occurred during rotation.
+
+Sentinels now brake over the last **12 cm** before a waypoint, stop for
+**0.3 seconds**, turn in place at **60 degrees/second** (3 seconds for a U-turn),
+then accelerate over the next 12 cm. The vision cone rotates with the sentinel,
+so detection and the danger zone follow its actual heading throughout the turn.
+For short segments the speed profile automatically reduces the peak speed.
+
+Tune `SentinelConfig.slowdown_distance`, `stop_duration` and `turn_speed` in
+`controllers/sentinel_agent/config.py` (`turn_speed` is in radians/second).
+Set `slowdown_distance=0` to reproduce the original constant-speed patrol with
+instantaneous heading changes. Random start phases still select a distance along
+the route, starting in motion rather than sampling pauses or turns.
+
+**Historical evaluation results below used the original instantaneous turns.**
+The current demos and new runs use gradual turns, including stages 1 and 2;
+existing model files still load but their previous success rates cannot be assumed
+under this changed patrol timing and moving vision cone. Reproduce historical
+experiments with `slowdown_distance=0`.
+
 ## Project stages
+
+[Local encounter practice](docs/stages/encounter-experiment.md): 60% local starts during training; full-task holdout success was 38% versus 39% for the original. The original remains the reference.
+
+[Periodic checkpoint experiment](docs/stages/checkpoint-experiment.md): selected an intermediate checkpoint; fresh holdout success was 45% versus 44.5% for the original, an inconclusive difference.
+
+Noise-scale validation and holdout: [experiment protocol and results](docs/stages/noise-experiment.md).
+
+Latest experiment: [vertical-sentinel curriculum](docs/stages/stage-2-vertical-curriculum.md),
+evaluated over 200 episodes per model/policy mode. Deterministic success improved
+from 13% to 26.5%, but stochastic success fell from 45% to 1%. The original model
+remains the reference; the candidate and reproducible evaluation tools are preserved separately.
 
 The project grows **incrementally**, one difficulty at a time. Every stage stays in the repository with
 its preset (`--stage N`), its trained model and a demo world, so each step can be re-run and watched.
@@ -397,6 +432,11 @@ Edit it in the scene tree (left panel → `DEF AGENT E-puck` → `controllerArgs
 | `--fast` | off | run `check` / `eval` in fast mode (for headless evaluations) |
 | `--stochastic` | off | `eval`: sample the actions from the policy instead of always taking the mean action (used for stage 2) |
 | `--trajectory-file PATH` | – | `eval`: save every episode's robot and sentinel positions to a JSON file; draw it with `python tools/plot_trajectories.py PATH` (needs `matplotlib`) |
+| `--sentinel-ids ID ...` | – | Activate a subset of the stage's sentinels, keeping their original observation slots (`--stage 2 --sentinel-ids 1`: vertical sentinel only). Mutually exclusive with `--sentinels`. |
+| `--train-seed N` | `0` | Seed for fresh or continued PPO training. |
+| `--eval-seeds N ...` | – | Evaluate `--episodes` per seed, with separate and pooled statistics. |
+| `--results-file PATH` | – | Save compact evaluation JSON, including outcomes, detector IDs, initial conditions, model hash and dependency versions. |
+| `--phase-sweep ID` | – | Evaluate evenly spaced starting phases of one sentinel, holding all other sentinel starts fixed; use with `--trajectory-file` for diagnostics. |
 | `--seed N` | 1000 | seed of the `eval` episodes: the same seed gives the same sentinel start points, so models can be compared fairly |
 | `--quit` | off | close Webots when finished (useful for headless runs) |
 | `--log-file PATH` | – | also write all output, errors included, to this file (useful when the Webots console is hidden, e.g. headless training) |
