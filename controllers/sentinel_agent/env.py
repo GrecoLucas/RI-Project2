@@ -34,6 +34,7 @@ from logic import (
     danger_level,
     observation_size,
     PathDistance,
+    wall_penalty_trigger,
 )
 from sentinels import WaypointSentinel
 
@@ -331,8 +332,9 @@ class SentinelEscapeEnv(gym.Env):
     def step(self, action):
         a = np.clip(np.asarray(action, dtype=np.float64), -1.0, 1.0)
         vmax = self.cfg.max_wheel_speed
-        self.left_motor.setVelocity(float(a[0]) * vmax)
-        self.right_motor.setVelocity(float(a[1]) * vmax)
+        wheel_commands = [float(a[0]) * vmax, float(a[1]) * vmax]
+        self.left_motor.setVelocity(wheel_commands[0])
+        self.right_motor.setVelocity(wheel_commands[1])
 
         for sentinel in self.sentinels:
             sentinel.step(self.dt)
@@ -364,7 +366,11 @@ class SentinelEscapeEnv(gym.Env):
              for s in self.sentinels),
             default=0.0,
         )
-        near_wall = max(self._ir_values()) / IR_MAX_VALUE > self.cfg.wall_ir_threshold
+        ir_values = self._ir_values()
+        ir_max_normalized = max(ir_values) / IR_MAX_VALUE
+        front_ir_normalized = max(ir_values[0], ir_values[7]) / IR_MAX_VALUE
+        near_wall = wall_penalty_trigger(ir_values, a, self.cfg.wall_ir_threshold,
+                                         self.cfg.wall_penalty_mode)
 
         events = StepEvents(
             prev_target_dist=self.prev_target_dist,
@@ -388,6 +394,10 @@ class SentinelEscapeEnv(gym.Env):
             "encounter_start": self.encounter_start,
             "checkpoint_reached": bool(self.checkpoint_reached),
             "steps": self.steps,
+            "wheel_commands_rad_s": wheel_commands,
+            "ir_max_normalized": float(ir_max_normalized),
+            "front_ir_normalized": float(front_ir_normalized),
+            "near_wall": bool(near_wall),
         }
         return self._observe(), float(reward), bool(terminated), bool(truncated), info
 

@@ -93,5 +93,8 @@ not isolate the effect of this retraining from every possible alternative.
 Before adding complexity, inspect successful and failed trajectories to identify
 how the adapted robot negotiates the rotating cones, especially at S1.
 
+Follow-up completed: [trajectory and S1 phase diagnosis](gradual-diagnosis.md)
+records 80 fresh matched episodes plus 48 controlled phase-sweep episodes.
+
 Verification: 57 tests passed before training; all evaluation jobs completed,
 matched initial patrol conditions and the selected-model hash were verified.

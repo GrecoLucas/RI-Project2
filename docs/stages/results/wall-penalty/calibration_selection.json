@@ -1,0 +1,9 @@
+{
+  "threshold": 0.0561,
+  "max_far_q95": 0.048152827878095994,
+  "min_near_q05": 0.0640785473931577,
+  "rule": "midpoint: max per-pose far q95 and min per-pose near q05; rounded to 4 decimals",
+  "near": "centre distance <=0.04 m and abs(heading)<=30 degrees",
+  "far": "centre distance >=0.045 m, all sampled headings",
+  "calibration_sha256": "b8945df6278aa0fa6c0b2264cc99f31ab741b1cb6501aebca3536464fb68d7e0"
+}

@@ -243,6 +243,20 @@ def build_observation(
 # --------------------------------------------------------------------------- #
 # Reward
 # --------------------------------------------------------------------------- #
+def wall_penalty_trigger(ir_values, action, threshold, mode="legacy") -> bool:
+    """Use actual clipped commands; a stop/retreat/pivot is exempt in drive mode.
+
+    ps0 and ps7 are the forward-facing pair, verified by the controlled wall
+    calibration. The 5% command deadband excludes effectively stationary targets.
+    """
+    if mode == "legacy":
+        return bool(max(ir_values) / IR_MAX_VALUE > threshold)
+    if mode == "drive":
+        return bool(max(ir_values[0], ir_values[7]) / IR_MAX_VALUE > threshold
+                    and min(action) > .05)
+    raise ValueError(f"Unknown wall penalty mode: {mode}")
+
+
 @dataclass
 class StepEvents:
     prev_target_dist: float

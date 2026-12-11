@@ -37,3 +37,10 @@ worlds/_*.wbt
 
 !models/stage2_gradual_best.zip
 !models/stage2_gradual_final.zip
+
+!models/stage2_wall_control_best.zip
+!models/stage2_wall_control_final.zip
+!models/stage2_wall_drive_best.zip
+!models/stage2_wall_drive_final.zip
+!models/stage2_wall_control_*_steps.zip
+!models/stage2_wall_drive_*_steps.zip

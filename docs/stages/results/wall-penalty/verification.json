@@ -1,0 +1,25 @@
+{
+  "code_hashes_match": true,
+  "starting_model_unchanged": true,
+  "traces": {
+    "holdout_base.json.gz": {
+      "episodes": 200,
+      "terminal_geometry_mismatches": [],
+      "model_hash_matches": true,
+      "matched_starts": true
+    },
+    "holdout_control.json.gz": {
+      "episodes": 200,
+      "terminal_geometry_mismatches": [],
+      "model_hash_matches": true,
+      "matched_starts": true
+    },
+    "holdout_drive.json.gz": {
+      "episodes": 200,
+      "terminal_geometry_mismatches": [],
+      "model_hash_matches": true,
+      "matched_starts": true
+    }
+  },
+  "selected_hashes_match": true
+}

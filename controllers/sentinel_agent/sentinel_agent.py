@@ -35,11 +35,14 @@ LOGS_DIR = REPO_ROOT / "logs"
 
 def parse_args(argv):
     p = argparse.ArgumentParser(description="Dynamic Sentinel Experiment controller")
-    p.add_argument("--mode", choices=["check", "train", "eval"], default="check")
+    p.add_argument("--mode", choices=["check", "train", "eval", "calibrate-wall"], default="check")
     p.add_argument("--stage", choices=sorted(STAGES), default=None,
                    help="project stage preset (see docs/stages); without it the config.py defaults are used")
     p.add_argument("--patrol-motion", choices=["gradual", "instant"], default="gradual",
                    help="sentinel braking/turning profile; instant reproduces historical motion")
+    p.add_argument("--wall-penalty-mode", choices=["legacy", "drive"], default="legacy")
+    p.add_argument("--wall-ir-threshold", type=float, default=None,
+                   help="normalized IR threshold; required for opt-in drive penalty")
     p.add_argument("--sentinels", type=int, default=None, help="override number of active sentinels")
     p.add_argument("--sentinel-ids", type=int, nargs="+", default=None,
                    help="activate only these population IDs, preserving their observation slots")
@@ -56,6 +59,7 @@ def parse_args(argv):
     p.add_argument("--fast", action="store_true", help="run check/eval in fast mode (headless evaluations)")
     p.add_argument("--stochastic", action="store_true",
                    help="eval: sample actions from the policy instead of always taking the mean action")
+    p.add_argument("--wait-probe", action="store_true", help="evaluation-only scripted S1 wait diagnostic")
     p.add_argument("--trajectory-file", type=str, default=None,
                    help="eval: save every episode's robot/sentinel positions to this JSON file "
                         "(plot it with tools/plot_trajectories.py)")
@@ -71,6 +75,14 @@ def parse_args(argv):
     p.add_argument("--log-file", type=str, default=None,
                    help="also write all output (incl. errors) to this file - useful for headless runs")
     args = p.parse_args(argv)
+    if args.wait_probe and (args.mode != "eval" or args.stage != "2" or args.sentinels is not None or args.sentinel_ids is not None):
+        p.error("--wait-probe requires evaluation of full Stage 2")
+    if args.wall_ir_threshold is not None and not 0 < args.wall_ir_threshold < 1:
+        p.error("--wall-ir-threshold must be in (0, 1)")
+    if args.wall_penalty_mode == "drive" and args.wall_ir_threshold is None:
+        p.error("--wall-penalty-mode drive requires an explicit --wall-ir-threshold")
+    if args.mode == "calibrate-wall" and (args.stage != "2" or not args.results_file):
+        p.error("wall calibration requires --stage 2 --results-file PATH")
     if args.noise_scale is not None and not 0 <= args.noise_scale <= 1:
         p.error("--noise-scale must be in [0, 1]")
     if not 0 <= args.encounter_start_probability <= 1:
@@ -171,7 +183,7 @@ def run_eval(env: SentinelEscapeEnv, args) -> None:
     if not args.model:
         raise SystemExit("[eval] --model is required")
     model = PPO.load(resolve(args.model), device="cpu")
-    from evaluation import evaluate
+    from evaluation import TRAJECTORY_FIELDS, evaluate
     if args.noise_scale is not None:
         import math
         import torch
@@ -180,7 +192,14 @@ def run_eval(env: SentinelEscapeEnv, args) -> None:
             with torch.no_grad():
                 model.policy.log_std.add_(math.log(args.noise_scale))
 
+    if args.wait_probe:
+        from wait_probe import WaitProbe
+        model = WaitProbe(model, env)
     data = evaluate(env, model, args)
+    if args.wait_probe:
+        for episode, record in zip(data["episodes"], model.records):
+            episode["wait_probe"] = record
+    data["meta"]["wait_probe"] = args.wait_probe
     data["meta"]["noise_scale"] = args.noise_scale
     data["meta"]["model"] = args.model
     data["meta"]["model_sha256"] = hashlib.sha256(resolve(args.model).read_bytes()).hexdigest()
@@ -190,7 +209,7 @@ def run_eval(env: SentinelEscapeEnv, args) -> None:
             out.parent.mkdir(parents=True, exist_ok=True)
             result = data if trajectories else {
                 **data, "episodes": [{k: v for k, v in ep.items()
-                                      if k not in ("robot", "sentinels", "sentinel_headings", "sentinel_states", "sentinel_speeds")}
+                                      if k not in TRAJECTORY_FIELDS}
                                      for ep in data["episodes"]]}
             out.write_text(json.dumps(result, indent=None if trajectories else 2), encoding="utf-8")
             print(f"[eval] saved {out}", flush=True)
@@ -232,6 +251,9 @@ def main() -> None:
     if args.patrol_motion == "instant":
         env_cfg.sentinels.slowdown_distance = 0.0
     env_cfg.arena.encounter_start_probability = args.encounter_start_probability
+    env_cfg.wall_penalty_mode = args.wall_penalty_mode
+    if args.wall_ir_threshold is not None:
+        env_cfg.wall_ir_threshold = args.wall_ir_threshold
     env_cfg.sentinels.active_ids = args.sentinel_ids
     ppo_cfg.seed = args.train_seed
     ppo_cfg.checkpoint_every = args.checkpoint_every
@@ -256,6 +278,12 @@ def main() -> None:
             run_check(env, args.episodes)
         elif args.mode == "train":
             run_train(env, args, ppo_cfg)
+        elif args.mode == "calibrate-wall":
+            from wall_calibration import calibrate
+            out = resolve(args.results_file)
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(json.dumps(calibrate(env), indent=2) + "\n")
+            print(f"[calibrate-wall] saved {out}", flush=True)
         else:
             run_eval(env, args)
     except SimulationEnded:

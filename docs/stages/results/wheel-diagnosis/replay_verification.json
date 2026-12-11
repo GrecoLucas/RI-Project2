@@ -1,0 +1,34 @@
+{
+  "adapted.json.gz": {
+    "episodes": 40,
+    "identical": {
+      "outcomes": 40,
+      "positions": 40,
+      "legacy_fields": 40
+    }
+  },
+  "reference.json.gz": {
+    "episodes": 40,
+    "identical": {
+      "outcomes": 40,
+      "positions": 40,
+      "legacy_fields": 40
+    }
+  },
+  "sweep_adapted.json.gz": {
+    "episodes": 24,
+    "identical": {
+      "outcomes": 24,
+      "positions": 24,
+      "legacy_fields": 24
+    }
+  },
+  "sweep_reference.json.gz": {
+    "episodes": 24,
+    "identical": {
+      "outcomes": 24,
+      "positions": 24,
+      "legacy_fields": 24
+    }
+  }
+}

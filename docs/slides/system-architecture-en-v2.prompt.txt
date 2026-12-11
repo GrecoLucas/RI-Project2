@@ -1,0 +1,3 @@
+Edited using the built-in image generation tool.
+
+Edit this English 16:9 system architecture slide. Remove the entire bottom-right amber dashed 'Optional Scripted Wait' box including its clock icon and subtitle 'Evaluation only • Not learned by PPO'. Also remove its amber dashed connecting arrow and the text 'Override: stop / release'. Fill the removed area with the same clean white background. Preserve all remaining elements exactly: the title, the three main panels, simulation schematic, legends, all remaining English labels, all other arrow directions, colors, typography, and footer. Keep the solid left-pointing PPO wheel actions arrow. Do not add any new component or any mention of scripted waiting. Maintain original landscape dimensions and slide quality.

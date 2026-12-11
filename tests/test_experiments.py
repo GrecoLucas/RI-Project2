@@ -7,7 +7,7 @@ import pytest
 
 from config import make_stage_config
 from env import SentinelEscapeEnv
-from evaluation import evaluate, summarize
+from evaluation import TRAJECTORY_FIELDS, evaluate, summarize
 from sentinel_agent import parse_args
 from test_env_fake import FakeSupervisor
 
@@ -99,6 +99,40 @@ def test_cli_rejects_ambiguous_curriculum():
         parse_args(["--episodes", "0"])
     with pytest.raises(SystemExit):
         parse_args(["--eval-seeds", "1000", "1000"])
+
+
+def test_trajectory_commands_align_with_motion_and_do_not_change_evaluation():
+    """Clipped commands, stopped steps and in-place turns must remain distinguishable."""
+    class ScriptedPolicy:
+        def __init__(self):
+            self.actions = iter(([2, .5], [-2, 2], [0, 0]))
+
+        def predict(self, obs, deterministic):
+            return next(self.actions), None
+
+    cfg = make_stage_config("0")
+    cfg.max_episode_steps = 3
+    args = SimpleNamespace(eval_seeds=[1000], seed=1000, phase_sweep=None,
+                           episodes=1, stochastic=False, trajectory_file="trace.json", stage="0")
+    supervisor = FakeSupervisor()
+    supervisor.devices["ps0"].getValue = lambda: 2048.0
+    env = SentinelEscapeEnv(supervisor, cfg)
+    recorded = evaluate(env, ScriptedPolicy(), args)
+    ep = recorded["episodes"][0]
+    assert recorded["meta"]["trajectory_schema_version"] == 3
+    assert len(ep["robot_headings"]) == len(ep["robot"]) == 4
+    np.testing.assert_allclose(ep["wheel_commands_rad_s"], [[6.28, 3.14], [-6.28, 6.28], [0, 0]])
+    assert ep["ir_max_normalized"] == [.5] * 3
+    assert ep["front_ir_normalized"] == [.5] * 3
+    assert ep["near_wall"] == [True] * 3
+    assert ep["robot"][1] != ep["robot"][0]
+    assert ep["robot"][1] == ep["robot"][2] == ep["robot"][3]
+    assert ep["robot_headings"][1] != ep["robot_headings"][2]
+    assert ep["robot_headings"][2] == ep["robot_headings"][3]
+    args.trajectory_file = None
+    plain = evaluate(env, ScriptedPolicy(), args)
+    assert plain["summary"] == recorded["summary"]
+    assert plain["episodes"][0] == {k: v for k, v in ep.items() if k not in TRAJECTORY_FIELDS}
 
 
 def test_encounter_starts_safe_mixed_and_reproducible():

@@ -1,0 +1,287 @@
+{
+  "control": {
+    "candidates": [
+      {
+        "model": "models/stage2_wall_control_1505424_steps.zip",
+        "sha256": "5bf5b64b487fb7b5310991f641753cd76e2eadad00243e7d8bd725af3a7d88e4",
+        "summary": {
+          "episodes": 80,
+          "success": 36,
+          "detected": 35,
+          "timeout": 9,
+          "success_rate": 0.45,
+          "success_wilson_95": [
+            0.3457751037437976,
+            0.5588068698826599
+          ],
+          "successful_duration_mean_s": 49.230222222222224,
+          "successful_duration_median_s": 45.28,
+          "detected_by": {
+            "1": 32,
+            "2": 1,
+            "0": 2
+          },
+          "detections_during_turn": 2,
+          "detector_state_counts": {
+            "moving": 32,
+            "stopped": 1,
+            "turning": 2
+          }
+        }
+      },
+      {
+        "model": "models/stage2_wall_control_1555424_steps.zip",
+        "sha256": "019e9da17ef6ae83ba7afacc25bff6e1de0f365465f4f4540cd1af692f657996",
+        "summary": {
+          "episodes": 80,
+          "success": 41,
+          "detected": 30,
+          "timeout": 9,
+          "success_rate": 0.5125,
+          "success_wilson_95": [
+            0.4049314460370689,
+            0.6189230605563166
+          ],
+          "successful_duration_mean_s": 52.51746341463415,
+          "successful_duration_median_s": 49.536,
+          "detected_by": {
+            "1": 27,
+            "0": 3
+          },
+          "detections_during_turn": 2,
+          "detector_state_counts": {
+            "moving": 28,
+            "stopped": 0,
+            "turning": 2
+          }
+        }
+      },
+      {
+        "model": "models/stage2_wall_control_1605424_steps.zip",
+        "sha256": "5c2f120077a5413a3c77a3e91d6aef8e2b129f44d82bbaeb599c007f1b3b3296",
+        "summary": {
+          "episodes": 80,
+          "success": 15,
+          "detected": 16,
+          "timeout": 49,
+          "success_rate": 0.1875,
+          "success_wilson_95": [
+            0.11705207812728378,
+            0.2865852570380757
+          ],
+          "successful_duration_mean_s": 54.48106666666666,
+          "successful_duration_median_s": 48.768,
+          "detected_by": {
+            "1": 14,
+            "0": 2
+          },
+          "detections_during_turn": 4,
+          "detector_state_counts": {
+            "moving": 12,
+            "stopped": 0,
+            "turning": 4
+          }
+        }
+      },
+      {
+        "model": "models/stage2_wall_control_final.zip",
+        "sha256": "cf081f9613455123d0a98efe126a107f0f976168da34410b708762e9e632db7c",
+        "summary": {
+          "episodes": 80,
+          "success": 12,
+          "detected": 17,
+          "timeout": 51,
+          "success_rate": 0.15,
+          "success_wilson_95": [
+            0.08793954037414209,
+            0.2441342750110605
+          ],
+          "successful_duration_mean_s": 50.416,
+          "successful_duration_median_s": 47.263999999999996,
+          "detected_by": {
+            "2": 2,
+            "1": 14,
+            "0": 1
+          },
+          "detections_during_turn": 4,
+          "detector_state_counts": {
+            "moving": 13,
+            "stopped": 0,
+            "turning": 4
+          }
+        }
+      }
+    ],
+    "selected": {
+      "model": "models/stage2_wall_control_1555424_steps.zip",
+      "sha256": "019e9da17ef6ae83ba7afacc25bff6e1de0f365465f4f4540cd1af692f657996",
+      "summary": {
+        "episodes": 80,
+        "success": 41,
+        "detected": 30,
+        "timeout": 9,
+        "success_rate": 0.5125,
+        "success_wilson_95": [
+          0.4049314460370689,
+          0.6189230605563166
+        ],
+        "successful_duration_mean_s": 52.51746341463415,
+        "successful_duration_median_s": 49.536,
+        "detected_by": {
+          "1": 27,
+          "0": 3
+        },
+        "detections_during_turn": 2,
+        "detector_state_counts": {
+          "moving": 28,
+          "stopped": 0,
+          "turning": 2
+        }
+      }
+    },
+    "best_model": "models/stage2_wall_control_best.zip"
+  },
+  "drive": {
+    "candidates": [
+      {
+        "model": "models/stage2_wall_drive_1505424_steps.zip",
+        "sha256": "792fc6661f9faa387287e2e823d9f95622a511b3ae05c258acba0374c5549778",
+        "summary": {
+          "episodes": 80,
+          "success": 22,
+          "detected": 58,
+          "timeout": 0,
+          "success_rate": 0.275,
+          "success_wilson_95": [
+            0.18917622847735993,
+            0.38144265284169887
+          ],
+          "successful_duration_mean_s": 35.29018181818182,
+          "successful_duration_median_s": 32.032,
+          "detected_by": {
+            "1": 42,
+            "0": 14,
+            "2": 2
+          },
+          "detections_during_turn": 11,
+          "detector_state_counts": {
+            "moving": 47,
+            "stopped": 0,
+            "turning": 11
+          }
+        }
+      },
+      {
+        "model": "models/stage2_wall_drive_1555424_steps.zip",
+        "sha256": "87b811571c5e3abdecb6234470ef13607df3049cd3771e749b153ede58ea80cd",
+        "summary": {
+          "episodes": 80,
+          "success": 28,
+          "detected": 52,
+          "timeout": 0,
+          "success_rate": 0.35,
+          "success_wilson_95": [
+            0.2545439440982969,
+            0.4592019767810756
+          ],
+          "successful_duration_mean_s": 36.04114285714286,
+          "successful_duration_median_s": 35.040000000000006,
+          "detected_by": {
+            "1": 40,
+            "0": 11,
+            "2": 1
+          },
+          "detections_during_turn": 14,
+          "detector_state_counts": {
+            "moving": 38,
+            "stopped": 0,
+            "turning": 14
+          }
+        }
+      },
+      {
+        "model": "models/stage2_wall_drive_1605424_steps.zip",
+        "sha256": "388b266dfdf46e187a5cb28685f13be9520cb2e1a43150a3da5a9c3008ffbb9e",
+        "summary": {
+          "episodes": 80,
+          "success": 24,
+          "detected": 56,
+          "timeout": 0,
+          "success_rate": 0.3,
+          "success_wilson_95": [
+            0.21064429162615705,
+            0.407683602879673
+          ],
+          "successful_duration_mean_s": 41.821333333333335,
+          "successful_duration_median_s": 37.983999999999995,
+          "detected_by": {
+            "1": 48,
+            "0": 8
+          },
+          "detections_during_turn": 22,
+          "detector_state_counts": {
+            "moving": 34,
+            "stopped": 0,
+            "turning": 22
+          }
+        }
+      },
+      {
+        "model": "models/stage2_wall_drive_final.zip",
+        "sha256": "41b0e3f7a8810ee9fcf664f6d51deefa3985b333dee2eb577da4eb3a111794df",
+        "summary": {
+          "episodes": 80,
+          "success": 24,
+          "detected": 56,
+          "timeout": 0,
+          "success_rate": 0.3,
+          "success_wilson_95": [
+            0.21064429162615705,
+            0.407683602879673
+          ],
+          "successful_duration_mean_s": 37.672000000000004,
+          "successful_duration_median_s": 34.848,
+          "detected_by": {
+            "1": 48,
+            "0": 8
+          },
+          "detections_during_turn": 24,
+          "detector_state_counts": {
+            "moving": 32,
+            "stopped": 0,
+            "turning": 24
+          }
+        }
+      }
+    ],
+    "selected": {
+      "model": "models/stage2_wall_drive_1555424_steps.zip",
+      "sha256": "87b811571c5e3abdecb6234470ef13607df3049cd3771e749b153ede58ea80cd",
+      "summary": {
+        "episodes": 80,
+        "success": 28,
+        "detected": 52,
+        "timeout": 0,
+        "success_rate": 0.35,
+        "success_wilson_95": [
+          0.2545439440982969,
+          0.4592019767810756
+        ],
+        "successful_duration_mean_s": 36.04114285714286,
+        "successful_duration_median_s": 35.040000000000006,
+        "detected_by": {
+          "1": 40,
+          "0": 11,
+          "2": 1
+        },
+        "detections_during_turn": 14,
+        "detector_state_counts": {
+          "moving": 38,
+          "stopped": 0,
+          "turning": 14
+        }
+      }
+    },
+    "best_model": "models/stage2_wall_drive_best.zip"
+  }
+}

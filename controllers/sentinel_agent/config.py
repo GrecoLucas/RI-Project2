@@ -88,6 +88,7 @@ class EnvConfig:
     max_episode_steps: int = 1500  # ~96 s of simulated time
     max_wheel_speed: float = 6.28  # rad/s (e-puck motor limit)
     wall_ir_threshold: float = 0.20  # normalized IR value above which we count a wall contact
+    wall_penalty_mode: str = "legacy"  # opt-in "drive": front IR and both wheels advancing
     arena: ArenaConfig = field(default_factory=ArenaConfig)
     sentinels: SentinelConfig = field(default_factory=SentinelConfig)
     rewards: RewardConfig = field(default_factory=RewardConfig)

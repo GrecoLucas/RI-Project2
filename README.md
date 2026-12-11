@@ -16,6 +16,14 @@ goals can be added without rewriting the core.
 
 ## Sentinel turns
 
+[Scripted waiting diagnostic](docs/stages/wait-probe.md): adding an explicit protected-wait rule improved success from 46.5% to 75% over 200 fresh matched episodes per arm. This is a hybrid controller, not learned waiting. Inspect it in `worlds/stage2_wait_probe_demo.wbt`.
+
+[Calibrated wall-penalty experiment](docs/stages/wall-penalty-experiment.md): the new penalty reduced median wall-strip time from 12.6 to 2.9 seconds, but success fell to 34.5% versus 45% for the existing adapted reference (200 fresh matched episodes each; equally trained control: 40%). The existing model remains the reference; the calibrated penalty is optional.
+
+[Wheel-command diagnosis](docs/stages/wheel-diagnosis.md): replaying all 128 diagnostic episodes with motor commands and robot heading shows strong forward commands during 97.7% of the adapted policy's slow movement beside the wall. No stop commands occurred before the checkpoint; the current IR wall-penalty threshold activates in only 0.72% of samples in that strip.
+
+[Behavioral diagnosis](docs/stages/gradual-diagnosis.md): 40 fresh matched episodes per model gave 47.5% success for the adapted policy versus 30% for the original. Trajectories and a controlled S1 phase sweep suggest a delayed passage beside the wall; reliable phase-dependent waiting is not established.
+
 [Training with gradual patrols](docs/stages/gradual-training.md): the selected checkpoint achieved **50% success versus 31%** for the original on 200 fresh matched episodes each. Open `worlds/stage2_gradual_demo.wbt` to watch the adapted policy.
 
 [Patrol comparison](docs/stages/patrol-comparison.md): the same policy scored 41% with instantaneous turns and 34% with gradual turns over 200 matched episodes per patrol; 48 detections occurred during rotation.
@@ -420,7 +428,9 @@ Edit it in the scene tree (left panel → `DEF AGENT E-puck` → `controllerArgs
 
 | Argument | Default | Description |
 |---|---|---|
-| `--mode {check,train,eval}` | `check` | what to run |
+| `--mode {check,train,eval,calibrate-wall}` | `check` | what to run; wall calibration requires stage 2 and a results file |
+| `--wall-penalty-mode {legacy,drive}` | `legacy` | optional experimental penalty based on front proximity and forward commands; see the wall-penalty experiment |
+| `--wall-ir-threshold X` | `0.2` from config | normalized proximity threshold; must be supplied explicitly for drive mode (calibrated experiment: `0.0561`) |
 | `--stage N` | – | use a [project stage](docs/stages/README.md) preset (`0`, `1`, …). Without it, the `config.py` defaults are used |
 | `--sentinels N` | from the stage / `config.py` | override the number of active sentinels |
 | `--timesteps N` | from `config.py` (300 000) | PPO training steps |
@@ -481,6 +491,11 @@ Then, in a terminal with the venv active (needs `matplotlib`, included in `requi
 ```
 python tools/plot_trajectories.py logs/traj_stage2.json -o docs/stages/img/stage2_trajectories.png
 ```
+
+Trajectory files also include robot heading, clipped wheel commands in rad/s and
+the per-step proximity reading/flag used by the wall penalty. See the
+[trace format and command diagnosis](docs/stages/wheel-diagnosis.md#trace-format-and-reproduction)
+for sample alignment and interpretation.
 
 Training automatically switches Webots to **fast mode**. For extra speed, turn off rendering
 (**View → Rendering**, or the eye button in the toolbar).

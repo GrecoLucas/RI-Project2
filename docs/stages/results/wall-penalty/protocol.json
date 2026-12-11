@@ -1,0 +1,35 @@
+{
+  "base": "models/stage2_gradual_best.zip",
+  "base_sha256": "c22875c376d5f908dee9239f50f1c490b80fe88bf42c39568ddc802514ad86ac",
+  "threshold": 0.0561,
+  "train_seed": 7,
+  "requested_steps_per_arm": 150000,
+  "checkpoint_every": 50000,
+  "entropy": 0.005,
+  "validation_seeds": [
+    39000,
+    40000
+  ],
+  "validation_episodes_per_seed": 40,
+  "holdout_seeds": [
+    41000,
+    42000,
+    43000,
+    44000
+  ],
+  "holdout_episodes_per_seed": 50,
+  "selection": "best trained snapshot per arm: successes, then fewer timeouts, then earliest; baseline separate",
+  "arms": {
+    "control": "legacy max-IR >0.2; penalty -0.5",
+    "drive": "front max-IR >0.0561 and both clipped commands >0.05; penalty -0.5"
+  },
+  "code_sha256": {
+    "controllers/sentinel_agent/config.py": "a45e3deb7952ce1bebb35003e7b7a8f85f74cddb8ad47074d7e41b5dc0be45d1",
+    "controllers/sentinel_agent/env.py": "e6925f4965efa1a15b6c1566a45d333a6e129548385b53f2a742730f46611c2f",
+    "controllers/sentinel_agent/evaluation.py": "96609c4a4aebed20fa039c02f229ba1aef52b795395312ac0a722edda6bb50ed",
+    "controllers/sentinel_agent/logic.py": "6870c07f760101c88a854b211322388f4fcfeb6a2f118335fe611fa6897e090b",
+    "controllers/sentinel_agent/sentinel_agent.py": "d22bb43dbf484a4c92ff1ffc5247afe70d587f5f96bf14b94a25f58cc436b865",
+    "controllers/sentinel_agent/sentinels.py": "3cac0ce2b4e393f4ce59a95262ae778be811d68ba3c7e445287847dcdcbaf21f",
+    "controllers/sentinel_agent/wall_calibration.py": "a73f5aa074d871d4b2c3c09b4dda1f934eebf25eb4a93d01dd987114a65465d8"
+  }
+}

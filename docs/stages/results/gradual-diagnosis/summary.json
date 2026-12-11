@@ -1,0 +1,215 @@
+{
+  "protocol": {
+    "seeds": [
+      35000,
+      36000
+    ],
+    "episodes_per_seed": 20,
+    "purpose": "behavioral diagnosis; not checkpoint selection"
+  },
+  "paired": {
+    "gained": 17,
+    "lost": 10,
+    "both_success": 2,
+    "both_failed": 11
+  },
+  "models": {
+    "reference": {
+      "evaluation": {
+        "episodes": 40,
+        "success": 12,
+        "detected": 28,
+        "timeout": 0,
+        "success_rate": 0.3,
+        "success_wilson_95": [
+          0.18074670915695296,
+          0.454303106543204
+        ],
+        "successful_duration_mean_s": 33.46666666666667,
+        "successful_duration_median_s": 29.376,
+        "detected_by": {
+          "0": 9,
+          "1": 19
+        },
+        "detections_during_turn": 11,
+        "detector_state_counts": {
+          "moving": 17,
+          "stopped": 0,
+          "turning": 11
+        }
+      },
+      "all": {
+        "episodes": 40,
+        "checkpoint_reached": 21,
+        "s1_detected": 19,
+        "s1_before_checkpoint": 19,
+        "near_s1_slow_at_least_1s": 9,
+        "median_crossed_wall_s": 13.568,
+        "median_approach_slow_s": 0.0,
+        "median_near_s1_slow_s": 0.0,
+        "median_near_s1_hidden_slow_s": 0.0,
+        "median_near_s1_longest_slow_s": 0.0,
+        "median_path_length_m": 2.4513194676236925,
+        "median_wall_strip_s": 7.232,
+        "median_crossed_wall_y": -0.42183
+      },
+      "by_outcome": {
+        "success": {
+          "episodes": 12,
+          "checkpoint_reached": 12,
+          "s1_detected": 0,
+          "s1_before_checkpoint": 0,
+          "near_s1_slow_at_least_1s": 0,
+          "median_crossed_wall_s": 9.952000000000002,
+          "median_approach_slow_s": 0.0,
+          "median_near_s1_slow_s": 0.0,
+          "median_near_s1_hidden_slow_s": 0.0,
+          "median_near_s1_longest_slow_s": 0.0,
+          "median_path_length_m": 3.073198643145917,
+          "median_wall_strip_s": 1.984,
+          "median_crossed_wall_y": -0.41591
+        },
+        "detected": {
+          "episodes": 28,
+          "checkpoint_reached": 9,
+          "s1_detected": 19,
+          "s1_before_checkpoint": 19,
+          "near_s1_slow_at_least_1s": 9,
+          "median_crossed_wall_s": 17.664,
+          "median_approach_slow_s": 0.0,
+          "median_near_s1_slow_s": 0.064,
+          "median_near_s1_hidden_slow_s": 0.0,
+          "median_near_s1_longest_slow_s": 0.064,
+          "median_path_length_m": 1.3052128479058762,
+          "median_wall_strip_s": 10.048,
+          "median_crossed_wall_y": -0.42183
+        },
+        "timeout": {
+          "episodes": 0,
+          "checkpoint_reached": 0,
+          "s1_detected": 0,
+          "s1_before_checkpoint": 0,
+          "near_s1_slow_at_least_1s": 0,
+          "median_crossed_wall_s": null,
+          "median_approach_slow_s": null,
+          "median_near_s1_slow_s": null,
+          "median_near_s1_hidden_slow_s": null,
+          "median_near_s1_longest_slow_s": null,
+          "median_path_length_m": null,
+          "median_wall_strip_s": null,
+          "median_crossed_wall_y": null
+        }
+      }
+    },
+    "adapted": {
+      "evaluation": {
+        "episodes": 40,
+        "success": 19,
+        "detected": 21,
+        "timeout": 0,
+        "success_rate": 0.475,
+        "success_wilson_95": [
+          0.32935229550181694,
+          0.6250289314607027
+        ],
+        "successful_duration_mean_s": 42.34778947368421,
+        "successful_duration_median_s": 40.704,
+        "detected_by": {
+          "0": 6,
+          "1": 14,
+          "2": 1
+        },
+        "detections_during_turn": 4,
+        "detector_state_counts": {
+          "moving": 17,
+          "stopped": 0,
+          "turning": 4
+        }
+      },
+      "all": {
+        "episodes": 40,
+        "checkpoint_reached": 28,
+        "s1_detected": 14,
+        "s1_before_checkpoint": 12,
+        "near_s1_slow_at_least_1s": 12,
+        "median_crossed_wall_s": 19.584,
+        "median_approach_slow_s": 0.096,
+        "median_near_s1_slow_s": 0.064,
+        "median_near_s1_hidden_slow_s": 0.032,
+        "median_near_s1_longest_slow_s": 0.064,
+        "median_path_length_m": 2.713537024715315,
+        "median_wall_strip_s": 11.52,
+        "median_crossed_wall_y": -0.43075
+      },
+      "by_outcome": {
+        "success": {
+          "episodes": 19,
+          "checkpoint_reached": 19,
+          "s1_detected": 0,
+          "s1_before_checkpoint": 0,
+          "near_s1_slow_at_least_1s": 5,
+          "median_crossed_wall_s": 19.072,
+          "median_approach_slow_s": 0.128,
+          "median_near_s1_slow_s": 0.128,
+          "median_near_s1_hidden_slow_s": 0.064,
+          "median_near_s1_longest_slow_s": 0.064,
+          "median_path_length_m": 3.1298627958350207,
+          "median_wall_strip_s": 11.328,
+          "median_crossed_wall_y": -0.42615
+        },
+        "detected": {
+          "episodes": 21,
+          "checkpoint_reached": 9,
+          "s1_detected": 14,
+          "s1_before_checkpoint": 12,
+          "near_s1_slow_at_least_1s": 7,
+          "median_crossed_wall_s": 19.68,
+          "median_approach_slow_s": 0.0,
+          "median_near_s1_slow_s": 0.064,
+          "median_near_s1_hidden_slow_s": 0.0,
+          "median_near_s1_longest_slow_s": 0.064,
+          "median_path_length_m": 1.2631909488059414,
+          "median_wall_strip_s": 11.52,
+          "median_crossed_wall_y": -0.440475
+        },
+        "timeout": {
+          "episodes": 0,
+          "checkpoint_reached": 0,
+          "s1_detected": 0,
+          "s1_before_checkpoint": 0,
+          "near_s1_slow_at_least_1s": 0,
+          "median_crossed_wall_s": null,
+          "median_approach_slow_s": null,
+          "median_near_s1_slow_s": null,
+          "median_near_s1_hidden_slow_s": null,
+          "median_near_s1_longest_slow_s": null,
+          "median_path_length_m": null,
+          "median_wall_strip_s": null,
+          "median_crossed_wall_y": null
+        }
+      }
+    }
+  },
+  "paired_crossings": {
+    "episodes": 30,
+    "median_adapted_minus_reference_s": 4.544
+  },
+  "examples": {
+    "gained": {
+      "seed": 35000,
+      "episode": 2
+    },
+    "lost": {
+      "seed": 35000,
+      "episode": 9
+    },
+    "both_success": {
+      "seed": 35000,
+      "episode": 4
+    },
+    "both_failed": {
+      "seed": 35000,
+      "episode": 0
+    }
+  }
+}

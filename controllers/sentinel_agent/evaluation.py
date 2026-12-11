@@ -8,6 +8,11 @@ import statistics
 
 from logic import distance, line_of_sight
 
+TRAJECTORY_FIELDS = frozenset({
+    "robot", "robot_headings", "sentinels", "sentinel_headings", "sentinel_states",
+    "sentinel_speeds", "wheel_commands_rad_s", "ir_max_normalized", "front_ir_normalized", "near_wall",
+})
+
 
 def summarize(episodes, dt):
     n = len(episodes)
@@ -58,11 +63,14 @@ def evaluate(env, model, args):
             initial = [{"id": i, "position": list(s.position), "heading": s.heading}
                        for i, s in zip(env.sentinel_ids, env.sentinels)]
             robot_xy, sentinel_xy, headings, states, speeds = [], [], [], [], []
+            robot_headings, wheel_commands, ir_max, near_walls = [], [], [], []
+            front_ir = []
 
             def record():
                 if args.trajectory_file:
-                    xy, _ = env._robot_pose()
+                    xy, heading = env._robot_pose()
                     robot_xy.append([round(v, 5) for v in xy])
+                    robot_headings.append(heading)
                     sentinel_xy.append([[round(v, 5) for v in s.position] for s in env.sentinels])
                     headings.append([s.heading for s in env.sentinels])
                     states.append([s.state for s in env.sentinels])
@@ -76,6 +84,13 @@ def evaluate(env, model, args):
             while not done:
                 action, _ = model.predict(obs, deterministic=not args.stochastic)
                 obs, reward, terminated, truncated, info = env.step(action)
+                if args.trajectory_file:
+                    # Commands at index k produced the transition from state k to k+1.
+                    # IR and wall flags describe the state at the END of that interval.
+                    wheel_commands.append(info["wheel_commands_rad_s"])
+                    ir_max.append(info["ir_max_normalized"])
+                    front_ir.append(info["front_ir_normalized"])
+                    near_walls.append(info["near_wall"])
                 done, total = terminated or truncated, total + reward
                 xy, _ = env._robot_pose()
                 moved = distance(prev_xy, xy)
@@ -102,7 +117,9 @@ def evaluate(env, model, args):
                    "crossed_wall_step": crossed_wall_step}
             if args.trajectory_file:
                 row.update(robot=robot_xy, sentinels=sentinel_xy, sentinel_headings=headings,
-                           sentinel_states=states, sentinel_speeds=speeds)
+                           sentinel_states=states, sentinel_speeds=speeds,
+                           robot_headings=robot_headings, wheel_commands_rad_s=wheel_commands,
+                           ir_max_normalized=ir_max, front_ir_normalized=front_ir, near_wall=near_walls)
             block.append(row)
             print(f"[eval] seed={seed} episode={ep}: {outcome:8s} steps={info['steps']} "
                   f"detected_by={info['detected_by']}", flush=True)
@@ -114,6 +131,7 @@ def evaluate(env, model, args):
 
     cfg = env.cfg
     return {"meta": {"stage": args.stage, "stochastic": args.stochastic, "seed": args.seed, "seeds": seeds,
+                     "trajectory_schema_version": 3,
                      "phase_sweep": sweep, "control_period_s": dt,
                      "action_seed_protocol": "per_episode" if args.eval_seeds or sweep is not None else "legacy_stream",
                      "versions": {"gymnasium": gymnasium.__version__,

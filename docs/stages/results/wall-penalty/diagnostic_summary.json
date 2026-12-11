@@ -1,0 +1,189 @@
+{
+  "holdout": {
+    "base": {
+      "episodes": 200,
+      "success": 90,
+      "detected": 106,
+      "timeout": 4,
+      "success_rate": 0.45,
+      "success_wilson_95": [
+        0.38263948633754313,
+        0.519245114254289
+      ],
+      "successful_duration_mean_s": 45.562311111111114,
+      "successful_duration_median_s": 44.480000000000004,
+      "detected_by": {
+        "1": 88,
+        "0": 14,
+        "2": 4
+      },
+      "detections_during_turn": 24,
+      "detector_state_counts": {
+        "moving": 82,
+        "stopped": 0,
+        "turning": 24
+      }
+    },
+    "control": {
+      "episodes": 200,
+      "success": 80,
+      "detected": 95,
+      "timeout": 25,
+      "success_rate": 0.4,
+      "success_wilson_95": [
+        0.3346046396837895,
+        0.46916456149987484
+      ],
+      "successful_duration_mean_s": 51.2968,
+      "successful_duration_median_s": 50.24,
+      "detected_by": {
+        "1": 84,
+        "0": 10,
+        "2": 1
+      },
+      "detections_during_turn": 13,
+      "detector_state_counts": {
+        "moving": 82,
+        "stopped": 0,
+        "turning": 13
+      }
+    },
+    "drive": {
+      "episodes": 200,
+      "success": 69,
+      "detected": 131,
+      "timeout": 0,
+      "success_rate": 0.345,
+      "success_wilson_95": [
+        0.2825968690139029,
+        0.41324539282077655
+      ],
+      "successful_duration_mean_s": 41.567536231884056,
+      "successful_duration_median_s": 40.896,
+      "detected_by": {
+        "0": 27,
+        "1": 103,
+        "2": 1
+      },
+      "detections_during_turn": 32,
+      "detector_state_counts": {
+        "moving": 97,
+        "stopped": 2,
+        "turning": 32
+      }
+    }
+  },
+  "diagnostic": {
+    "base": {
+      "episodes": 200,
+      "checkpoint_reached": 114,
+      "median_wall_s": 12.608,
+      "mean_wall_s": 15.91648,
+      "total_slow_wall_s": 1347.392,
+      "episodes_with_1s_stop_before_checkpoint": 0,
+      "mean_drive_trigger_s": 17.025280000000002,
+      "by_outcome": {
+        "success": {
+          "episodes": 90,
+          "median_wall_s": 13.440000000000001
+        },
+        "detected": {
+          "episodes": 106,
+          "median_wall_s": 11.104
+        },
+        "timeout": {
+          "episodes": 4,
+          "median_wall_s": 83.904
+        }
+      }
+    },
+    "control": {
+      "episodes": 200,
+      "checkpoint_reached": 113,
+      "median_wall_s": 18.208000000000002,
+      "mean_wall_s": 27.6144,
+      "total_slow_wall_s": 3552.768,
+      "episodes_with_1s_stop_before_checkpoint": 0,
+      "mean_drive_trigger_s": 31.06432,
+      "by_outcome": {
+        "success": {
+          "episodes": 80,
+          "median_wall_s": 15.168
+        },
+        "detected": {
+          "episodes": 95,
+          "median_wall_s": 15.296000000000001
+        },
+        "timeout": {
+          "episodes": 25,
+          "median_wall_s": 90.624
+        }
+      }
+    },
+    "drive": {
+      "episodes": 200,
+      "checkpoint_reached": 105,
+      "median_wall_s": 2.88,
+      "mean_wall_s": 3.8022400000000003,
+      "total_slow_wall_s": 96.32000000000001,
+      "episodes_with_1s_stop_before_checkpoint": 0,
+      "mean_drive_trigger_s": 6.550400000000001,
+      "by_outcome": {
+        "success": {
+          "episodes": 69,
+          "median_wall_s": 1.792
+        },
+        "detected": {
+          "episodes": 131,
+          "median_wall_s": 3.52
+        },
+        "timeout": {
+          "episodes": 0,
+          "median_wall_s": null
+        }
+      }
+    }
+  },
+  "paired": {
+    "control_vs_base": {
+      "gained": 43,
+      "lost": 53,
+      "net_successes": -10,
+      "difference_percentage_points": -5.0,
+      "paired_bootstrap_95_percentage_points": [
+        -14.499999999999998,
+        4.5
+      ],
+      "both_successful_episodes": 37,
+      "median_duration_change_on_shared_successes_s": 6.656000000000001,
+      "median_wall_time_change_on_shared_successes_s": 1.3440000000000003
+    },
+    "drive_vs_base": {
+      "gained": 40,
+      "lost": 61,
+      "net_successes": -21,
+      "difference_percentage_points": -10.5,
+      "paired_bootstrap_95_percentage_points": [
+        -20.0,
+        -1.0
+      ],
+      "both_successful_episodes": 29,
+      "median_duration_change_on_shared_successes_s": 1.088,
+      "median_wall_time_change_on_shared_successes_s": -7.488
+    },
+    "drive_vs_control": {
+      "gained": 42,
+      "lost": 53,
+      "net_successes": -11,
+      "difference_percentage_points": -5.5,
+      "paired_bootstrap_95_percentage_points": [
+        -15.0,
+        4.0
+      ],
+      "both_successful_episodes": 27,
+      "median_duration_change_on_shared_successes_s": -7.104,
+      "median_wall_time_change_on_shared_successes_s": -9.28
+    }
+  },
+  "bootstrap": "10000 paired episode resamples, RNG 48000; sampling uncertainty for fixed trained policies"
+}

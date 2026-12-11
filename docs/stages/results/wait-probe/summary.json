@@ -1,0 +1,58 @@
+{
+  "base": {
+    "episodes": 200,
+    "success": 93,
+    "detected": 102,
+    "timeout": 5,
+    "success_rate": 0.465,
+    "success_wilson_95": [
+      0.39718443070423204,
+      0.5341347897100506
+    ],
+    "successful_duration_mean_s": 43.23303225806452,
+    "successful_duration_median_s": 39.616,
+    "detected_by": {
+      "1": 83,
+      "0": 17,
+      "2": 2
+    },
+    "detections_during_turn": 33,
+    "detector_state_counts": {
+      "moving": 69,
+      "stopped": 0,
+      "turning": 33
+    }
+  },
+  "wait": {
+    "episodes": 200,
+    "success": 150,
+    "detected": 45,
+    "timeout": 5,
+    "success_rate": 0.75,
+    "success_wilson_95": [
+      0.6856577652038048,
+      0.8049192318370347
+    ],
+    "successful_duration_mean_s": 48.892160000000004,
+    "successful_duration_median_s": 49.120000000000005,
+    "detected_by": {
+      "0": 15,
+      "1": 30
+    },
+    "detections_during_turn": 2,
+    "detector_state_counts": {
+      "moving": 42,
+      "stopped": 1,
+      "turning": 2
+    }
+  },
+  "paired": {
+    "gained": 67,
+    "lost": 10
+  },
+  "probe": {
+    "triggered": 197,
+    "waited": 162,
+    "limit_releases": 48
+  }
+}

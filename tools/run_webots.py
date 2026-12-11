@@ -65,7 +65,7 @@ def run(name, controller_args, timeout=7200):
                 content = controller_log.read_text()
                 mode = args[args.index("--mode") + 1] if "--mode" in args else "check"
                 marker = {"train": "[train] saved final model", "eval": '[eval] {"episodes"',
-                          "check": "[check] episode"}[mode]
+                          "check": "[check] episode", "calibrate-wall": "[calibrate-wall] saved"}[mode]
                 if marker not in content:
                     raise RuntimeError(f"Controller did not complete; see {console}")
             finally:

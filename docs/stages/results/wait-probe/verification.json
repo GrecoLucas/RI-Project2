@@ -1,0 +1,9 @@
+{
+  "episodes_verified": 200,
+  "paired_difference_pp": 28.499999999999996,
+  "paired_bootstrap_95_pp": [
+    21.0,
+    36.0
+  ],
+  "wait_limit_s": 16
+}

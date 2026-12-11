@@ -1,0 +1,29 @@
+Generated with the built-in image generation tool.
+
+Create a polished, technically accurate architecture diagram for a university robotics project presentation. Landscape 16:9, high resolution, white background, generous whitespace, large crisp English text readable on a projector, professional flat infographic style with navy typography, teal, blue and amber accents. No photographic objects, no decorative robots, no code listings, no watermark.
+
+Title: "Dynamic Sentinel Experiment"
+Subtitle: "System Architecture"
+
+Main architecture: three large clean rounded rectangular panels arranged LEFT to RIGHT.
+LEFT panel title "Webots Simulation" in blue.
+Inside show a small elegant top-down schematic room: differential-drive robot, three red sentinels with translucent vision cones, gray obstacles, green checkpoint, blue exit. Beneath schematic concise labels: "e-puck robot • Moving sentinels" and "Obstacles • Checkpoint • Exit".
+CENTER panel title "Python Supervisor & Gymnasium" in teal.
+Three stacked compact inner blocks:
+"Environment" with small subtitle "Reset • Step • Observations • Rewards"
+"Task Logic" with small subtitle "Checkpoint → Exit • Detection • Occlusion"
+"Sentinel Dynamics" with small subtitle "Patrol • Brake • Turn"
+RIGHT panel title "PPO Agent" in navy.
+Inside clear blocks "Neural Network Policy" and "Stable-Baselines3".
+Below them label "Training: update policy" and "Evaluation: use saved model".
+Connect panels with separated directional arrows that are legible, with no overlapping text.
+Webots to Environment arrow label "Sensors & world state".
+Environment to Webots return arrow label "Wheel commands & world updates".
+Environment to PPO arrow label "Observations".
+PPO to Environment return arrow label "Left / right wheel actions".
+An additional thin dashed arrow from Environment to PPO labelled "Rewards & episode outcomes" and tiny sublabel "training only". It must be visually distinct from observations.
+
+Below the main three panels, place a slim dashed amber box toward the right with title "Optional Scripted Wait" and subtitle "Evaluation only • Not learned by PPO". Connect this box via thin dashed line to the PPO action return path to indicate it can override wheel actions, never to the training update. Show small text "Override: stop / release" on this dashed line. The default action path remains solid and direct. This box is subordinate in size.
+
+Bottom footer in light gray: "Continuous observations and actions • 64 ms control interval".
+All text must be in English exactly as specified. Keep labels short and readable, use consistent sans-serif font, simple icons, clear arrowheads, balanced hierarchy. Do not include success rates, graphs of results, invented APIs, remote services, databases, or cloud components. The architecture is a single local Webots supervisor controller communicating in-process with Gymnasium and PPO, not a distributed system. Favor accurate flow and excellent slide readability.

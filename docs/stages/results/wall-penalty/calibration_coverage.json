@@ -1,0 +1,20 @@
+{
+  "near_facing": {
+    "samples": 300,
+    "legacy_trigger_fraction": 0.0,
+    "drive_trigger_fraction_if_both_wheels_forward": 1.0,
+    "drive_trigger_fraction_with_actual_stopped_commands": 0.0
+  },
+  "far_all_headings": {
+    "samples": 1800,
+    "legacy_trigger_fraction": 0.0,
+    "drive_trigger_fraction_if_both_wheels_forward": 0.0,
+    "drive_trigger_fraction_with_actual_stopped_commands": 0.0
+  },
+  "near_parallel_or_away": {
+    "samples": 180,
+    "legacy_trigger_fraction": 0.0,
+    "drive_trigger_fraction_if_both_wheels_forward": 0.0,
+    "drive_trigger_fraction_with_actual_stopped_commands": 0.0
+  }
+}
