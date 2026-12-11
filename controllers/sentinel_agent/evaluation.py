@@ -33,6 +33,8 @@ def summarize(episodes, dt):
             "successful_duration_mean_s": statistics.mean(successes) if successes else None,
             "successful_duration_median_s": statistics.median(successes) if successes else None,
             "detected_by": detections,
+            # Seconds per episode with the IR wall flag on (robot touching a wall); stage 3 report.
+            "wall_contact_mean_s": statistics.mean(ep.get("wall_contact_s", 0.0) for ep in episodes),
             "detections_during_turn": sum(any(state == "turning" for state in
                 ep.get("detected_states", {}).values()) for ep in episodes),
             "detector_state_counts": {state: sum(value == state for ep in episodes
@@ -80,6 +82,7 @@ def evaluate(env, model, args):
             done, total = False, 0.0
             path_length, approach_slow_steps, hidden_slow_steps = 0.0, 0, 0
             crossed_wall_step = None
+            wall_contact_steps = 0
             prev_xy, _ = env._robot_pose()
             while not done:
                 action, _ = model.predict(obs, deterministic=not args.stochastic)
@@ -92,6 +95,7 @@ def evaluate(env, model, args):
                     front_ir.append(info["front_ir_normalized"])
                     near_walls.append(info["near_wall"])
                 done, total = terminated or truncated, total + reward
+                wall_contact_steps += bool(info["near_wall"])
                 xy, _ = env._robot_pose()
                 moved = distance(prev_xy, xy)
                 path_length += moved
@@ -114,7 +118,8 @@ def evaluate(env, model, args):
                    "phase": phase, "final_position": list(xy), "path_length_m": path_length,
                    "approach_slow_s": approach_slow_steps * dt,
                    "approach_hidden_slow_s": hidden_slow_steps * dt,
-                   "crossed_wall_step": crossed_wall_step}
+                   "crossed_wall_step": crossed_wall_step,
+                   "wall_contact_s": wall_contact_steps * dt}
             if args.trajectory_file:
                 row.update(robot=robot_xy, sentinels=sentinel_xy, sentinel_headings=headings,
                            sentinel_states=states, sentinel_speeds=speeds,

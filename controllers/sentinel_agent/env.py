@@ -29,6 +29,9 @@ from logic import (
     StepEvents,
     build_observation,
     can_see,
+    cast_lidar,
+    front_clearance,
+    lidar_angles,
     compute_reward,
     distance,
     danger_level,
@@ -122,6 +125,34 @@ DEF {def_name} Solid {{
 """
 
 
+LIDAR_DRAW_Z = 0.02  # height of the drawn lidar lines (m), just above the floor
+LIDAR_FRONT_ARC = 6  # segments of the drawn front-clearance arc
+
+
+def line_set_vrml(def_name: str, num_lines: int, rgb: Tuple[float, float, float]) -> str:
+    """VRML for ``num_lines`` independent line segments (2 points each), all at the origin.
+
+    The points are moved every step by ``SentinelEscapeEnv._draw_lidar``. Visual only:
+    no Solid, no boundingObject, so it never collides and never blocks anything.
+    """
+    r, g, b = rgb
+    points = ", ".join("0 0 0" for _ in range(2 * num_lines))
+    idx = " ".join(f"{2 * i} {2 * i + 1} -1" for i in range(num_lines))
+    return f"""
+DEF {def_name} Pose {{
+  children [
+    Shape {{
+      appearance Appearance {{ material Material {{ diffuseColor {r} {g} {b} emissiveColor {r} {g} {b} }} }}
+      geometry IndexedLineSet {{
+        coord Coordinate {{ point [ {points} ] }}
+        coordIndex [ {idx} ]
+      }}
+    }}
+  ]
+}}
+"""
+
+
 class SentinelEscapeEnv(gym.Env):
     """Robot must touch the checkpoint, then reach the exit, without being seen."""
 
@@ -202,7 +233,15 @@ class SentinelEscapeEnv(gym.Env):
 
         # --- spaces --------------------------------------------------------
         self.action_space = spaces.Box(-1.0, 1.0, shape=(2,), dtype=np.float32)
-        obs_dim = observation_size(s.max_sentinels)
+        lidar_cfg = self.cfg.lidar
+        if self.cfg.rewards.clearance_penalty != 0.0 and not lidar_cfg.enabled:
+            raise ValueError("rewards.clearance_penalty needs lidar.enabled (it is a lidar measurement)")
+        if lidar_cfg.enabled and (lidar_cfg.num_rays < 1 or lidar_cfg.max_range <= 0):
+            raise ValueError("lidar needs num_rays >= 1 and max_range > 0")
+        obs_dim = observation_size(s.max_sentinels, lidar_cfg.num_rays if lidar_cfg.enabled else 0)
+        self._lidar_draw = None
+        if lidar_cfg.enabled and lidar_cfg.draw:
+            self._lidar_draw = self._setup_lidar_drawing(lidar_cfg.num_rays)
         self.observation_space = spaces.Box(-np.inf, np.inf, shape=(obs_dim,), dtype=np.float32)
 
         # --- episode state -------------------------------------------------
@@ -237,6 +276,53 @@ class SentinelEscapeEnv(gym.Env):
 
     def _ir_values(self) -> List[float]:
         return [s.getValue() for s in self.ir]
+
+    def _setup_lidar_drawing(self, num_rays: int):
+        """Create (once) the line sets that show the lidar in the 3D view; return their point fields."""
+
+        def points_field(def_name, num_lines, rgb):
+            pose = self._ensure_node(def_name, line_set_vrml(def_name, num_lines, rgb))
+            shape = pose.getField("children").getMFNode(0)
+            coord = shape.getField("geometry").getSFNode().getField("coord").getSFNode()
+            return coord.getField("point")
+
+        front_lines = 2 + LIDAR_FRONT_ARC
+        return {
+            "hit": points_field("LIDAR_HIT", num_rays, (0.1, 0.45, 1.0)),  # ray hit something
+            "miss": points_field("LIDAR_MISS", num_rays, (0.75, 0.85, 1.0)),  # nothing within range
+            "front": points_field("LIDAR_FRONT", front_lines, (1.0, 0.5, 0.0)),  # clearance sector
+        }
+
+    def _draw_lidar(self, xy: Vec2, heading: float, distances) -> None:
+        """Move the drawn rays to the current scan (hit rays blue, free rays light blue)."""
+        z = LIDAR_DRAW_Z
+        origin = [float(xy[0]), float(xy[1]), z]
+        max_range = self.cfg.lidar.max_range
+        for i, (rel, d) in enumerate(zip(lidar_angles(len(distances)), distances)):
+            a = heading + rel
+            end = [float(xy[0] + d * math.cos(a)), float(xy[1] + d * math.sin(a)), z]
+            hit = d < max_range - 1e-6
+            # Each ray lives in both sets; the set it does not belong to gets a zero-length line.
+            self._lidar_draw["hit"].setMFVec3f(2 * i, origin)
+            self._lidar_draw["hit"].setMFVec3f(2 * i + 1, end if hit else origin)
+            self._lidar_draw["miss"].setMFVec3f(2 * i, origin)
+            self._lidar_draw["miss"].setMFVec3f(2 * i + 1, origin if hit else end)
+        r = self.cfg.rewards
+        reach, half = r.clearance_distance, r.clearance_half_angle
+
+        def at(angle):
+            return [float(xy[0] + reach * math.cos(angle)), float(xy[1] + reach * math.sin(angle)), z]
+
+        front = self._lidar_draw["front"]
+        front.setMFVec3f(0, origin)
+        front.setMFVec3f(1, at(heading - half))
+        front.setMFVec3f(2, origin)
+        front.setMFVec3f(3, at(heading + half))
+        for k in range(LIDAR_FRONT_ARC):
+            a0 = heading - half + 2 * half * k / LIDAR_FRONT_ARC
+            a1 = heading - half + 2 * half * (k + 1) / LIDAR_FRONT_ARC
+            front.setMFVec3f(4 + 2 * k, at(a0))
+            front.setMFVec3f(5 + 2 * k, at(a1))
 
     def _sync_sentinel_nodes(self) -> None:
         for sentinel, node in zip(self.sentinels, self.sentinel_nodes):
@@ -274,6 +360,14 @@ class SentinelEscapeEnv(gym.Env):
         slots = [None] * self.cfg.sentinels.max_sentinels
         for i, s in zip(self.sentinel_ids, self.sentinels):
             slots[i] = (s.position, s.heading)
+        lidar = None
+        if self.cfg.lidar.enabled:
+            lidar = cast_lidar(xy, heading, self.cfg.lidar, self.cfg.arena.half_size,
+                               self.cfg.arena.obstacles, [s.position for s in self.sentinels],
+                               self.np_random)
+            if self._lidar_draw is not None:
+                self._draw_lidar(xy, heading, lidar * self.cfg.lidar.max_range)
+        self.last_lidar = lidar
         return build_observation(
             self._ir_values(),
             xy,
@@ -283,6 +377,7 @@ class SentinelEscapeEnv(gym.Env):
             slots,
             self.cfg.sentinels.max_sentinels,
             self.cfg.arena.half_size,
+            lidar,
         )
 
     def reset(self, *, seed: Optional[int] = None, options: Optional[Dict] = None):
@@ -344,7 +439,7 @@ class SentinelEscapeEnv(gym.Env):
         self.steps += 1
 
         arena, s_cfg = self.cfg.arena, self.cfg.sentinels
-        xy, _ = self._robot_pose()
+        xy, heading = self._robot_pose()
 
         reached_checkpoint = False
         if not self.checkpoint_reached and distance(xy, arena.checkpoint) <= arena.checkpoint_radius:
@@ -371,6 +466,10 @@ class SentinelEscapeEnv(gym.Env):
         front_ir_normalized = max(ir_values[0], ir_values[7]) / IR_MAX_VALUE
         near_wall = wall_penalty_trigger(ir_values, a, self.cfg.wall_ir_threshold,
                                          self.cfg.wall_penalty_mode)
+        clearance = 0.0
+        if self.cfg.lidar.enabled:
+            clearance = front_clearance(xy, heading, arena.half_size, walls,
+                                        r_cfg.clearance_distance, r_cfg.clearance_half_angle)
 
         events = StepEvents(
             prev_target_dist=self.prev_target_dist,
@@ -380,6 +479,7 @@ class SentinelEscapeEnv(gym.Env):
             detected=detected,
             near_wall=near_wall,
             danger=danger,
+            front_clearance=clearance,
         )
         reward, terminated = compute_reward(events, self.cfg.rewards)
         self.prev_target_dist = target_dist
@@ -399,7 +499,11 @@ class SentinelEscapeEnv(gym.Env):
             "front_ir_normalized": float(front_ir_normalized),
             "near_wall": bool(near_wall),
         }
-        return self._observe(), float(reward), bool(terminated), bool(truncated), info
+        obs = self._observe()
+        if self.cfg.lidar.enabled:
+            info["front_clearance"] = float(clearance)
+            info["lidar_min"] = float(np.min(self.last_lidar) * self.cfg.lidar.max_range)
+        return obs, float(reward), bool(terminated), bool(truncated), info
 
     def close(self):
         self.left_motor.setVelocity(0.0)

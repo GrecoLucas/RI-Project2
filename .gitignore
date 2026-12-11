@@ -44,3 +44,8 @@ worlds/_*.wbt
 !models/stage2_wall_drive_final.zip
 !models/stage2_wall_control_*_steps.zip
 !models/stage2_wall_drive_*_steps.zip
+
+!models/stage3_init.zip
+!models/stage3_lidar_best.zip
+!models/stage3_lidar_final.zip
+!models/stage3_lidar_50000_steps.zip

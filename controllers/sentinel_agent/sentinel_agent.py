@@ -60,6 +60,8 @@ def parse_args(argv):
     p.add_argument("--stochastic", action="store_true",
                    help="eval: sample actions from the policy instead of always taking the mean action")
     p.add_argument("--wait-probe", action="store_true", help="evaluation-only scripted S1 wait diagnostic")
+    p.add_argument("--show-lidar", action="store_true",
+                   help="stage 3+: draw the virtual lidar rays in the 3D view (visual only, for demos)")
     p.add_argument("--trajectory-file", type=str, default=None,
                    help="eval: save every episode's robot/sentinel positions to this JSON file "
                         "(plot it with tools/plot_trajectories.py)")
@@ -255,6 +257,11 @@ def main() -> None:
     if args.wall_ir_threshold is not None:
         env_cfg.wall_ir_threshold = args.wall_ir_threshold
     env_cfg.sentinels.active_ids = args.sentinel_ids
+    if args.show_lidar:
+        if env_cfg.lidar.enabled:
+            env_cfg.lidar.draw = True
+        else:
+            print("[main] --show-lidar ignored: this stage has no lidar (use --stage 3)")
     ppo_cfg.seed = args.train_seed
     ppo_cfg.checkpoint_every = args.checkpoint_every
     if args.ent_coef is not None:

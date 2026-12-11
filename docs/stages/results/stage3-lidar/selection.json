@@ -1,0 +1,309 @@
+{
+  "validation": [
+    {
+      "model": "models/stage3_init.zip",
+      "summary": {
+        "episodes": 100,
+        "success": 50,
+        "detected": 50,
+        "timeout": 0,
+        "success_rate": 0.5,
+        "success_wilson_95": [
+          0.40382982859014716,
+          0.5961701714098528
+        ],
+        "successful_duration_mean_s": 44.41088,
+        "successful_duration_median_s": 42.848,
+        "detected_by": {
+          "1": 38,
+          "2": 1,
+          "0": 11
+        },
+        "wall_contact_mean_s": 1.95072,
+        "detections_during_turn": 13,
+        "detector_state_counts": {
+          "moving": 37,
+          "stopped": 0,
+          "turning": 13
+        }
+      }
+    },
+    {
+      "model": "models\\stage3_lidar_50000_steps.zip",
+      "summary": {
+        "episodes": 100,
+        "success": 44,
+        "detected": 55,
+        "timeout": 1,
+        "success_rate": 0.44,
+        "success_wilson_95": [
+          0.34671865400968327,
+          0.537720722887437
+        ],
+        "successful_duration_mean_s": 38.837818181818186,
+        "successful_duration_median_s": 36.70400000000001,
+        "detected_by": {
+          "1": 42,
+          "0": 13
+        },
+        "wall_contact_mean_s": 0.51584,
+        "detections_during_turn": 15,
+        "detector_state_counts": {
+          "moving": 39,
+          "stopped": 1,
+          "turning": 15
+        }
+      }
+    },
+    {
+      "model": "models\\stage3_lidar_100000_steps.zip",
+      "summary": {
+        "episodes": 100,
+        "success": 35,
+        "detected": 64,
+        "timeout": 1,
+        "success_rate": 0.35,
+        "success_wilson_95": [
+          0.2636410465347802,
+          0.4474573957080203
+        ],
+        "successful_duration_mean_s": 45.97394285714286,
+        "successful_duration_median_s": 47.104,
+        "detected_by": {
+          "1": 53,
+          "0": 10,
+          "2": 1
+        },
+        "wall_contact_mean_s": 0.36288000000000004,
+        "detections_during_turn": 18,
+        "detector_state_counts": {
+          "moving": 46,
+          "stopped": 0,
+          "turning": 18
+        }
+      }
+    },
+    {
+      "model": "models\\stage3_lidar_150000_steps.zip",
+      "summary": {
+        "episodes": 100,
+        "success": 29,
+        "detected": 70,
+        "timeout": 1,
+        "success_rate": 0.29,
+        "success_wilson_95": [
+          0.21014706973984146,
+          0.38539074940007934
+        ],
+        "successful_duration_mean_s": 43.19558620689655,
+        "successful_duration_median_s": 42.624,
+        "detected_by": {
+          "1": 57,
+          "0": 12,
+          "2": 1
+        },
+        "wall_contact_mean_s": 0.58752,
+        "detections_during_turn": 17,
+        "detector_state_counts": {
+          "moving": 53,
+          "stopped": 0,
+          "turning": 17
+        }
+      }
+    },
+    {
+      "model": "models\\stage3_lidar_200000_steps.zip",
+      "summary": {
+        "episodes": 100,
+        "success": 31,
+        "detected": 69,
+        "timeout": 0,
+        "success_rate": 0.31,
+        "success_wilson_95": [
+          0.22779563206132378,
+          0.40626239477955695
+        ],
+        "successful_duration_mean_s": 44.79793548387097,
+        "successful_duration_median_s": 42.304,
+        "detected_by": {
+          "0": 13,
+          "1": 56
+        },
+        "wall_contact_mean_s": 0.32896000000000003,
+        "detections_during_turn": 26,
+        "detector_state_counts": {
+          "moving": 43,
+          "stopped": 0,
+          "turning": 26
+        }
+      }
+    },
+    {
+      "model": "models\\stage3_lidar_250000_steps.zip",
+      "summary": {
+        "episodes": 100,
+        "success": 30,
+        "detected": 70,
+        "timeout": 0,
+        "success_rate": 0.3,
+        "success_wilson_95": [
+          0.21894753866228117,
+          0.39585038432811953
+        ],
+        "successful_duration_mean_s": 44.21333333333333,
+        "successful_duration_median_s": 40.288,
+        "detected_by": {
+          "0": 10,
+          "1": 60
+        },
+        "wall_contact_mean_s": 0.45056,
+        "detections_during_turn": 29,
+        "detector_state_counts": {
+          "moving": 41,
+          "stopped": 0,
+          "turning": 29
+        }
+      }
+    },
+    {
+      "model": "models\\stage3_lidar_300000_steps.zip",
+      "summary": {
+        "episodes": 100,
+        "success": 28,
+        "detected": 70,
+        "timeout": 2,
+        "success_rate": 0.28,
+        "success_wilson_95": [
+          0.2013955916759837,
+          0.37488212361345724
+        ],
+        "successful_duration_mean_s": 46.374857142857145,
+        "successful_duration_median_s": 42.656000000000006,
+        "detected_by": {
+          "0": 25,
+          "1": 45,
+          "2": 1
+        },
+        "wall_contact_mean_s": 0.24256,
+        "detections_during_turn": 36,
+        "detector_state_counts": {
+          "moving": 33,
+          "stopped": 2,
+          "turning": 36
+        }
+      }
+    },
+    {
+      "model": "models\\stage3_lidar_350000_steps.zip",
+      "summary": {
+        "episodes": 100,
+        "success": 17,
+        "detected": 81,
+        "timeout": 2,
+        "success_rate": 0.17,
+        "success_wilson_95": [
+          0.10893476059773155,
+          0.25548181233642975
+        ],
+        "successful_duration_mean_s": 62.132705882352944,
+        "successful_duration_median_s": 66.432,
+        "detected_by": {
+          "1": 55,
+          "0": 25,
+          "2": 1
+        },
+        "wall_contact_mean_s": 0.36224,
+        "detections_during_turn": 38,
+        "detector_state_counts": {
+          "moving": 42,
+          "stopped": 1,
+          "turning": 38
+        }
+      }
+    },
+    {
+      "model": "models\\stage3_lidar_400000_steps.zip",
+      "summary": {
+        "episodes": 100,
+        "success": 16,
+        "detected": 84,
+        "timeout": 0,
+        "success_rate": 0.16,
+        "success_wilson_95": [
+          0.10095202349473717,
+          0.24420444558894414
+        ],
+        "successful_duration_mean_s": 45.964,
+        "successful_duration_median_s": 41.856,
+        "detected_by": {
+          "1": 69,
+          "2": 2,
+          "0": 13
+        },
+        "wall_contact_mean_s": 0.34304,
+        "detections_during_turn": 40,
+        "detector_state_counts": {
+          "moving": 44,
+          "stopped": 0,
+          "turning": 40
+        }
+      }
+    },
+    {
+      "model": "models\\stage3_lidar_final.zip",
+      "summary": {
+        "episodes": 100,
+        "success": 16,
+        "detected": 84,
+        "timeout": 0,
+        "success_rate": 0.16,
+        "success_wilson_95": [
+          0.10095202349473717,
+          0.24420444558894414
+        ],
+        "successful_duration_mean_s": 51.752,
+        "successful_duration_median_s": 43.488,
+        "detected_by": {
+          "1": 70,
+          "0": 13,
+          "2": 1
+        },
+        "wall_contact_mean_s": 0.50368,
+        "detections_during_turn": 42,
+        "detector_state_counts": {
+          "moving": 42,
+          "stopped": 0,
+          "turning": 42
+        }
+      }
+    }
+  ],
+  "selected": {
+    "model": "models/stage3_init.zip",
+    "summary": {
+      "episodes": 100,
+      "success": 50,
+      "detected": 50,
+      "timeout": 0,
+      "success_rate": 0.5,
+      "success_wilson_95": [
+        0.40382982859014716,
+        0.5961701714098528
+      ],
+      "successful_duration_mean_s": 44.41088,
+      "successful_duration_median_s": 42.848,
+      "detected_by": {
+        "1": 38,
+        "2": 1,
+        "0": 11
+      },
+      "wall_contact_mean_s": 1.95072,
+      "detections_during_turn": 13,
+      "detector_state_counts": {
+        "moving": 37,
+        "stopped": 0,
+        "turning": 13
+      }
+    }
+  }
+}

@@ -103,6 +103,132 @@ def can_see(
     )
 
 
+# --------------------------------------------------------------------------- #
+# Virtual lidar (stage 3): 2D ray casting against walls, obstacles and sentinels
+# --------------------------------------------------------------------------- #
+def ray_box_distance(origin: Vec2, angle: float, box: Box) -> float:
+    """Distance along the ray (origin, angle) to the axis-aligned box, ``inf`` if missed.
+
+    Slab test, like ``segment_hits_box``. An origin inside the box returns 0.
+    """
+    cx, cy, sx, sy = box
+    lo = (cx - sx / 2.0, cy - sy / 2.0)
+    hi = (cx + sx / 2.0, cy + sy / 2.0)
+    d = (math.cos(angle), math.sin(angle))
+    t0, t1 = 0.0, math.inf
+    for k in range(2):
+        if abs(d[k]) < 1e-12:
+            if origin[k] < lo[k] or origin[k] > hi[k]:
+                return math.inf
+            continue
+        ta, tb = (lo[k] - origin[k]) / d[k], (hi[k] - origin[k]) / d[k]
+        if ta > tb:
+            ta, tb = tb, ta
+        t0, t1 = max(t0, ta), min(t1, tb)
+        if t0 > t1:
+            return math.inf
+    return t0
+
+
+def ray_circle_distance(origin: Vec2, angle: float, centre: Vec2, radius: float) -> float:
+    """Distance along the ray to a circle (e.g. a sentinel body), ``inf`` if missed."""
+    dx, dy = math.cos(angle), math.sin(angle)
+    ox, oy = origin[0] - centre[0], origin[1] - centre[1]
+    b = ox * dx + oy * dy
+    c = ox * ox + oy * oy - radius * radius
+    if c <= 0.0:
+        return 0.0  # origin inside the circle
+    disc = b * b - c
+    if disc < 0.0:
+        return math.inf
+    t = -b - math.sqrt(disc)
+    return t if t >= 0.0 else math.inf
+
+
+def ray_arena_distance(origin: Vec2, angle: float, half_size: float) -> float:
+    """Distance along the ray to the inner face of the square arena walls (+-half_size)."""
+    best = math.inf
+    for k, d in enumerate((math.cos(angle), math.sin(angle))):
+        if abs(d) < 1e-12:
+            continue
+        wall = half_size if d > 0 else -half_size
+        best = min(best, max(0.0, (wall - origin[k]) / d))
+    return best
+
+
+def lidar_angles(num_rays: int) -> np.ndarray:
+    """Ray angles relative to the robot heading: ray 0 straight ahead, counter-clockwise."""
+    return np.arange(num_rays) * (2.0 * math.pi / num_rays)
+
+
+def cast_rays(
+    robot_xy: Vec2,
+    robot_heading: float,
+    num_rays: int,
+    max_range: float,
+    half_size: float,
+    obstacles: Optional[Sequence[Box]] = None,
+    sentinel_xys: Optional[Sequence[Vec2]] = None,
+    sentinel_radius: float = 0.035,
+) -> np.ndarray:
+    """Raw ray distances in metres, clipped to ``max_range`` (``max_range`` = nothing hit)."""
+    out = np.empty(num_rays, dtype=np.float64)
+    for i, rel in enumerate(lidar_angles(num_rays)):
+        a = robot_heading + rel
+        d = ray_arena_distance(robot_xy, a, half_size)
+        for box in obstacles or ():
+            d = min(d, ray_box_distance(robot_xy, a, box))
+        for s_xy in sentinel_xys or ():
+            d = min(d, ray_circle_distance(robot_xy, a, s_xy, sentinel_radius))
+        out[i] = min(d, max_range)
+    return out
+
+
+def cast_lidar(
+    robot_xy: Vec2,
+    robot_heading: float,
+    lidar_cfg,
+    half_size: float,
+    obstacles: Optional[Sequence[Box]] = None,
+    sentinel_xys: Optional[Sequence[Vec2]] = None,
+    rng: Optional[np.random.Generator] = None,
+) -> np.ndarray:
+    """The lidar observation: ``num_rays`` distances / max_range in [0, 1] (1 = nothing in range)."""
+    raw = cast_rays(
+        robot_xy, robot_heading, lidar_cfg.num_rays, lidar_cfg.max_range, half_size, obstacles,
+        sentinel_xys if lidar_cfg.sees_sentinels else None, lidar_cfg.sentinel_radius,
+    )
+    if lidar_cfg.noise_std > 0.0 and rng is not None:
+        raw = raw + rng.normal(0.0, lidar_cfg.noise_std, size=raw.shape)
+    return np.clip(raw / lidar_cfg.max_range, 0.0, 1.0)
+
+
+def front_clearance(
+    robot_xy: Vec2,
+    robot_heading: float,
+    half_size: float,
+    obstacles: Optional[Sequence[Box]],
+    clearance_distance: float,
+    half_angle: float,
+    num_rays: int = 9,
+) -> float:
+    """How close the nearest wall/obstacle in front is, in [0, 1].
+
+    0 when nothing is closer than ``clearance_distance`` within +-``half_angle`` of the heading,
+    rising linearly to 1 at contact. Sentinels are ignored (walls only).
+    """
+    nearest = math.inf
+    for rel in np.linspace(-half_angle, half_angle, num_rays):
+        a = robot_heading + rel
+        d = ray_arena_distance(robot_xy, a, half_size)
+        for box in obstacles or ():
+            d = min(d, ray_box_distance(robot_xy, a, box))
+        nearest = min(nearest, d)
+    if clearance_distance <= 0.0:
+        return 0.0
+    return float(max(0.0, 1.0 - nearest / clearance_distance))
+
+
 class PathDistance:
     """Shortest-path distance to a goal that goes AROUND the obstacles.
 
@@ -184,9 +310,10 @@ def danger_level(
 # --------------------------------------------------------------------------- #
 # Observation
 # --------------------------------------------------------------------------- #
-def observation_size(max_sentinels: int) -> int:
+def observation_size(max_sentinels: int, lidar_rays: int = 0) -> int:
     # IR + (x, y, sin, cos) + (dist, sin, cos to target) + checkpoint flag + sentinel slots
-    return NUM_IR_SENSORS + 4 + 3 + 1 + SENTINEL_SLOT_SIZE * max_sentinels
+    # (+ lidar rays at the END, stage 3, so indices of the older stages never move)
+    return NUM_IR_SENSORS + 4 + 3 + 1 + SENTINEL_SLOT_SIZE * max_sentinels + lidar_rays
 
 
 def build_observation(
@@ -198,8 +325,12 @@ def build_observation(
     sentinels: Sequence[Optional[Tuple[Vec2, float]]],
     max_sentinels: int,
     arena_half_size: float,
+    lidar: Optional[Sequence[float]] = None,
 ) -> np.ndarray:
-    """Build the continuous, roughly [-1, 1]-normalized observation vector."""
+    """Build the continuous, roughly [-1, 1]-normalized observation vector.
+
+    ``lidar`` (stage 3): normalized ray distances appended at the end of the vector.
+    """
     obs = []
 
     # 1) proximity sensors
@@ -237,6 +368,10 @@ def build_observation(
         else:
             obs.extend([0.0] * SENTINEL_SLOT_SIZE)
 
+    # 6) virtual lidar (stage 3 only)
+    if lidar is not None:
+        obs.extend(float(v) for v in lidar)
+
     return np.asarray(obs, dtype=np.float32)
 
 
@@ -266,6 +401,7 @@ class StepEvents:
     detected: bool = False
     near_wall: bool = False
     danger: float = 0.0  # max danger_level over all sentinels, in [0, 1]
+    front_clearance: float = 0.0  # stage 3: closeness of the wall in front, in [0, 1]
 
 
 def compute_reward(ev: StepEvents, cfg: RewardConfig) -> Tuple[float, bool]:
@@ -274,6 +410,8 @@ def compute_reward(ev: StepEvents, cfg: RewardConfig) -> Tuple[float, bool]:
     reward += cfg.progress_scale * (ev.prev_target_dist - ev.target_dist)
     if ev.near_wall:
         reward += cfg.wall_penalty
+    if ev.front_clearance > 0.0:
+        reward += cfg.clearance_penalty * ev.front_clearance
     if ev.danger > 0.0 and not ev.detected:
         reward += cfg.danger_penalty * ev.danger
     if ev.reached_checkpoint:

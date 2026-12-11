@@ -80,6 +80,36 @@ class RewardConfig:
     # Progress is measured along the shortest path AROUND the obstacles instead of in a straight
     # line, so going around a wall is rewarded. False (or no obstacles) -> straight-line distance.
     path_progress: bool = False
+    # Stage 3: "front clearance" shaping, measured with the virtual lidar (needs lidar.enabled).
+    # Every step the closest wall/obstacle in front of the robot (within +-clearance_half_angle)
+    # costs up to `clearance_penalty`: 0 at `clearance_distance` metres or more, the full value
+    # at contact. Unlike the IR wall penalty (which only fires once the robot touches the wall),
+    # this warns the robot BEFORE it drives its face into a wall. Sentinels do not count here.
+    # 0.0 disables it (stages 0-2 and the config.py defaults).
+    clearance_penalty: float = 0.0
+    clearance_distance: float = 0.15  # m from the robot centre (e-puck radius ~0.037 m)
+    clearance_half_angle: float = math.radians(30.0)  # +-30 deg: driving PARALLEL to a wall is not punished
+
+
+@dataclass
+class LidarConfig:
+    """Virtual 360-degree lidar, computed in Python by ray casting (see logic.cast_lidar).
+
+    It sees the arena walls, the obstacles and (optionally) the sentinel bodies. Ray 0 points
+    straight ahead and the rays go counter-clockwise, so the scan is egocentric. Disabled by
+    default so stages 0-2 keep their 31-float observation and their models keep loading.
+    """
+
+    enabled: bool = False
+    num_rays: int = 24
+    max_range: float = 1.0  # m, longer than the sentinels' 0.4 m detection range
+    sees_sentinels: bool = True
+    sentinel_radius: float = 0.035  # m, radius of the sentinel body cylinder
+    noise_std: float = 0.0  # m, Gaussian noise on each ray (0 = exact)
+    # Draw the rays (and the front-clearance sector) as lines in the Webots 3D view.
+    # Visual only, it never changes the observation. Off by default (and in training);
+    # the stage-3 demo worlds turn it on with --show-lidar.
+    draw: bool = False
 
 
 @dataclass
@@ -92,6 +122,7 @@ class EnvConfig:
     arena: ArenaConfig = field(default_factory=ArenaConfig)
     sentinels: SentinelConfig = field(default_factory=SentinelConfig)
     rewards: RewardConfig = field(default_factory=RewardConfig)
+    lidar: LidarConfig = field(default_factory=LidarConfig)
 
 
 @dataclass
@@ -119,7 +150,11 @@ STAGES = {
     "0": "Fixed layout, no sentinel (intermediate goal 1)",
     "1": "Fixed layout + one sentinel on a fixed back-and-forth patrol, random start point (intermediate goal 2)",
     "2": "Fixed layout + 3 obstacles that block the view + 3 sentinels on fixed patrols, random start points",
+    "3": "Stage 2 layout + virtual 360-degree lidar in the observation + front-clearance reward",
 }
+
+# Stage 3: lidar observation and the front-clearance reward (same layout as stage 2).
+STAGE3_CLEARANCE_PENALTY = -0.15  # at contact ~ -0.11 per step, on top of the IR wall penalty
 
 # Stage 1 patrol: back and forth across the middle of the room, crossing the
 # corridor between the checkpoint (0.6, -0.6) and the exit (0.75, 0.75).
@@ -158,4 +193,8 @@ def make_stage_config(stage: str) -> EnvConfig:
         cfg.sentinels.routes = [list(r) for r in STAGE2_ROUTES]
         cfg.sentinels.random_start_phase = True
         cfg.rewards.danger_penalty = -0.1
+    elif stage == "3":
+        cfg = make_stage_config("2")  # same layout, sentinels and rewards as stage 2 ...
+        cfg.lidar.enabled = True  # ... plus the lidar in the observation
+        cfg.rewards.clearance_penalty = STAGE3_CLEARANCE_PENALTY  # ... and the wall warning
     return cfg
