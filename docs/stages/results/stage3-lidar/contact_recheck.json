@@ -1,0 +1,122 @@
+[
+  {
+    "run": "validation_0",
+    "model": "models/stage3_init.zip",
+    "episodes": 100,
+    "success": 50,
+    "identical_episodes": 100,
+    "ir_flag_mean_s": 1.95072,
+    "body_contact_mean_s": 18.072320000000005,
+    "body_contact_fraction": 0.5149255092178926
+  },
+  {
+    "run": "validation_1",
+    "model": "models/stage3_lidar_50000_steps.zip",
+    "episodes": 100,
+    "success": 44,
+    "identical_episodes": 100,
+    "ir_flag_mean_s": 0.51584,
+    "body_contact_mean_s": 13.264639999999995,
+    "body_contact_fraction": 0.4442586757550424
+  },
+  {
+    "run": "validation_2",
+    "model": "models/stage3_lidar_100000_steps.zip",
+    "episodes": 100,
+    "success": 35,
+    "identical_episodes": 100,
+    "ir_flag_mean_s": 0.36288000000000004,
+    "body_contact_mean_s": 10.664959999999999,
+    "body_contact_fraction": 0.36596025035686824
+  },
+  {
+    "run": "validation_3",
+    "model": "models/stage3_lidar_150000_steps.zip",
+    "episodes": 100,
+    "success": 29,
+    "identical_episodes": 100,
+    "ir_flag_mean_s": 0.58752,
+    "body_contact_mean_s": 8.183040000000002,
+    "body_contact_fraction": 0.33073799115341845
+  },
+  {
+    "run": "validation_4",
+    "model": "models/stage3_lidar_200000_steps.zip",
+    "episodes": 100,
+    "success": 31,
+    "identical_episodes": 100,
+    "ir_flag_mean_s": 0.32896000000000003,
+    "body_contact_mean_s": 7.3408000000000015,
+    "body_contact_fraction": 0.28327282606011217
+  },
+  {
+    "run": "validation_5",
+    "model": "models/stage3_lidar_250000_steps.zip",
+    "episodes": 100,
+    "success": 30,
+    "identical_episodes": 100,
+    "ir_flag_mean_s": 0.45056,
+    "body_contact_mean_s": 5.870720000000001,
+    "body_contact_fraction": 0.23919789303502048
+  },
+  {
+    "run": "validation_6",
+    "model": "models/stage3_lidar_300000_steps.zip",
+    "episodes": 100,
+    "success": 28,
+    "identical_episodes": 100,
+    "ir_flag_mean_s": 0.24256,
+    "body_contact_mean_s": 7.147519999999998,
+    "body_contact_fraction": 0.26500877983958987
+  },
+  {
+    "run": "validation_7",
+    "model": "models/stage3_lidar_350000_steps.zip",
+    "episodes": 100,
+    "success": 17,
+    "identical_episodes": 100,
+    "ir_flag_mean_s": 0.36224,
+    "body_contact_mean_s": 6.5856,
+    "body_contact_fraction": 0.23934128811667016
+  },
+  {
+    "run": "validation_8",
+    "model": "models/stage3_lidar_400000_steps.zip",
+    "episodes": 100,
+    "success": 16,
+    "identical_episodes": 100,
+    "ir_flag_mean_s": 0.34304,
+    "body_contact_mean_s": 4.527999999999999,
+    "body_contact_fraction": 0.20117148625209694
+  },
+  {
+    "run": "validation_9",
+    "model": "models/stage3_lidar_final.zip",
+    "episodes": 100,
+    "success": 16,
+    "identical_episodes": 100,
+    "ir_flag_mean_s": 0.50368,
+    "body_contact_mean_s": 4.738560000000001,
+    "body_contact_fraction": 0.20872212668790352
+  },
+  {
+    "run": "holdout_reference",
+    "model": "models/stage3_init.zip",
+    "episodes": 200,
+    "success": 103,
+    "identical_episodes": 200,
+    "ir_flag_mean_s": 1.58752,
+    "body_contact_mean_s": 19.591360000000005,
+    "body_contact_fraction": 0.5388637063767989
+  },
+  {
+    "run": "holdout_50k",
+    "model": "models/stage3_lidar_50000_steps.zip",
+    "episodes": 200,
+    "success": 80,
+    "identical_episodes": 200,
+    "ir_flag_mean_s": 0.57312,
+    "body_contact_mean_s": 15.546879999999998,
+    "body_contact_fraction": 0.4961550637759009
+  }
+]

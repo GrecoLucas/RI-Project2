@@ -40,7 +40,8 @@ def parse_args(argv):
                    help="project stage preset (see docs/stages); without it the config.py defaults are used")
     p.add_argument("--patrol-motion", choices=["gradual", "instant"], default="gradual",
                    help="sentinel braking/turning profile; instant reproduces historical motion")
-    p.add_argument("--wall-penalty-mode", choices=["legacy", "drive"], default="legacy")
+    p.add_argument("--wall-penalty-mode", choices=["legacy", "drive", "contact"], default=None,
+                   help="override the stage's wall penalty (stages 0-2: legacy, stage 3: contact)")
     p.add_argument("--wall-ir-threshold", type=float, default=None,
                    help="normalized IR threshold; required for opt-in drive penalty")
     p.add_argument("--sentinels", type=int, default=None, help="override number of active sentinels")
@@ -253,7 +254,8 @@ def main() -> None:
     if args.patrol_motion == "instant":
         env_cfg.sentinels.slowdown_distance = 0.0
     env_cfg.arena.encounter_start_probability = args.encounter_start_probability
-    env_cfg.wall_penalty_mode = args.wall_penalty_mode
+    if args.wall_penalty_mode is not None:
+        env_cfg.wall_penalty_mode = args.wall_penalty_mode
     if args.wall_ir_threshold is not None:
         env_cfg.wall_ir_threshold = args.wall_ir_threshold
     env_cfg.sentinels.active_ids = args.sentinel_ids

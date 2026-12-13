@@ -20,6 +20,8 @@ Box = Tuple[float, float, float, float]  # centre x, centre y, size x, size y
 
 NUM_IR_SENSORS = 8
 IR_MAX_VALUE = 4096.0  # e-puck proximity sensors return roughly 0..4095
+ROBOT_RADIUS = 0.037  # m, e-puck body
+CONTACT_MARGIN = 0.005  # m, a gap smaller than this counts as touching
 SENTINEL_SLOT_SIZE = 5  # present flag, dx, dy, sin(rel heading), cos(rel heading)
 
 
@@ -154,6 +156,19 @@ def ray_arena_distance(origin: Vec2, angle: float, half_size: float) -> float:
         wall = half_size if d > 0 else -half_size
         best = min(best, max(0.0, (wall - origin[k]) / d))
     return best
+
+
+def wall_distance(xy: Vec2, half_size: float, obstacles: Optional[Sequence[Box]] = None) -> float:
+    """Distance from a point to the nearest arena wall or obstacle, in any direction."""
+    d = min(half_size - abs(xy[0]), half_size - abs(xy[1]))
+    for cx, cy, sx, sy in obstacles or ():
+        d = min(d, math.hypot(max(abs(xy[0] - cx) - sx / 2.0, 0.0), max(abs(xy[1] - cy) - sy / 2.0, 0.0)))
+    return d
+
+
+def touches_wall(xy: Vec2, half_size: float, obstacles: Optional[Sequence[Box]] = None) -> bool:
+    """True if the robot body touches a wall/obstacle, from its position (not from the IR sensors)."""
+    return wall_distance(xy, half_size, obstacles) <= ROBOT_RADIUS + CONTACT_MARGIN
 
 
 def lidar_angles(num_rays: int) -> np.ndarray:
@@ -402,6 +417,7 @@ class StepEvents:
     near_wall: bool = False
     danger: float = 0.0  # max danger_level over all sentinels, in [0, 1]
     front_clearance: float = 0.0  # stage 3: closeness of the wall in front, in [0, 1]
+    body_contact: bool = False  # stage 3: the body touches a wall (geometry)
 
 
 def compute_reward(ev: StepEvents, cfg: RewardConfig) -> Tuple[float, bool]:
@@ -412,6 +428,8 @@ def compute_reward(ev: StepEvents, cfg: RewardConfig) -> Tuple[float, bool]:
         reward += cfg.wall_penalty
     if ev.front_clearance > 0.0:
         reward += cfg.clearance_penalty * ev.front_clearance
+    if ev.body_contact:
+        reward += cfg.contact_penalty
     if ev.danger > 0.0 and not ev.detected:
         reward += cfg.danger_penalty * ev.danger
     if ev.reached_checkpoint:

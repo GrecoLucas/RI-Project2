@@ -11,7 +11,7 @@ WorldInfo {
     "The e-puck must touch the green checkpoint, then reach the blue exit,"
     "without entering the red field of view of any sentinel."
   ]
-  title "Dynamic Sentinel Experiment - Stage 3 lidar, AFTER 50k steps of lidar training (fewer wall contacts)"
+  title "Dynamic Sentinel Experiment - Stage 3 lidar, AFTER 50k steps of lidar training"
   basicTimeStep 32
 }
 Viewpoint {

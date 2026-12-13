@@ -16,7 +16,7 @@ goals can be added without rewriting the core.
 
 ## Sentinel turns
 
-[Stage 3: virtual lidar](docs/stages/stage-3.md): a 360° lidar (24 rays, 1 m) and a reward that warns before driving into a wall cut wall contact by 64%, but success fell from 51.5% to 40% on 200 matched episodes (the robot used to hide along the wall from the vertical sentinel). The best stage-2 brain remains the reference. Open `worlds/stage3_demo.wbt` to see the lidar rays.
+[Stage 3: virtual lidar](docs/stages/stage-3.md): a 360° lidar (24 rays, 1 m) and a reward that warns before driving into a wall did not improve the robot: success fell from 51.5% to 40% on 200 matched episodes, and it still touches a wall half of the time (54% → 50%). An earlier version of this text reported 64% less wall contact; that came from the IR flag, which misses about 92% of the real contact. The best stage-2 brain remains the reference. Open `worlds/stage3_demo.wbt` to see the lidar rays.
 
 [Scripted waiting diagnostic](docs/stages/wait-probe.md): adding an explicit protected-wait rule improved success from 46.5% to 75% over 200 fresh matched episodes per arm. This is a hybrid controller, not learned waiting. Inspect it in `worlds/stage2_wait_probe_demo.wbt`.
 
@@ -70,7 +70,7 @@ Details, commands and results of each stage are in its own document; see the [st
 | [0](docs/stages/stage-0.md) | Fixed layout, no sentinel | ✅ | Checkpoint → exit on one fixed layout. 100% success (memorized route). | `worlds/stage0_demo.wbt` |
 | [1](docs/stages/stage-1.md) | Fixed patrol sentinel | 🟡 partial | One sentinel patrols across the robot's path, starting at a random point each episode. 84% success (stage-0 model: 78%); the robot dodges more often but does not yet learn to wait. | `worlds/stage1_demo.wbt` |
 | [2](docs/stages/stage-2.md) | Obstacles and three sentinels | 🟡 partial | Three obstacles that block the robot and the sentinels' view, three patrolling sentinels. 42% success (stage-1 model: 34%, stuck at the new wall in 38% of the episodes); the trained robot goes around the wall and never gets stuck. | `worlds/stage2_demo.wbt` |
-| [3](docs/stages/stage-3.md) | Virtual lidar and front-clearance reward | 🟡 partial | Stage-2 room + a 360° virtual lidar (24 rays, 1 m) in the observation + a reward that warns before driving into a wall. Wall contact −64%, but success 51.5% → 40%: the robot used to hide along the wall from the vertical sentinel. The best stage-2 brain stays the reference. | `worlds/stage3_demo.wbt` (rays drawn) |
+| [3](docs/stages/stage-3.md) | Virtual lidar and front-clearance reward | 🟡 partial | Stage-2 room + a 360° virtual lidar (24 rays, 1 m) in the observation + a reward that warns before driving into a wall. Success 51.5% → 40%, and the robot still touches a wall half of the time (54% → 50%); the best stage-2 brain stays the reference. | `worlds/stage3_demo.wbt` (rays drawn) |
 | 4+ | Egocentric observation (SLAM + tracking), random layout, … | ⬜ | Planned; see the [stage index](docs/stages/README.md). | |
 
 ### Worlds, models and how they were trained
@@ -119,7 +119,7 @@ commands are in each stage's document ([0](docs/stages/stage-0.md#how-to-run), [
 | `worlds/stage2_demo.wbt` | **stage 2** (3 sentinels) | **brain 2** (final) | **after** training on stage 2: goes around the wall, never stuck |
 | `worlds/stage2_warmup_demo.wbt` | stage 2 with only 1 sentinel | brain 2e | the intermediate training step |
 | `worlds/stage3_before_demo.wbt` | **stage 3** (lidar) | best stage-2 brain (`stage3_init`, lidar ignored) | **before** lidar training; the lidar rays are drawn in the 3D view |
-| `worlds/stage3_demo.wbt` | **stage 3** (lidar) | 50k steps of lidar training | **after**: keeps away from the walls (−64% wall contact), but is seen more often by the vertical sentinel |
+| `worlds/stage3_demo.wbt` | **stage 3** (lidar) | 50k steps of lidar training | **after**: no better than before; still touches a wall half of the time and is detected more often |
 
 The *before* and *after* worlds use the same room and the same sentinel start points (same seed):
 **only the brain changes**, so the comparison is fair. Open them from the repository folder with
@@ -314,7 +314,8 @@ One RL step = `control_period_ms` (64 ms) of simulated time.
 |---|---|---|
 | Progress shaping | `10 × (d_prev − d_now)` | every step (distance to the current target, in metres) |
 | Time penalty | `−0.005` | every step |
-| Wall penalty | `−0.5` | max IR reading above `wall_ir_threshold` |
+| Wall penalty (stages 0–2) | `−0.5` | max IR reading above `wall_ir_threshold` |
+| Wall contact (Stage 3 only) | `−0.1` | every step the robot body touches a wall/obstacle, measured from its position; replaces the IR wall penalty |
 | Checkpoint bonus | `+10` | first time the checkpoint is touched |
 | Exit bonus | `+25` | exit reached after the checkpoint → **terminated** |
 | Detection penalty | `−25` | robot inside any sentinel's FOV cone → **terminated** |
@@ -449,7 +450,7 @@ Edit it in the scene tree (left panel → `DEF AGENT E-puck` → `controllerArgs
 | Argument | Default | Description |
 |---|---|---|
 | `--mode {check,train,eval,calibrate-wall}` | `check` | what to run; wall calibration requires stage 2 and a results file |
-| `--wall-penalty-mode {legacy,drive}` | `legacy` | optional experimental penalty based on front proximity and forward commands; see the wall-penalty experiment |
+| `--wall-penalty-mode {legacy,drive,contact}` | the stage's own: `legacy` (0–2), `contact` (3) | `contact`: real body contact, from the robot position. `legacy`: IR flag. `drive`: optional experimental penalty based on front proximity and forward commands; see the wall-penalty experiment |
 | `--wall-ir-threshold X` | `0.2` from config | normalized proximity threshold; must be supplied explicitly for drive mode (calibrated experiment: `0.0561`) |
 | `--stage N` | – | use a [project stage](docs/stages/README.md) preset (`0`, `1`, …). Without it, the `config.py` defaults are used |
 | `--sentinels N` | from the stage / `config.py` | override the number of active sentinels |

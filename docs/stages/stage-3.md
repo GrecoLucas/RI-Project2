@@ -4,10 +4,10 @@
 
 | | |
 |---|---|
-| **Status** | 🟡 Partial: lidar and reward work and are tested. Training cut wall contact by ~2/3 but lowered success (51.5% → 40%), so the best stage-2 brain remains the reference |
+| **Status** | 🟡 Partial: lidar and reward work and are tested. Training lowered success (51.5% → 40%) and the demo brain still touches a wall half of the time, so the best stage-2 brain remains the reference |
 | **Contract goal** | Main goals (evade sentinels in a complex room), and the first step towards the extra merit *"dynamically map the surrounding environment"*: the robot now **senses** walls and obstacles at a distance |
 | **Preset** | `--stage 3` |
-| **Model** | [`models/stage3_init.zip`](../../models/stage3_init.zip) (starting point = best stage-2 brain; also the validation winner, so `stage3_lidar_best.zip` is identical to it), [`models/stage3_lidar_50000_steps.zip`](../../models/stage3_lidar_50000_steps.zip) (trained 50k steps, fewer wall contacts), [`models/stage3_lidar_final.zip`](../../models/stage3_lidar_final.zip) (400k steps) (all versioned) |
+| **Model** | [`models/stage3_init.zip`](../../models/stage3_init.zip) (starting point = best stage-2 brain; also the validation winner, so `stage3_lidar_best.zip` is identical to it), [`models/stage3_lidar_50000_steps.zip`](../../models/stage3_lidar_50000_steps.zip) (trained 50k steps), [`models/stage3_lidar_final.zip`](../../models/stage3_lidar_final.zip) (400k steps) (all versioned) |
 | **Watch it** | [`worlds/stage3_before_demo.wbt`](../../worlds/stage3_before_demo.wbt) (best stage-2 brain, lidar ignored), [`worlds/stage3_demo.wbt`](../../worlds/stage3_demo.wbt) (50k-step lidar brain). Both draw the lidar rays |
 
 ## Goal
@@ -45,20 +45,27 @@ sentinel bodies, orange wedge = the front sector used by the clearance reward.*
 3. **Front-clearance reward** (`clearance_penalty = −0.15`). The closest wall/obstacle within ±30° of the heading
    costs `−0.15 × (1 − d / 0.15 m)` per step: nothing at 15 cm or more from the robot centre, the full value at
    contact. Sentinels do not count. Driving *parallel* to a wall is not punished (only ±30° in front).
-   It comes on top of the existing IR wall penalty, which only fires once the robot already touches the wall.
    Code: `front_clearance` in `logic.py`, `clearance_*` in `RewardConfig`.
 4. **Fair starting point.** [`tools/expand_model_obs.py`](../../tools/expand_model_obs.py) copies the best
    stage-2 model (`stage2_gradual_best.zip`, ~50%) into a 55-input model whose lidar weights are **zero**
    (`stage3_init.zip`). It acts exactly like the stage-2 model (unit-tested), so the "before" is the best stage-2
    robot. The only difference after training is what it learned to do with the lidar and the new reward.
-5. **New metric:** `wall_contact_mean_s`, the seconds per episode with the IR wall flag on, in every evaluation
-   summary ([`evaluation.py`](../../controllers/sentinel_agent/evaluation.py)).
+5. **Real wall contact** (corrected after the first training). The robot touches a wall when its body is within 5 mm of
+   one, in any direction, computed from its position (`touches_wall` in `logic.py`). It is used in two places:
+   - the **reward**: `contact_penalty = −0.1` per step of contact. It replaces the IR wall penalty (−0.5), which almost
+     never fired, so pushing a wall was nearly free. −0.1 is just above the best progress reward per step (~0.08);
+   - the **metrics**: `body_contact_mean_s` and `body_contact_fraction` in every evaluation summary
+     ([`evaluation.py`](../../controllers/sentinel_agent/evaluation.py)).
 
-Extra reward term in this stage:
+   The versioned `stage3_lidar_*` models were trained **before** this correction. Their reward is still available with
+   `--wall-penalty-mode legacy`.
+
+Reward terms that change in this stage:
 
 | Term | Value | When |
 |---|---|---|
 | Front clearance | `−0.15 × (1 − d / 0.15)` | every step a wall/obstacle is closer than 15 cm within ±30° in front |
+| Wall contact | `−0.1` | every step the robot body touches a wall/obstacle (replaces the IR wall penalty, −0.5) |
 
 Everything else (room, sentinels, other rewards, action) is identical to Stage 2.
 
@@ -73,9 +80,9 @@ starting model on the same sentinel starts. Needs `webots` on the `PATH`
 ```
 python tools/stage3_lidar_experiment.py
 ```
-Only the training (headless, same arguments as the script):
+Only the training (headless, same arguments as the script; drop `"--wall-penalty-mode" "legacy"` to use the corrected reward):
 ```
-"--mode" "train" "--stage" "3" "--patrol-motion" "gradual" "--model" "models/stage3_init.zip" "--timesteps" "400000" "--ent-coef" "0.005" "--checkpoint-every" "50000" "--run-name" "stage3_lidar"
+"--mode" "train" "--stage" "3" "--wall-penalty-mode" "legacy" "--patrol-motion" "gradual" "--model" "models/stage3_init.zip" "--timesteps" "400000" "--ent-coef" "0.005" "--checkpoint-every" "50000" "--run-name" "stage3_lidar"
 ```
 Watch it: open `worlds/stage3_before_demo.wbt` and `worlds/stage3_demo.wbt`. Both pass `--show-lidar`, so the
 3D view shows the 24 lidar rays as lines at floor level: **blue** = the ray hits a wall, an obstacle or a
@@ -88,48 +95,61 @@ Draw the lidar from any pose: `python tools/plot_lidar.py --x -0.12 --y -0.62 --
 Protocol: the same as the [gradual-training experiment](gradual-training.md). Continue from `stage3_init.zip`
 for 400k steps (`ent_coef 0.005`, gradual patrols, ~19 min at ~350 steps/s) and save a snapshot every 50k steps.
 Validate every snapshot on seeds 29000/30000 (100 episodes, stochastic policy). Select most successes, then fewest
-timeouts, then least wall contact. Then test on 200 new episodes (seeds 31000–34000), compared with the starting
+timeouts, then least wall contact (IR flag at the time). Then test on 200 new episodes (seeds 31000–34000), compared with the starting
 model on the **same** sentinel starts. Raw data: [`results/stage3-lidar/`](results/stage3-lidar/).
 
-**Validation (100 episodes per snapshot)**
+> **Correction (13 Dec 2026).** The first version of this report said wall contact fell by 64%. That was wrong:
+> it used the IR flag, which misses about 92% of the real contact. The tables below measure contact from the robot
+> position (body within 5 mm of a wall or obstacle). All episodes were replayed with
+> [`tools/contact_recheck.py`](../../tools/contact_recheck.py) and every outcome was identical, so the success numbers
+> did not change. Data: [`contact_recheck.json`](results/stage3-lidar/contact_recheck.json). In the older result files
+> `wall_contact_mean_s` is the IR flag, not real contact.
 
-| Snapshot | Success | Detected | Timeout | Wall contact (s / episode) |
-|---|---|---|---|---|
-| start (`stage3_init`, = best stage-2 brain) | **50** | 50 | 0 | 1.95 |
-| 50k | 44 | 55 | 1 | 0.52 |
-| 100k | 35 | 64 | 1 | 0.36 |
-| 150k | 29 | 70 | 1 | 0.59 |
-| 200k | 31 | 69 | 0 | 0.33 |
-| 250k | 30 | 70 | 0 | 0.45 |
-| 300k | 28 | 70 | 2 | **0.24** |
-| 350k | 17 | 81 | 2 | 0.36 |
-| 400k / final | 16 | 84 | 0 | 0.34–0.50 |
+**Validation (100 episodes per snapshot, trained with the original IR wall penalty)**
+
+| Snapshot | Success | Detected | Timeout | Time touching a wall | s / episode |
+|---|---|---|---|---|---|
+| start (`stage3_init`, = best stage-2 brain) | **50** | 50 | 0 | 51% | 18.1 |
+| 50k | 44 | 55 | 1 | 44% | 13.3 |
+| 100k | 35 | 64 | 1 | 37% | 10.7 |
+| 150k | 29 | 70 | 1 | 33% | 8.2 |
+| 200k | 31 | 69 | 0 | 28% | 7.3 |
+| 250k | 30 | 70 | 0 | 24% | 5.9 |
+| 300k | 28 | 70 | 2 | 27% | 7.1 |
+| 350k | 17 | 81 | 2 | 24% | 6.6 |
+| 400k / final | 16 | 84 | 0 | **20–21%** | 4.5–4.7 |
 
 No snapshot beat the start, so the selection kept `stage3_init.zip`.
 
 **Test (200 new episodes, same sentinel starts)**
 
-| Model | Success | Detected | Timeout | Wall contact | Success Wilson 95% |
+| Model | Success | Detected | Timeout | Time touching a wall | Success Wilson 95% |
 |---|---|---|---|---|---|
-| Start (best stage-2 brain, lidar ignored) | **103 (51.5%)** | 94 | 3 | 1.59 s | 44.6–58.3% |
-| 50k lidar snapshot (extra test, the demo brain) | 80 (40%) | 115 | 5 | **0.57 s (−64%)** | 33.5–46.9% |
+| Start (best stage-2 brain, lidar ignored) | **103 (51.5%)** | 94 | 3 | 54% | 44.6–58.3% |
+| 50k lidar snapshot (extra test, the demo brain) | 80 (40%) | 115 | 5 | 50% | 33.5–46.9% |
+
+**Short check of the corrected reward** (contact penalty, one run of 100k steps from the same start, same 100
+validation episodes):
+
+| Steps | Success: old / corrected reward | Time touching a wall: old / corrected reward |
+|---|---|---|
+| 50k | 44 / 45 | 44% / 47% |
+| 100k | 35 / 31 | 37% / 31% |
 
 What we learned:
-- **The new reward does what was asked.** With the lidar warning, the robot almost stops driving into walls:
-  wall contact drops from ~2 s to 0.24–0.6 s per episode as soon as training starts.
-- **But success falls, because touching the wall was useful.** Almost all the extra detections come from
-  **S1**, the vertical sentinel next to the bottom wall (95 vs 75 detections by S1 in the test). The stage-2
-  brain slid *along* that wall, hidden from S1. Keeping its distance makes the robot visible. This is the same
-  trade-off as the [IR wall-penalty experiment](wall-penalty-experiment.md) (less wall time, 45% → 34.5%).
-- **Longer training makes it worse** (50% → 16%). The policy keeps optimizing the clearance term and drifts away
-  from the hiding route. This is typical of a dense shaping term that competes with a sparse goal.
-- **Not a lidar problem.** The lidar inputs start at zero weight, so the drop comes from the new reward, not from
-  the new observation.
+- **This stage did not produce a better robot.** The demo brain (50k) still touches a wall half of the time.
+- **Less contact came with less success.** Longer training cut the contact from 51% to 20% of the time, but success
+  fell from 50% to 16%, mostly through detections by S1, the sentinel next to the bottom wall. One possible reason is
+  that the wall hides the robot from S1; this was not tested.
+- **The corrected reward now sees the contact, but does not fix the robot in this room.** With one run per reward, the
+  differences between the two rewards are too small to call.
+- **We cannot say how much the lidar helps.** Stage 3 changed the observation and the reward together, and there is no
+  run without the lidar. The lidar weights stayed small (0.12 at 50k and 0.38 at the end, against about 1.7 for the
+  position inputs).
+- **The robot can still memorize.** The room never changes and the robot knows its absolute position.
 
-Next things to try (not done yet): a much smaller clearance penalty (e.g. −0.03), or one that only applies
-when *driving into* the wall (both wheels forward); the lidar without the clearance reward, to measure the effect of
-the observation alone; and random rooms (Stage 5), where seeing walls at a distance should matter far more than in
-one fixed room.
+Next: random rooms, no absolute position, training from scratch, tests on rooms never seen in training, and the same
+training with and without the lidar.
 
 ## Limitations
 - **Still the stage-2 room.** Spawn, checkpoint, exit and obstacles do not move, so the robot can still memorize

@@ -20,6 +20,7 @@ from logic import (
     ray_arena_distance,
     ray_box_distance,
     ray_circle_distance,
+    touches_wall,
 )
 from test_env_fake import FakeSupervisor
 
@@ -111,6 +112,48 @@ def test_clearance_reward_term():
 
 
 # --------------------------------------------------------------------------- #
+# Real wall contact (geometry)
+# --------------------------------------------------------------------------- #
+def test_touches_wall_from_any_side():
+    box = (0.0, 0.0, 0.2, 0.2)  # faces at +-0.1
+    assert touches_wall((0.96, 0.0), 1.0)  # arena wall, whatever the heading
+    assert not touches_wall((0.95, 0.0), 1.0)
+    assert touches_wall((0.14, 0.0), 1.0, [box]) and touches_wall((0.0, -0.14), 1.0, [box])
+    assert not touches_wall((0.14, 0.14), 1.0, [box])  # diagonal gap to the corner: 5.7 cm
+
+
+def _step_against_wall(mode):
+    """Robot pressed against the right wall while the fake IR sensors read 0, as in the videos."""
+    cfg = make_stage_config("3")
+    cfg.wall_penalty_mode = mode
+    cfg.arena.spawn = (0.965, -0.9)
+    env = SentinelEscapeEnv(FakeSupervisor(), cfg)
+    env.reset(seed=0)
+    _, reward, _, _, info = env.step(np.zeros(2, dtype=np.float32))
+    return reward, info
+
+
+def test_contact_penalty_fires_where_the_ir_penalty_did_not():
+    old, old_info = _step_against_wall("legacy")
+    new, new_info = _step_against_wall("contact")
+    assert not old_info["near_wall"] and old_info["body_contact"] and new_info["body_contact"]
+    assert new - old == pytest.approx(RewardConfig().contact_penalty)
+
+
+def test_ir_penalty_is_replaced_not_added_in_contact_mode():
+    rewards = {}
+    for mode in ("legacy", "contact"):
+        cfg = make_stage_config("3")
+        cfg.wall_penalty_mode = mode
+        robot = FakeSupervisor()
+        robot.devices["ps0"].getValue = lambda: 4000.0  # IR on, but nothing within 5 mm
+        env = SentinelEscapeEnv(robot, cfg)
+        env.reset(seed=0)
+        rewards[mode] = env.step(np.zeros(2, dtype=np.float32))[1]
+    assert rewards["contact"] - rewards["legacy"] == pytest.approx(0.5)
+
+
+# --------------------------------------------------------------------------- #
 # Stage 3 preset and environment
 # --------------------------------------------------------------------------- #
 def test_stage3_is_stage2_plus_lidar_and_clearance():
@@ -120,6 +163,7 @@ def test_stage3_is_stage2_plus_lidar_and_clearance():
     assert s3.rewards.clearance_penalty < 0 and s2.rewards.clearance_penalty == 0
     assert s3.arena == s2.arena and s3.sentinels == s2.sentinels
     assert replace(s3.rewards, clearance_penalty=0.0) == s2.rewards
+    assert s3.wall_penalty_mode == "contact" and s2.wall_penalty_mode == "legacy"
 
 
 @pytest.mark.parametrize("stage", ["0", "1", "2"])

@@ -43,7 +43,8 @@ def evaluate(name, model, seeds, episodes, trajectories=False):
 
 def rank(row):
     s = row['summary']
-    return s['success'], -s['timeout'], -s['wall_contact_mean_s']
+    # Results saved before the contact fix only have the old IR-based 'wall_contact_mean_s'.
+    return s['success'], -s['timeout'], -s.get('body_contact_mean_s', s.get('wall_contact_mean_s'))
 
 
 def main():
@@ -52,7 +53,7 @@ def main():
         subprocess.run([sys.executable, str(ROOT / 'tools/expand_model_obs.py')], check=True)
     final = ROOT / f'models/{PREFIX}_final.zip'
     if not final.exists():
-        run('stage3_train', ['--mode', 'train', '--stage', '3', '--patrol-motion', 'gradual', '--model', INIT,
+        run('stage3_train', ['--mode', 'train', '--stage', '3', '--wall-penalty-mode', 'legacy', '--patrol-motion', 'gradual', '--model', INIT,
                              '--timesteps', '400000', '--ent-coef', '0.005', '--train-seed', '0',
                              '--checkpoint-every', '50000', '--run-name', PREFIX])
         monitor = ROOT / f'logs/{PREFIX}.monitor.csv'

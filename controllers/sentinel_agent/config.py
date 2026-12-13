@@ -87,6 +87,9 @@ class RewardConfig:
     # this warns the robot BEFORE it drives its face into a wall. Sentinels do not count here.
     # 0.0 disables it (stages 0-2 and the config.py defaults).
     clearance_penalty: float = 0.0
+    # Per step while the robot body touches a wall/obstacle; only used by wall_penalty_mode
+    # "contact", where it REPLACES the IR wall_penalty (the IR flag misses ~92% of the contact).
+    contact_penalty: float = -0.1  # just above the best possible progress reward per step (~0.08)
     clearance_distance: float = 0.15  # m from the robot centre (e-puck radius ~0.037 m)
     clearance_half_angle: float = math.radians(30.0)  # +-30 deg: driving PARALLEL to a wall is not punished
 
@@ -118,7 +121,9 @@ class EnvConfig:
     max_episode_steps: int = 1500  # ~96 s of simulated time
     max_wheel_speed: float = 6.28  # rad/s (e-puck motor limit)
     wall_ir_threshold: float = 0.20  # normalized IR value above which we count a wall contact
-    wall_penalty_mode: str = "legacy"  # opt-in "drive": front IR and both wheels advancing
+    # "legacy": any IR above the threshold. "drive": front IR and both wheels advancing.
+    # "contact" (stage 3): the robot body really touches a wall (geometry), costs contact_penalty.
+    wall_penalty_mode: str = "legacy"
     arena: ArenaConfig = field(default_factory=ArenaConfig)
     sentinels: SentinelConfig = field(default_factory=SentinelConfig)
     rewards: RewardConfig = field(default_factory=RewardConfig)
@@ -154,7 +159,7 @@ STAGES = {
 }
 
 # Stage 3: lidar observation and the front-clearance reward (same layout as stage 2).
-STAGE3_CLEARANCE_PENALTY = -0.15  # at contact ~ -0.11 per step, on top of the IR wall penalty
+STAGE3_CLEARANCE_PENALTY = -0.15  # facing a wall at contact: ~ -0.11 per step
 
 # Stage 1 patrol: back and forth across the middle of the room, crossing the
 # corridor between the checkpoint (0.6, -0.6) and the exit (0.75, 0.75).
@@ -197,4 +202,5 @@ def make_stage_config(stage: str) -> EnvConfig:
         cfg = make_stage_config("2")  # same layout, sentinels and rewards as stage 2 ...
         cfg.lidar.enabled = True  # ... plus the lidar in the observation
         cfg.rewards.clearance_penalty = STAGE3_CLEARANCE_PENALTY  # ... and the wall warning
+        cfg.wall_penalty_mode = "contact"  # ... and a wall penalty that sees every contact
     return cfg

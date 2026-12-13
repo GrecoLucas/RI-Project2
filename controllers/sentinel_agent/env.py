@@ -36,6 +36,7 @@ from logic import (
     distance,
     danger_level,
     observation_size,
+    touches_wall,
     PathDistance,
     wall_penalty_trigger,
 )
@@ -464,8 +465,11 @@ class SentinelEscapeEnv(gym.Env):
         ir_values = self._ir_values()
         ir_max_normalized = max(ir_values) / IR_MAX_VALUE
         front_ir_normalized = max(ir_values[0], ir_values[7]) / IR_MAX_VALUE
+        contact_mode = self.cfg.wall_penalty_mode == "contact"
+        # The IR flag is always reported, but in contact mode it does not enter the reward.
         near_wall = wall_penalty_trigger(ir_values, a, self.cfg.wall_ir_threshold,
-                                         self.cfg.wall_penalty_mode)
+                                         "legacy" if contact_mode else self.cfg.wall_penalty_mode)
+        body_contact = touches_wall(xy, arena.half_size, walls)
         clearance = 0.0
         if self.cfg.lidar.enabled:
             clearance = front_clearance(xy, heading, arena.half_size, walls,
@@ -477,9 +481,10 @@ class SentinelEscapeEnv(gym.Env):
             reached_checkpoint=reached_checkpoint,
             reached_exit=reached_exit,
             detected=detected,
-            near_wall=near_wall,
+            near_wall=near_wall and not contact_mode,
             danger=danger,
             front_clearance=clearance,
+            body_contact=body_contact and contact_mode,
         )
         reward, terminated = compute_reward(events, self.cfg.rewards)
         self.prev_target_dist = target_dist
@@ -498,6 +503,7 @@ class SentinelEscapeEnv(gym.Env):
             "ir_max_normalized": float(ir_max_normalized),
             "front_ir_normalized": float(front_ir_normalized),
             "near_wall": bool(near_wall),
+            "body_contact": bool(body_contact),
         }
         obs = self._observe()
         if self.cfg.lidar.enabled:
