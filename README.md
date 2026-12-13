@@ -14,7 +14,7 @@ goals can be added without rewriting the core.
 
 > **Goal: solve general problems of this kind, not memorize one path.**
 > What comes next: a fast simulator in Python, random maps, and lidar training that gets harder little by little.
-> See the **[next steps](docs/next-steps.md)**.
+> See the **[next steps](docs/next-steps.md)**. The first one is done: the [Python simulator](docs/python-simulator.md).
 
 ---
 
@@ -340,6 +340,8 @@ The `info` dict of each step contains `is_success`, `detected`, `checkpoint_reac
 │       ├── env.py               # SentinelEscapeEnv (Gymnasium) + Webots I/O
 │       ├── logic.py             # pure functions: geometry, FOV detection, observation, reward
 │       ├── sentinels.py         # WaypointSentinel (patrol behaviour)
+│       ├── pysim.py             # Python simulator: replaces Webots for training
+│       ├── motion_recording.py  # replay wheel commands (to compare the simulators)
 │       └── config.py            # ALL tunable parameters + the project stage presets (STAGES)
 ├── worlds/
 │   ├── sentinel_room.wbt        # base Webots world: arena, e-puck agent, checkpoint & exit pads
@@ -351,8 +353,12 @@ The `info` dict of each step contains `is_success`, `detected`, `checkpoint_reac
 │   ├── stage3_before_demo.wbt   # stage 3 (lidar drawn) with the best stage-2 brain
 │   └── stage3_demo.wbt          # stage 3 (lidar drawn) after 50k steps of lidar training
 ├── docs/
+│   ├── next-steps.md            # what we do next and how we know each step is done
+│   ├── python-simulator.md      # how to train without Webots, and how close it is to Webots
 │   └── stages/                  # one document per project stage (goal, changes, commands, results)
 ├── tools/
+│   ├── run_python.py            # train / eval / check in the Python simulator, without Webots
+│   ├── compare_simulators.py    # compare the Python simulator with Webots
 │   ├── plot_trajectories.py     # draw the trajectories saved with --trajectory-file
 │   ├── expand_model_obs.py      # stage 3: add the lidar inputs (zero weight) to a stage-2 model
 │   ├── stage3_lidar_experiment.py  # stage 3: train, select a snapshot, test on 200 episodes
@@ -361,6 +367,7 @@ The `info` dict of each step contains `is_success`, `detected`, `checkpoint_reac
 │   ├── test_logic.py            # unit tests for logic.py / sentinels.py
 │   ├── test_env_fake.py         # env tests against a fake Webots supervisor (+ tiny PPO run)
 │   ├── test_stages.py           # stage presets and the sentinel random start point
+│   ├── test_pysim.py            # Python simulator: wheels, walls, IR sensors
 │   └── test_lidar.py            # stage 3: ray casting, clearance reward, preset, model expansion
 ├── models/                      # PPO models; only stageN_final.zip are versioned, the rest is generated
 ├── logs/                        # (generated) training/eval logs and TensorBoard runs
@@ -469,6 +476,7 @@ Edit it in the scene tree (left panel → `DEF AGENT E-puck` → `controllerArgs
 | `--show-lidar` | off | Stage 3+: draw the virtual lidar rays in the 3D view (blue = hit, light blue = free, orange = front-clearance sector). Visual only; on in the stage-3 demo worlds |
 | `--trajectory-file PATH` | – | `eval`: save every episode's robot and sentinel positions to a JSON file; draw it with `python tools/plot_trajectories.py PATH` (needs `matplotlib`) |
 | `--sentinel-ids ID ...` | – | Activate a subset of the stage's sentinels, keeping their original observation slots (`--stage 2 --sentinel-ids 1`: vertical sentinel only). Mutually exclusive with `--sentinels`. |
+| `--envs N` | `1` | `train`, only in `tools/run_python.py`: rooms simulated in parallel (1, 2, 4, 8 or 16) |
 | `--train-seed N` | `0` | Seed for fresh or continued PPO training. |
 | `--eval-seeds N ...` | – | Evaluate `--episodes` per seed, with separate and pooled statistics. |
 | `--results-file PATH` | – | Save compact evaluation JSON, including outcomes, detector IDs, initial conditions, model hash and dependency versions. |
@@ -649,7 +657,7 @@ New sentinel behaviours only need the interface used by `WaypointSentinel`: `res
 | `ModuleNotFoundError: No module named 'controller'` | You ran `sentinel_agent.py` with plain `python`. Run it from Webots or through `webots-controller`. Only the tests run without Webots. |
 | The controller does nothing / no output | Check the `controllerArgs` spelling; each token is a separate string (`"--mode" "train"`). Reload the world after editing it. |
 | Headless training seems stuck (no files appear in `models/`) | The controller probably crashed while Webots kept running. Always pass `--log-file` in headless runs and read that file for the error. |
-| Training is slow | Make sure Webots is in fast mode (▶▶) with rendering disabled, or run headless (6.5). PPO on an MLP is faster on CPU (`device="cpu"`, the default). |
+| Training is slow | Train without Webots: `tools/run_python.py` ([Python simulator](docs/python-simulator.md)). In Webots, make sure Webots is in fast mode (▶▶) with rendering disabled, or run headless (6.5). PPO on an MLP is faster on CPU (`device="cpu"`, the default). |
 | `Unexpected observation shape` when loading a model | `max_sentinels` was changed after the model was trained. Keep it identical between training and evaluation. |
 | The robot keeps hugging walls | Increase `wall_penalty` or lower `wall_ir_threshold`. |
 | The robot never finds the checkpoint | Train stage 0 (`--sentinels 0`) longer first, or increase `progress_scale`. |

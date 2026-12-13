@@ -1,0 +1,130 @@
+{
+  "webots_32ms_vs_python": {
+    "random": {
+      "after_1s": {
+        "trials": 40,
+        "position_error_cm_median": 0.6961322556359036,
+        "position_error_cm_p90": 1.4505447673586633,
+        "heading_error_deg_median": 7.603922834651182,
+        "distance_travelled_cm_median": 3.7100579937584035
+      },
+      "after_3s": {
+        "trials": 40,
+        "position_error_cm_median": 2.1313634155511583,
+        "position_error_cm_p90": 4.580985307953062,
+        "heading_error_deg_median": 15.440909061217802,
+        "distance_travelled_cm_median": 12.589682789209325
+      },
+      "after_6s": {
+        "trials": 40,
+        "position_error_cm_median": 4.606773863867461,
+        "position_error_cm_p90": 9.842794869753066,
+        "heading_error_deg_median": 24.809612308257606,
+        "distance_travelled_cm_median": 24.44809505843569
+      }
+    },
+    "wall": {
+      "after_1s": {
+        "trials": 18,
+        "position_error_cm_median": 0.236890723967042,
+        "position_error_cm_p90": 0.5755176823031923,
+        "heading_error_deg_median": 0.2813127720016095,
+        "distance_travelled_cm_median": 9.047626433136585
+      },
+      "after_3s": {
+        "trials": 18,
+        "position_error_cm_median": 0.14495929396046758,
+        "position_error_cm_p90": 1.6719753699369808,
+        "heading_error_deg_median": 0.7672035694313438,
+        "distance_travelled_cm_median": 21.91310635779727
+      }
+    },
+    "policy": {
+      "after_1s": {
+        "trials": 40,
+        "position_error_cm_median": 0.014626708665505344,
+        "position_error_cm_p90": 1.3777351686277526,
+        "heading_error_deg_median": 0.0355951763586672,
+        "distance_travelled_cm_median": 5.478510959771865
+      },
+      "after_3s": {
+        "trials": 40,
+        "position_error_cm_median": 0.19317896943696913,
+        "position_error_cm_p90": 6.568563718456597,
+        "heading_error_deg_median": 0.2632317772414314,
+        "distance_travelled_cm_median": 16.463043273939828
+      },
+      "after_6s": {
+        "trials": 40,
+        "position_error_cm_median": 0.9506851887343757,
+        "position_error_cm_p90": 33.065915916286265,
+        "heading_error_deg_median": 1.136916871618486,
+        "distance_travelled_cm_median": 36.432045101277765
+      }
+    }
+  },
+  "webots_8ms_vs_python": {
+    "random": {
+      "after_1s": {
+        "trials": 40,
+        "position_error_cm_median": 0.023753229364330157,
+        "position_error_cm_p90": 0.0683093551067077,
+        "heading_error_deg_median": 0.15752490099524225,
+        "distance_travelled_cm_median": 4.590130710833097
+      },
+      "after_3s": {
+        "trials": 40,
+        "position_error_cm_median": 0.06420056018446299,
+        "position_error_cm_p90": 0.18358110207521178,
+        "heading_error_deg_median": 0.37903609275884853,
+        "distance_travelled_cm_median": 13.227221220066376
+      },
+      "after_6s": {
+        "trials": 40,
+        "position_error_cm_median": 0.18119578100384207,
+        "position_error_cm_p90": 0.6386567934361714,
+        "heading_error_deg_median": 0.6488996075973528,
+        "distance_travelled_cm_median": 26.957836146932998
+      }
+    },
+    "wall": {
+      "after_1s": {
+        "trials": 18,
+        "position_error_cm_median": 0.10095497443627768,
+        "position_error_cm_p90": 0.263247442031977,
+        "heading_error_deg_median": 0.3736744372861299,
+        "distance_travelled_cm_median": 9.032305177504913
+      },
+      "after_3s": {
+        "trials": 18,
+        "position_error_cm_median": 0.1227219951964251,
+        "position_error_cm_p90": 0.5772391448413441,
+        "heading_error_deg_median": 0.9368425517249037,
+        "distance_travelled_cm_median": 21.670205895676247
+      }
+    },
+    "policy": {
+      "after_1s": {
+        "trials": 40,
+        "position_error_cm_median": 0.04632156907054839,
+        "position_error_cm_p90": 0.15368786467014328,
+        "heading_error_deg_median": 0.00683239666609712,
+        "distance_travelled_cm_median": 5.552682800047463
+      },
+      "after_3s": {
+        "trials": 40,
+        "position_error_cm_median": 0.13281507590627015,
+        "position_error_cm_p90": 0.8924711215270456,
+        "heading_error_deg_median": 0.07994467232500087,
+        "distance_travelled_cm_median": 17.30927414120152
+      },
+      "after_6s": {
+        "trials": 40,
+        "position_error_cm_median": 0.3553596073250648,
+        "position_error_cm_p90": 2.2271633363556584,
+        "heading_error_deg_median": 0.5025452790787446,
+        "distance_travelled_cm_median": 39.369223365045585
+      }
+    }
+  }
+}

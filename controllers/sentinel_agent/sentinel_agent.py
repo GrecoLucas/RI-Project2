@@ -8,6 +8,7 @@ started as an extern controller (``webots-controller``).
 Modes:
     check  - random actions for a few episodes + Gymnasium API check (no training)
     train  - train PPO (optionally continue from --model)
+    record-motion - replay wheel commands and record the motion (see motion_recording.py)
     eval   - evaluate deterministic or sampled actions and save statistics
 
 Examples (controllerArgs):
@@ -31,11 +32,12 @@ from env import SentinelEscapeEnv, SimulationEnded
 REPO_ROOT = Path(__file__).resolve().parents[2]
 MODELS_DIR = REPO_ROOT / "models"
 LOGS_DIR = REPO_ROOT / "logs"
+MONITOR_KEYS = ("is_success", "detected", "checkpoint_reached", "encounter_start")
 
 
 def parse_args(argv):
     p = argparse.ArgumentParser(description="Dynamic Sentinel Experiment controller")
-    p.add_argument("--mode", choices=["check", "train", "eval", "calibrate-wall"], default="check")
+    p.add_argument("--mode", choices=["check", "train", "eval", "calibrate-wall", "record-motion"], default="check")
     p.add_argument("--stage", choices=sorted(STAGES), default=None,
                    help="project stage preset (see docs/stages); without it the config.py defaults are used")
     p.add_argument("--patrol-motion", choices=["gradual", "instant"], default="gradual",
@@ -49,6 +51,8 @@ def parse_args(argv):
                    help="activate only these population IDs, preserving their observation slots")
     p.add_argument("--encounter-start-probability", type=float, default=0.0, help="train Stage 2: fraction of local starts near the bottom-wall encounter")
     p.add_argument("--checkpoint-every", type=int, default=25000, help="training steps between saved checkpoints")
+    p.add_argument("--envs", type=int, default=1,
+                   help="train: rooms simulated in parallel (only in tools/run_python.py)")
     p.add_argument("--train-seed", type=int, default=0, help="RNG seed for new/continued training")
     p.add_argument("--timesteps", type=int, default=None, help="override PPO total timesteps")
     p.add_argument("--ent-coef", type=float, default=None,
@@ -71,6 +75,8 @@ def parse_args(argv):
                    help="seed of the eval episodes (same seed -> same sentinel start points)")
     p.add_argument("--eval-seeds", type=int, nargs="+", default=None,
                    help="evaluate --episodes per seed; save per-seed and pooled statistics")
+    p.add_argument("--trials-file", type=str, default=None,
+                   help="record-motion: JSON list of start poses and wheel commands to replay")
     p.add_argument("--results-file", type=str, default=None, help="compact evaluation JSON")
     p.add_argument("--phase-sweep", type=int, default=None, metavar="SENTINEL_ID",
                    help="sweep this sentinel's starting phase over --episodes; fix all others")
@@ -86,6 +92,8 @@ def parse_args(argv):
         p.error("--wall-penalty-mode drive requires an explicit --wall-ir-threshold")
     if args.mode == "calibrate-wall" and (args.stage != "2" or not args.results_file):
         p.error("wall calibration requires --stage 2 --results-file PATH")
+    if args.mode == "record-motion" and not (args.trials_file and args.results_file):
+        p.error("record-motion requires --trials-file PATH --results-file PATH")
     if args.noise_scale is not None and not 0 <= args.noise_scale <= 1:
         p.error("--noise-scale must be in [0, 1]")
     if not 0 <= args.encounter_start_probability <= 1:
@@ -94,6 +102,8 @@ def parse_args(argv):
         p.error("local encounter starts require --mode train --stage 2")
     if args.checkpoint_every < 1:
         p.error("--checkpoint-every must be positive")
+    if args.envs < 1 or 2048 % args.envs:
+        p.error("--envs must divide 2048 (1, 2, 4, 8, 16)")
     if args.episodes < 1:
         p.error("--episodes must be positive")
     if args.sentinels is not None and args.sentinel_ids is not None:
@@ -131,8 +141,12 @@ def run_train(env: SentinelEscapeEnv, args, ppo_cfg: PPOConfig) -> None:
 
     MODELS_DIR.mkdir(exist_ok=True)
     LOGS_DIR.mkdir(exist_ok=True)
-    menv = Monitor(env, filename=str(LOGS_DIR / f"{args.run_name}.monitor.csv"),
-                   info_keywords=("is_success", "detected", "checkpoint_reached", "encounter_start"))
+    if args.envs > 1:
+        menv = env  # parallel rooms, already monitored (tools/run_python.py)
+    else:
+        menv = Monitor(env, filename=str(LOGS_DIR / f"{args.run_name}.monitor.csv"), info_keywords=MONITOR_KEYS)
+    # Parallel rooms share one rollout of the same total size, so PPO updates equally often.
+    rollout = ppo_cfg.n_steps // args.envs
 
     # TensorBoard is optional: without it SB3 would crash at learn(), so fall back to console logs.
     tb_log = str(LOGS_DIR)
@@ -144,7 +158,7 @@ def run_train(env: SentinelEscapeEnv, args, ppo_cfg: PPOConfig) -> None:
     if args.model:
         print(f"[train] continuing from {args.model}")
         model = PPO.load(resolve(args.model), env=menv, device=ppo_cfg.device, tensorboard_log=tb_log,
-                         ent_coef=ppo_cfg.ent_coef, seed=ppo_cfg.seed)
+                         ent_coef=ppo_cfg.ent_coef, seed=ppo_cfg.seed, n_steps=rollout)
         # A saved checkpoint also carries rolling episode statistics from its old task.
         # Start fresh logs so early curriculum metrics describe this environment.
         model.ep_info_buffer = None
@@ -154,7 +168,7 @@ def run_train(env: SentinelEscapeEnv, args, ppo_cfg: PPOConfig) -> None:
             "MlpPolicy",
             menv,
             learning_rate=ppo_cfg.learning_rate,
-            n_steps=ppo_cfg.n_steps,
+            n_steps=rollout,
             batch_size=ppo_cfg.batch_size,
             n_epochs=ppo_cfg.n_epochs,
             gamma=ppo_cfg.gamma,
@@ -167,7 +181,7 @@ def run_train(env: SentinelEscapeEnv, args, ppo_cfg: PPOConfig) -> None:
         )
 
     callback = CheckpointCallback(
-        save_freq=ppo_cfg.checkpoint_every, save_path=str(MODELS_DIR), name_prefix=args.run_name
+        save_freq=max(1, ppo_cfg.checkpoint_every // args.envs), save_path=str(MODELS_DIR), name_prefix=args.run_name
     )
     model.learn(
         total_timesteps=ppo_cfg.total_timesteps,
@@ -235,18 +249,8 @@ class _Tee:
         self.log.flush()
 
 
-def main() -> None:
-    from controller import Supervisor  # provided by Webots; CLI helpers remain testable
-
-    args = parse_args(sys.argv[1:])
-    if args.log_file:
-        log_path = resolve(args.log_file)
-        log_path.parent.mkdir(parents=True, exist_ok=True)
-        log = open(log_path, "a", encoding="utf-8")
-        sys.stdout = _Tee(sys.stdout, log)
-        sys.stderr = _Tee(sys.stderr, log)
-    robot = Supervisor()
-
+def build_configs(args):
+    """Environment and PPO settings chosen by the command line (same for Webots and the Python simulator)."""
     env_cfg = make_stage_config(args.stage) if args.stage is not None else EnvConfig()
     ppo_cfg = PPOConfig()
     if args.sentinels is not None:
@@ -270,6 +274,24 @@ def main() -> None:
         ppo_cfg.ent_coef = args.ent_coef
     if args.timesteps is not None:
         ppo_cfg.total_timesteps = args.timesteps
+    return env_cfg, ppo_cfg
+
+
+def main() -> None:
+    from controller import Supervisor  # provided by Webots; CLI helpers remain testable
+
+    args = parse_args(sys.argv[1:])
+    if args.envs > 1:
+        raise SystemExit("--envs needs the Python simulator: use tools/run_python.py")
+    if args.log_file:
+        log_path = resolve(args.log_file)
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        log = open(log_path, "a", encoding="utf-8")
+        sys.stdout = _Tee(sys.stdout, log)
+        sys.stderr = _Tee(sys.stderr, log)
+    robot = Supervisor()
+
+    env_cfg, ppo_cfg = build_configs(args)
 
     fast = (args.mode == "train" and not args.realtime) or args.fast
     robot.simulationSetMode(
@@ -293,6 +315,12 @@ def main() -> None:
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_text(json.dumps(calibrate(env), indent=2) + "\n")
             print(f"[calibrate-wall] saved {out}", flush=True)
+        elif args.mode == "record-motion":
+            from motion_recording import record_motion
+            out = resolve(args.results_file)
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(json.dumps(record_motion(env, json.loads(resolve(args.trials_file).read_text()))))
+            print(f"[record-motion] saved {out}", flush=True)
         else:
             run_eval(env, args)
     except SimulationEnded:

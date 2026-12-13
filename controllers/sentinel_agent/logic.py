@@ -158,6 +158,42 @@ def ray_arena_distance(origin: Vec2, angle: float, half_size: float) -> float:
     return best
 
 
+def rays_to_arena(ox, oy, dx, dy, half_size: float) -> np.ndarray:
+    """``ray_arena_distance`` for many rays at once (origins and unit directions)."""
+    with np.errstate(divide="ignore", invalid="ignore"):
+        tx = np.where(np.abs(dx) < 1e-12, np.inf, np.maximum(0.0, (np.copysign(half_size, dx) - ox) / dx))
+        ty = np.where(np.abs(dy) < 1e-12, np.inf, np.maximum(0.0, (np.copysign(half_size, dy) - oy) / dy))
+    return np.minimum(tx, ty)
+
+
+def rays_to_boxes(ox, oy, dx, dy, boxes: Optional[Sequence[Box]]) -> np.ndarray:
+    """``ray_box_distance`` to the nearest box for many rays at once (``inf`` where every box is missed)."""
+    if not boxes:
+        return np.full(np.shape(dx), np.inf)
+    b = np.asarray(boxes, dtype=np.float64)[:, :, None]
+    # A ray parallel to a side gets a tiny slope instead: same result, no division by zero.
+    dx = np.where(np.abs(dx) < 1e-12, 1e-12, dx)
+    dy = np.where(np.abs(dy) < 1e-12, 1e-12, dy)
+    x0, x1 = (b[:, 0] - b[:, 2] / 2 - ox) / dx, (b[:, 0] + b[:, 2] / 2 - ox) / dx
+    y0, y1 = (b[:, 1] - b[:, 3] / 2 - oy) / dy, (b[:, 1] + b[:, 3] / 2 - oy) / dy
+    enter = np.maximum(np.maximum(np.minimum(x0, x1), np.minimum(y0, y1)), 0.0)
+    leave = np.minimum(np.maximum(x0, x1), np.maximum(y0, y1))
+    return np.where(enter <= leave, enter, np.inf).min(axis=0)
+
+
+def rays_to_circles(ox, oy, dx, dy, centres: Optional[Sequence[Vec2]], radius: float) -> np.ndarray:
+    """``ray_circle_distance`` to the nearest circle for many rays at once."""
+    if not centres:
+        return np.full(np.shape(dx), np.inf)
+    c = np.asarray(centres, dtype=np.float64)[:, :, None]
+    rx, ry = ox - c[:, 0], oy - c[:, 1]
+    along, outside = rx * dx + ry * dy, rx * rx + ry * ry - radius * radius
+    disc = along * along - outside
+    t = -along - np.sqrt(np.maximum(disc, 0.0))
+    t = np.where((disc < 0.0) | (t < 0.0), np.inf, t)
+    return np.where(outside <= 0.0, 0.0, t).min(axis=0)
+
+
 def wall_distance(xy: Vec2, half_size: float, obstacles: Optional[Sequence[Box]] = None) -> float:
     """Distance from a point to the nearest arena wall or obstacle, in any direction."""
     d = min(half_size - abs(xy[0]), half_size - abs(xy[1]))
@@ -187,16 +223,11 @@ def cast_rays(
     sentinel_radius: float = 0.035,
 ) -> np.ndarray:
     """Raw ray distances in metres, clipped to ``max_range`` (``max_range`` = nothing hit)."""
-    out = np.empty(num_rays, dtype=np.float64)
-    for i, rel in enumerate(lidar_angles(num_rays)):
-        a = robot_heading + rel
-        d = ray_arena_distance(robot_xy, a, half_size)
-        for box in obstacles or ():
-            d = min(d, ray_box_distance(robot_xy, a, box))
-        for s_xy in sentinel_xys or ():
-            d = min(d, ray_circle_distance(robot_xy, a, s_xy, sentinel_radius))
-        out[i] = min(d, max_range)
-    return out
+    a = robot_heading + lidar_angles(num_rays)
+    ray = (robot_xy[0], robot_xy[1], np.cos(a), np.sin(a))
+    d = np.minimum(rays_to_arena(*ray, half_size), rays_to_boxes(*ray, obstacles))
+    d = np.minimum(d, rays_to_circles(*ray, sentinel_xys, sentinel_radius))
+    return np.minimum(d, max_range)
 
 
 def cast_lidar(
@@ -232,13 +263,9 @@ def front_clearance(
     0 when nothing is closer than ``clearance_distance`` within +-``half_angle`` of the heading,
     rising linearly to 1 at contact. Sentinels are ignored (walls only).
     """
-    nearest = math.inf
-    for rel in np.linspace(-half_angle, half_angle, num_rays):
-        a = robot_heading + rel
-        d = ray_arena_distance(robot_xy, a, half_size)
-        for box in obstacles or ():
-            d = min(d, ray_box_distance(robot_xy, a, box))
-        nearest = min(nearest, d)
+    a = robot_heading + np.linspace(-half_angle, half_angle, num_rays)
+    ray = (robot_xy[0], robot_xy[1], np.cos(a), np.sin(a))
+    nearest = float(min(rays_to_arena(*ray, half_size).min(), rays_to_boxes(*ray, obstacles).min()))
     if clearance_distance <= 0.0:
         return 0.0
     return float(max(0.0, 1.0 - nearest / clearance_distance))

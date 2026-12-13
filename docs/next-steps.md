@@ -19,24 +19,27 @@ Based on the group's discussion, the professor's feedback and the [project contr
 
 | Step | What | Why |
 |---|---|---|
-| **1** | Simulator in Python | Train much faster |
+| **1** ✅ | [Simulator in Python](python-simulator.md) | Train much faster |
 | **2** | Random map generator | No route to memorize |
 | **3** | Train with the lidar, walls first, harder little by little | Learn to find a way around |
 
-### Step 1: simulator in Python
+### Step 1: simulator in Python ✅
+**Done: see [Python simulator](python-simulator.md).**
+
 Train in Python, as the professor recommended. Use Webots only to **watch** the robot and to **confirm** the final result.
 
-- **To build:** wheel movement, collisions with walls and the 8 IR sensors.
-- **Already in pure Python, to reuse:** lidar, wall contact, sentinel vision, path distance, observation and reward
+- **Built:** wheel movement, collisions with walls and the 8 IR sensors.
+- **Reused, already in pure Python:** lidar, wall contact, sentinel vision, path distance, observation and reward
   ([`logic.py`](../controllers/sentinel_agent/logic.py)), sentinel movement
   ([`sentinels.py`](../controllers/sentinel_agent/sentinels.py)) and the stage settings
   ([`config.py`](../controllers/sentinel_agent/config.py)).
 - The observation, the action and the reward must be the same as in Webots, so one model runs in both.
 
 **Done when:**
-- [ ] The same wheel commands give nearly the same path in Python and in Webots, also when the robot hits a wall.
-- [ ] The same model has a similar success rate in both.
-- [ ] The speed is measured and compared with the 300 steps per second of Webots.
+- [x] The same wheel commands give nearly the same path in Python and in Webots, also when the robot hits a wall
+  (median error 0.2–0.4 cm after 6 s).
+- [x] The same model has a similar success rate in both (99 / 106, 80 / 81 and 20 / 19 successes in 200 episodes).
+- [x] The speed is measured and compared with Webots: 1629 against 373 steps per second (4.4 times faster).
 
 ### Step 2: random map generator
 - A new spawn, checkpoint, exit and set of walls in every episode. The same seed always gives the same map.

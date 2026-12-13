@@ -17,7 +17,8 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def run(name, controller_args, timeout=7200):
+def run(name, controller_args, timeout=7200, basic_timestep=32):
+    """Run one headless simulation. ``basic_timestep`` (ms) is the physics step; the old stages use 32."""
     if not re.fullmatch(r"[A-Za-z0-9_-]+", name):
         raise ValueError("name must contain only letters, digits, underscores or hyphens")
     webots = shutil.which("webots")
@@ -33,7 +34,7 @@ def run(name, controller_args, timeout=7200):
     source = re.sub(r"controllerArgs\s*\[.*?\]",
                     lambda _: "controllerArgs [\n    " + " ".join(json.dumps(a, ensure_ascii=False) for a in args) + "\n  ]",
                     source, flags=re.DOTALL)
-    source = source.replace("basicTimeStep 32", "basicTimeStep 32\n  randomSeed 0")
+    source = source.replace("basicTimeStep 32", f"basicTimeStep {basic_timestep}\n  randomSeed 0")
     world.write_text(source)
     env = os.environ.copy()
     env["PATH"] = str(Path(sys.executable).parent) + os.pathsep + env.get("PATH", "")
@@ -65,7 +66,8 @@ def run(name, controller_args, timeout=7200):
                 content = controller_log.read_text()
                 mode = args[args.index("--mode") + 1] if "--mode" in args else "check"
                 marker = {"train": "[train] saved final model", "eval": '[eval] {"episodes"',
-                          "check": "[check] episode", "calibrate-wall": "[calibrate-wall] saved"}[mode]
+                          "check": "[check] episode", "calibrate-wall": "[calibrate-wall] saved",
+                          "record-motion": "[record-motion] saved"}[mode]
                 if marker not in content:
                     raise RuntimeError(f"Controller did not complete; see {console}")
             finally:

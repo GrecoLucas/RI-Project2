@@ -1,0 +1,44 @@
+{
+  "training": {
+    "simulator": "python",
+    "stage": "0",
+    "timesteps": 300000,
+    "envs": 8,
+    "train_seed": 0
+  },
+  "evaluation_seeds": [
+    61000,
+    62000
+  ],
+  "results": {
+    "python": {
+      "episodes": 100,
+      "success": 100,
+      "detected": 0,
+      "timeout": 0,
+      "successful_duration_mean_s": 21.05088,
+      "body_contact_fraction": 0.0
+    },
+    "webots_8ms": {
+      "episodes": 100,
+      "success": 100,
+      "detected": 0,
+      "timeout": 0,
+      "successful_duration_mean_s": 21.0656,
+      "body_contact_fraction": 0.0
+    },
+    "webots_32ms": {
+      "episodes": 100,
+      "success": 100,
+      "detected": 0,
+      "timeout": 0,
+      "successful_duration_mean_s": 21.71392,
+      "body_contact_fraction": 0.0
+    }
+  },
+  "training_speed_stage3_steps_per_s": {
+    "webots_32ms": 373,
+    "python_1_room": 791,
+    "python_8_rooms": 1629
+  }
+}

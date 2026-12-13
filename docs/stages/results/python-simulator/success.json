@@ -1,0 +1,89 @@
+[
+  {
+    "model": "stage3_init",
+    "python": {
+      "episodes": 200,
+      "success": 99,
+      "detected": 99,
+      "timeout": 2,
+      "success_wilson_95": [
+        0.4264572195415849,
+        0.5637312405175983
+      ],
+      "successful_duration_mean_s": 39.20549494949495,
+      "body_contact_fraction": 0.4903812799191254,
+      "evaluation_seconds": 101.5
+    },
+    "webots": {
+      "episodes": 200,
+      "success": 106,
+      "detected": 92,
+      "timeout": 2,
+      "success_wilson_95": [
+        0.46091557335361155,
+        0.5979536662912893
+      ],
+      "successful_duration_mean_s": 39.47773584905661,
+      "body_contact_fraction": 0.5066454013822437,
+      "evaluation_seconds": 512.7
+    }
+  },
+  {
+    "model": "stage3_lidar_50000_steps",
+    "python": {
+      "episodes": 200,
+      "success": 80,
+      "detected": 119,
+      "timeout": 1,
+      "success_wilson_95": [
+        0.3346046396837895,
+        0.46916456149987484
+      ],
+      "successful_duration_mean_s": 36.532000000000004,
+      "body_contact_fraction": 0.41475826972010205,
+      "evaluation_seconds": 61.7
+    },
+    "webots": {
+      "episodes": 200,
+      "success": 81,
+      "detected": 113,
+      "timeout": 6,
+      "success_wilson_95": [
+        0.3393765611244294,
+        0.4742041800000517
+      ],
+      "successful_duration_mean_s": 36.5756049382716,
+      "body_contact_fraction": 0.46582591927071926,
+      "evaluation_seconds": 404.3
+    }
+  },
+  {
+    "model": "stage3_lidar_final",
+    "python": {
+      "episodes": 200,
+      "success": 20,
+      "detected": 180,
+      "timeout": 0,
+      "success_wilson_95": [
+        0.06566994117157123,
+        0.14940686356308552
+      ],
+      "successful_duration_mean_s": 44.4352,
+      "body_contact_fraction": 0.15243651772444108,
+      "evaluation_seconds": 46.0
+    },
+    "webots": {
+      "episodes": 200,
+      "success": 19,
+      "detected": 180,
+      "timeout": 1,
+      "success_wilson_95": [
+        0.06166261364986359,
+        0.14360265114397636
+      ],
+      "successful_duration_mean_s": 44.05894736842105,
+      "body_contact_fraction": 0.184823999256989,
+      "evaluation_seconds": 283.7
+    }
+  }
+]
