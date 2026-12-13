@@ -21,7 +21,7 @@ Stage 3 keeps the stage-2 room (same obstacles, sentinels and gradual patrols) a
 1. a **360° lidar** in the observation, so the robot sees walls, obstacles and sentinels up to 1 m away;
 2. a **front-clearance reward** that warns the robot *before* it hits a wall in front of it.
 
-This is the prerequisite for the random rooms of Stage 5, and later for SLAM.
+This is the prerequisite for the random rooms of Stage 4, and later for SLAM.
 
 ## What changed compared with Stage 2
 
@@ -160,6 +160,5 @@ training with and without the lidar.
   device. To see it, the demo worlds pass `--show-lidar`, which draws the rays as lines (see *How to run*).
 
 ## What comes next
-**Stage 4, egocentric observation:** drop the absolute position and the privileged sentinel slots, and estimate
-the pose (SLAM from the lidar + odometry) and the sentinels (detection + Kalman tracking) instead. Then
-**Stage 5, random rooms:** random spawn, checkpoint, exit, obstacles and patrols, tested on rooms never seen in training.
+**Stage 4, Python simulator and random maps:** train in Python, with random spawn, checkpoint, exit and walls, and test on
+maps never seen in training. SLAM and tracking come later. See the [next steps](../next-steps.md).

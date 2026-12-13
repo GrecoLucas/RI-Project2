@@ -12,6 +12,10 @@ This repository holds the **first working version** of the project. It already r
 **intermediate goals** of the contract. It is also structured so that the final and extra-merit
 goals can be added without rewriting the core.
 
+> **Goal: solve general problems of this kind, not memorize one path.**
+> What comes next: a fast simulator in Python, random maps, and lidar training that gets harder little by little.
+> See the **[next steps](docs/next-steps.md)**.
+
 ---
 
 ## Sentinel turns
@@ -71,7 +75,7 @@ Details, commands and results of each stage are in its own document; see the [st
 | [1](docs/stages/stage-1.md) | Fixed patrol sentinel | 🟡 partial | One sentinel patrols across the robot's path, starting at a random point each episode. 84% success (stage-0 model: 78%); the robot dodges more often but does not yet learn to wait. | `worlds/stage1_demo.wbt` |
 | [2](docs/stages/stage-2.md) | Obstacles and three sentinels | 🟡 partial | Three obstacles that block the robot and the sentinels' view, three patrolling sentinels. 42% success (stage-1 model: 34%, stuck at the new wall in 38% of the episodes); the trained robot goes around the wall and never gets stuck. | `worlds/stage2_demo.wbt` |
 | [3](docs/stages/stage-3.md) | Virtual lidar and front-clearance reward | 🟡 partial | Stage-2 room + a 360° virtual lidar (24 rays, 1 m) in the observation + a reward that warns before driving into a wall. Success 51.5% → 40%, and the robot still touches a wall half of the time (54% → 50%); the best stage-2 brain stays the reference. | `worlds/stage3_demo.wbt` (rays drawn) |
-| 4+ | Egocentric observation (SLAM + tracking), random layout, … | ⬜ | Planned; see the [stage index](docs/stages/README.md). | |
+| 4+ | Python simulator, random maps, then moving walls, sentinels, SLAM, … | ⬜ | Planned; see the [next steps](docs/next-steps.md). | |
 
 ### Worlds, models and how they were trained
 
@@ -210,7 +214,7 @@ Legend: ✅ implemented in this version · 🟡 partially implemented (code is r
 - ⬜ Cooperative sentinels
 - ⬜ A different "personality" per sentinel
 - ⬜ Different environments (maps) to test the system
-- 🟡 Map the surroundings instead of privileged knowledge → [Stage 3](docs/stages/stage-3.md): the robot now senses walls, obstacles and sentinels with a 360° virtual lidar (pose and sentinel slots are still privileged; SLAM + tracking is Stage 4)
+- 🟡 Map the surroundings instead of privileged knowledge → [Stage 3](docs/stages/stage-3.md): the robot now senses walls, obstacles and sentinels with a 360° virtual lidar (pose and sentinel slots are still privileged; SLAM + tracking is Stage 6)
 
 ### Tools
 Webots (R2025a) · Python · Stable-Baselines3 (PPO) · Gymnasium · PyTorch · TensorBoard
@@ -615,15 +619,17 @@ at start-up**, so `config.py` is the single source of truth.
 
 The roadmap is the list of upcoming [project stages](docs/stages/README.md). Each one becomes a new
 `--stage N` preset with its own model, demo world and document; earlier stages are never changed.
+Stages 4 and 5 are described step by step, with their tests, in the [next steps](docs/next-steps.md).
 
 | Next stage | What it adds | Contract item |
 |---|---|---|
 | ~~3~~ | ✔ Done: virtual lidar + front-clearance reward ([Stage 3](docs/stages/stage-3.md)) | Main goals; extra merit "map the surroundings" (first step) |
-| 4 | Egocentric observation: the robot only knows what its sensors see (no absolute position, sentinels only when in view; SLAM from the lidar + Kalman tracking of the sentinels), so it learns reactions instead of a memorized route | Main goals; extra merit "map the surroundings" |
-| 5 | Random spawn, checkpoint, exit and obstacles, so the robot **learns** to navigate instead of memorizing a route; tested on unseen rooms | Main goals; limitation "spawn and exit should be random" |
-| 6 | Several checkpoints and different exit points | General objective: "multiple checkpoints" |
-| 7 | Sentinels that follow the robot (scripted, then learned) | Extra merit: sentinels that chase / surround |
-| 8 | Several robots working together | Professor's suggestion (to be added to the contract) |
+| 4 | Simulator in Python for fast training, and random maps with walls only: random spawn, checkpoint, exit and walls, no absolute position, trained from scratch and tested on maps never seen in training | Main goals; limitation "spawn and exit should be random"; extra merit "different environments (maps)" |
+| 5 | Walls that open and close during the episode, then sentinels in different positions, both on random maps | Main goals: "evade moving sentinels" |
+| 6 | SLAM from the lidar and Kalman tracking of the sentinels, instead of information from the simulator | Extra merit "map the surroundings" |
+| 7 | Several checkpoints and different exit points | General objective: "multiple checkpoints" |
+| 8 | Sentinels that follow the robot (scripted, then learned) | Extra merit: sentinels that chase / surround |
+| 9 | Several robots working together | Professor's suggestion (to be added to the contract) |
 
 Known improvements to fold into the next stages: a reward that favours straight paths away from the
 walls (see [Stage 0 limitations](docs/stages/stage-0.md#limitations-what-we-learned)), a
