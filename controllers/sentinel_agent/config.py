@@ -90,6 +90,9 @@ class RewardConfig:
     # Per step while the robot body touches a wall/obstacle; only used by wall_penalty_mode
     # "contact", where it REPLACES the IR wall_penalty (the IR flag misses ~92% of the contact).
     contact_penalty: float = -0.1  # just above the best possible progress reward per step (~0.08)
+    # Stage 3b: touching a wall ends the episode with this penalty, like being detected, so winning
+    # means never touching. 0.0 disables it (stages 0-3: the robot may touch walls and continue).
+    collision_penalty: float = 0.0
     clearance_distance: float = 0.15  # m from the robot centre (e-puck radius ~0.037 m)
     clearance_half_angle: float = math.radians(30.0)  # +-30 deg: driving PARALLEL to a wall is not punished
 
@@ -156,6 +159,7 @@ STAGES = {
     "1": "Fixed layout + one sentinel on a fixed back-and-forth patrol, random start point (intermediate goal 2)",
     "2": "Fixed layout + 3 obstacles that block the view + 3 sentinels on fixed patrols, random start points",
     "3": "Stage 2 layout + virtual 360-degree lidar in the observation + front-clearance reward",
+    "3b": "Stage 3, but touching a wall ends the episode like a detection: the robot must avoid walls with the lidar",
 }
 
 # Stage 3: lidar observation and the front-clearance reward (same layout as stage 2).
@@ -203,4 +207,10 @@ def make_stage_config(stage: str) -> EnvConfig:
         cfg.lidar.enabled = True  # ... plus the lidar in the observation
         cfg.rewards.clearance_penalty = STAGE3_CLEARANCE_PENALTY  # ... and the wall warning
         cfg.wall_penalty_mode = "contact"  # ... and a wall penalty that sees every contact
+    elif stage == "3b":
+        cfg = make_stage_config("3")
+        cfg.rewards.collision_penalty = cfg.rewards.detected_penalty
+        cfg.rewards.contact_penalty = 0.0  # the episode is already over
+        # Only a hint: added up over an episode, it must never be worse than ending the episode.
+        cfg.rewards.clearance_penalty = -0.05
     return cfg

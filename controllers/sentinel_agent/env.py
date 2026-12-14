@@ -470,6 +470,7 @@ class SentinelEscapeEnv(gym.Env):
         near_wall = wall_penalty_trigger(ir_values, a, self.cfg.wall_ir_threshold,
                                          "legacy" if contact_mode else self.cfg.wall_penalty_mode)
         body_contact = touches_wall(xy, arena.half_size, walls)
+        collided = body_contact and self.cfg.rewards.collision_penalty != 0.0
         clearance = 0.0
         if self.cfg.lidar.enabled:
             clearance = front_clearance(xy, heading, arena.half_size, walls,
@@ -485,13 +486,15 @@ class SentinelEscapeEnv(gym.Env):
             danger=danger,
             front_clearance=clearance,
             body_contact=body_contact and contact_mode,
+            collided=collided,
         )
         reward, terminated = compute_reward(events, self.cfg.rewards)
         self.prev_target_dist = target_dist
         truncated = (not terminated) and self.steps >= self.cfg.max_episode_steps
 
         info = {
-            "is_success": bool(reached_exit and not detected),
+            "is_success": bool(reached_exit and not detected and not collided),
+            "collided": bool(collided and not detected),
             "detected": bool(detected),
             "detected_by": detected_by,
             "detected_states": {str(i): s.state for i, s in zip(self.sentinel_ids, self.sentinels)

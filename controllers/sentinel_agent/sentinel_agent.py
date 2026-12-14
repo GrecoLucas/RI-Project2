@@ -32,7 +32,7 @@ from env import SentinelEscapeEnv, SimulationEnded
 REPO_ROOT = Path(__file__).resolve().parents[2]
 MODELS_DIR = REPO_ROOT / "models"
 LOGS_DIR = REPO_ROOT / "logs"
-MONITOR_KEYS = ("is_success", "detected", "checkpoint_reached", "encounter_start")
+MONITOR_KEYS = ("is_success", "detected", "collided", "checkpoint_reached", "encounter_start")
 
 
 def parse_args(argv):

@@ -17,7 +17,7 @@ TRAJECTORY_FIELDS = frozenset({
 def summarize(episodes, dt):
     n = len(episodes)
     counts = {key: sum(ep["outcome"] == key for ep in episodes)
-              for key in ("success", "detected", "timeout")}
+              for key in ("success", "detected", "collision", "timeout")}
     successes = [ep["steps"] * dt for ep in episodes if ep["outcome"] == "success"]
     # Wilson interval describes evaluation sampling, not variation between trained models.
     p, z = counts["success"] / n, 1.96
@@ -116,7 +116,8 @@ def evaluate(env, model, args):
                     crossed_wall_step = info["steps"]
                 prev_xy = xy
                 record()
-            outcome = "success" if info["is_success"] else "detected" if info["detected"] else "timeout"
+            outcome = "success" if info["is_success"] else ("detected" if info["detected"] else
+                       "collision" if info["collided"] else "timeout")
             row = {"episode": ep, "seed": seed, "outcome": outcome, "steps": info["steps"],
                    "return": total, "checkpoint_reached": info["checkpoint_reached"],
                    "detected_by": info["detected_by"], "detected_states": info.get("detected_states", {}), "initial_sentinels": initial,

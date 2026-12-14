@@ -13,8 +13,19 @@ This repository holds the **first working version** of the project. It already r
 goals can be added without rewriting the core.
 
 > **Goal: solve general problems of this kind, not memorize one path.**
-> What comes next: a fast simulator in Python, random maps, and lidar training that gets harder little by little.
-> See the **[next steps](docs/next-steps.md)**. The first one is done: the [Python simulator](docs/python-simulator.md).
+> Done: a [simulator in Python](docs/python-simulator.md) that trains 4.4 times faster than Webots.
+> What comes next: random maps, and lidar training that gets harder little by little. See the **[next steps](docs/next-steps.md)**.
+
+## Latest result: the robot avoids the walls
+
+In [Stage 3b](docs/stages/stage-3b.md), **touching a wall ends the episode**, like being seen. The robot was trained from
+scratch in Python and then tested in Webots on 200 new episodes: it **won 98 (49%)**, was seen in 89 and touched a wall in
+only 13. The room is still always the same one, so this does not yet show that it can solve new rooms.
+
+![First 20 test episodes in Webots](docs/stages/img/stage3b_webots.png)
+
+- **Watch it in Webots:** open `worlds/stage3b_demo.wbt`.
+- **Try the room yourself, without Webots:** `python tools/watch_python.py --stage 3b`, and drive with the arrow keys.
 
 ---
 
@@ -75,7 +86,8 @@ Details, commands and results of each stage are in its own document; see the [st
 | [1](docs/stages/stage-1.md) | Fixed patrol sentinel | 🟡 partial | One sentinel patrols across the robot's path, starting at a random point each episode. 84% success (stage-0 model: 78%); the robot dodges more often but does not yet learn to wait. | `worlds/stage1_demo.wbt` |
 | [2](docs/stages/stage-2.md) | Obstacles and three sentinels | 🟡 partial | Three obstacles that block the robot and the sentinels' view, three patrolling sentinels. 42% success (stage-1 model: 34%, stuck at the new wall in 38% of the episodes); the trained robot goes around the wall and never gets stuck. | `worlds/stage2_demo.wbt` |
 | [3](docs/stages/stage-3.md) | Virtual lidar and front-clearance reward | 🟡 partial | Stage-2 room + a 360° virtual lidar (24 rays, 1 m) in the observation + a reward that warns before driving into a wall. Success 51.5% → 40%, and the robot still touches a wall half of the time (54% → 50%); the best stage-2 brain stays the reference. | `worlds/stage3_demo.wbt` (rays drawn) |
-| 4+ | Python simulator, random maps, then moving walls, sentinels, SLAM, … | ⬜ | Planned; see the [next steps](docs/next-steps.md). | |
+| [3b](docs/stages/stage-3b.md) | Never touch a wall | 🟡 partial | Stage-3 room, but touching a wall ends the episode. Trained from scratch in Python: 98 of 200 episodes won in Webots, 13 ended at a wall and 89 seen by a sentinel. | `worlds/stage3b_demo.wbt` (rays drawn) |
+| 4+ | Random maps, then moving walls, sentinels, SLAM, … | ⬜ | Planned; see the [next steps](docs/next-steps.md). | |
 
 ### Worlds, models and how they were trained
 
@@ -93,6 +105,7 @@ Each demo world (`.wbt`) is just one **room + brain** pair, ready to open.
 | 1 | + 1 sentinel patrolling across the middle |
 | 2 | + 3 obstacles (they also block the sentinels' view) + 3 sentinels |
 | 3 | the stage-2 room; the robot also gets a 360° virtual lidar and a "don't drive into walls" reward |
+| 3b | the stage-3 room; touching a wall ends the episode |
 
 **The brains, and how they were trained.** Each one *continues* the training of the previous one
 (curriculum learning: like school, one grade after the other):
@@ -109,6 +122,9 @@ Stage 3 starts from the best stage-2 brain (`stage2_gradual_best.zip`, see
 (`tools/expand_model_obs.py` → `stage3_init.zip`, which acts exactly like it), then it trains 400k steps on stage 3
 (`stage3_lidar_*_steps.zip`, `stage3_lidar_final.zip`; [details](docs/stages/stage-3.md)).
 
+Stage 3b does **not** continue another brain: it was trained from scratch, in the Python simulator
+(`stage3b_best.zip`, 2.8 million steps, about 30 minutes; [details](docs/stages/stage-3b.md)).
+
 "Steps" are the robot's decisions during training (one every 64 ms of simulated time). The exact
 commands are in each stage's document ([0](docs/stages/stage-0.md#how-to-run), [1](docs/stages/stage-1.md#how-to-run),
 [2](docs/stages/stage-2.md#how-to-run)).
@@ -124,6 +140,7 @@ commands are in each stage's document ([0](docs/stages/stage-0.md#how-to-run), [
 | `worlds/stage2_warmup_demo.wbt` | stage 2 with only 1 sentinel | brain 2e | the intermediate training step |
 | `worlds/stage3_before_demo.wbt` | **stage 3** (lidar) | best stage-2 brain (`stage3_init`, lidar ignored) | **before** lidar training; the lidar rays are drawn in the 3D view |
 | `worlds/stage3_demo.wbt` | **stage 3** (lidar) | 50k steps of lidar training | **after**: no better than before; still touches a wall half of the time and is detected more often |
+| `worlds/stage3b_demo.wbt` | **stage 3b** (a wall ends the episode) | trained from scratch in Python | avoids the walls and waits behind the first one for the sentinel to leave |
 
 The *before* and *after* worlds use the same room and the same sentinel start points (same seed):
 **only the brain changes**, so the comparison is fair. Open them from the repository folder with
@@ -306,7 +323,7 @@ One RL step = `control_period_ms` (64 ms) of simulated time.
 | 12–14 | 3 | current target in the robot frame: distance, `sin φ`, `cos φ` | distance / arena diagonal |
 | 15 | 1 | `checkpoint_reached` flag | 0 / 1 |
 | 16–30 | 5 × 3 | per sentinel slot: `present`, `dx`, `dy` (robot frame), `sin`, `cos` of relative heading | dx, dy / arena size; empty slots are zeros |
-| 31–54 | 24 | **Stage 3 only:** virtual lidar, ray 0 straight ahead, one ray every 15° counter-clockwise ([Stage 3](docs/stages/stage-3.md)) | distance / 1 m, clipped to [0, 1] |
+| 31–54 | 24 | **Stages 3 and 3b:** virtual lidar, ray 0 straight ahead, one ray every 15° counter-clockwise ([Stage 3](docs/stages/stage-3.md)) | distance / 1 m, clipped to [0, 1] |
 
 ### Action space (continuous, `Box([-1, -1], [1, 1])`)
 
@@ -323,7 +340,8 @@ One RL step = `control_period_ms` (64 ms) of simulated time.
 | Checkpoint bonus | `+10` | first time the checkpoint is touched |
 | Exit bonus | `+25` | exit reached after the checkpoint → **terminated** |
 | Detection penalty | `−25` | robot inside any sentinel's FOV cone → **terminated** |
-| Front clearance (Stage 3 only) | `−0.15 × (1 − d / 0.15 m)` | a wall/obstacle closer than 15 cm within ±30° in front (measured with the lidar), *before* contact |
+| Touching a wall (Stage 3b only) | `−25`, and the episode ends | the robot body touches a wall/obstacle; replaces the −0.1 per step |
+| Front clearance (Stage 3; in 3b the factor is −0.05) | `−0.15 × (1 − d / 0.15 m)` | a wall/obstacle closer than 15 cm within ±30° in front (measured with the lidar), *before* contact |
 
 The `info` dict of each step contains `is_success`, `detected`, `checkpoint_reached` and `steps`.
 `Monitor` logs these to TensorBoard during training.
@@ -351,13 +369,15 @@ The `info` dict of each step contains `is_success`, `detected`, `checkpoint_reac
 │   ├── stage2_before_demo.wbt   # stage-2 room with the stage-1 model (before training)
 │   ├── stage2_warmup_demo.wbt   # stage-2 room with 1 sentinel and the warm-up model
 │   ├── stage3_before_demo.wbt   # stage 3 (lidar drawn) with the best stage-2 brain
-│   └── stage3_demo.wbt          # stage 3 (lidar drawn) after 50k steps of lidar training
+│   ├── stage3_demo.wbt          # stage 3 (lidar drawn) after 50k steps of lidar training
+│   └── stage3b_demo.wbt         # stage 3b: touching a wall ends the episode
 ├── docs/
 │   ├── next-steps.md            # what we do next and how we know each step is done
 │   ├── python-simulator.md      # how to train without Webots, and how close it is to Webots
 │   └── stages/                  # one document per project stage (goal, changes, commands, results)
 ├── tools/
 │   ├── run_python.py            # train / eval / check in the Python simulator, without Webots
+│   ├── watch_python.py          # watch the Python simulator live, or drive the robot yourself
 │   ├── compare_simulators.py    # compare the Python simulator with Webots
 │   ├── plot_trajectories.py     # draw the trajectories saved with --trajectory-file
 │   ├── expand_model_obs.py      # stage 3: add the lidar inputs (zero weight) to a stage-2 model
@@ -368,6 +388,8 @@ The `info` dict of each step contains `is_success`, `detected`, `checkpoint_reac
 │   ├── test_env_fake.py         # env tests against a fake Webots supervisor (+ tiny PPO run)
 │   ├── test_stages.py           # stage presets and the sentinel random start point
 │   ├── test_pysim.py            # Python simulator: wheels, walls, IR sensors
+│   ├── test_watch_python.py     # live viewer of the Python simulator
+│   ├── test_stage3b.py          # stage 3b: touching a wall ends the episode
 │   └── test_lidar.py            # stage 3: ray casting, clearance reward, preset, model expansion
 ├── models/                      # PPO models; only stageN_final.zip are versioned, the rest is generated
 ├── logs/                        # (generated) training/eval logs and TensorBoard runs
@@ -461,7 +483,7 @@ Edit it in the scene tree (left panel → `DEF AGENT E-puck` → `controllerArgs
 | Argument | Default | Description |
 |---|---|---|
 | `--mode {check,train,eval,calibrate-wall}` | `check` | what to run; wall calibration requires stage 2 and a results file |
-| `--wall-penalty-mode {legacy,drive,contact}` | the stage's own: `legacy` (0–2), `contact` (3) | `contact`: real body contact, from the robot position. `legacy`: IR flag. `drive`: optional experimental penalty based on front proximity and forward commands; see the wall-penalty experiment |
+| `--wall-penalty-mode {legacy,drive,contact}` | the stage's own: `legacy` (0–2), `contact` (3, 3b) | `contact`: real body contact, from the robot position. `legacy`: IR flag. `drive`: optional experimental penalty based on front proximity and forward commands; see the wall-penalty experiment |
 | `--wall-ir-threshold X` | `0.2` from config | normalized proximity threshold; must be supplied explicitly for drive mode (calibrated experiment: `0.0561`) |
 | `--stage N` | – | use a [project stage](docs/stages/README.md) preset (`0`, `1`, …). Without it, the `config.py` defaults are used |
 | `--sentinels N` | from the stage / `config.py` | override the number of active sentinels |
@@ -533,6 +555,15 @@ for sample alignment and interpretation.
 
 Training automatically switches Webots to **fast mode**. For extra speed, turn off rendering
 (**View → Rendering**, or the eye button in the toolbar).
+
+### Train and evaluate without Webots (recommended)
+The same arguments, in a terminal with the venv active. `--envs 8` trains in 8 rooms at the same time:
+```
+python tools/run_python.py --mode train --stage 3b --timesteps 2000000 --envs 8 --ent-coef 0.005 --run-name my_run
+python tools/run_python.py --mode eval --stage 3b --model models/my_run_final.zip --noise-scale 1 --episodes 50
+python tools/watch_python.py --stage 3b --model models/my_run_final.zip
+```
+Confirm the final model in Webots. Details: [Python simulator](docs/python-simulator.md).
 
 ### 6.4 Monitor training with TensorBoard
 
@@ -632,7 +663,8 @@ Stages 4 and 5 are described step by step, with their tests, in the [next steps]
 | Next stage | What it adds | Contract item |
 |---|---|---|
 | ~~3~~ | ✔ Done: virtual lidar + front-clearance reward ([Stage 3](docs/stages/stage-3.md)) | Main goals; extra merit "map the surroundings" (first step) |
-| 4 | Simulator in Python for fast training, and random maps with walls only: random spawn, checkpoint, exit and walls, no absolute position, trained from scratch and tested on maps never seen in training | Main goals; limitation "spawn and exit should be random"; extra merit "different environments (maps)" |
+| ~~3b~~ | ✔ Done: never touch a wall ([Stage 3b](docs/stages/stage-3b.md)), and the [Python simulator](docs/python-simulator.md) for fast training | Main goals |
+| 4 | Random maps with walls only: random spawn, checkpoint, exit and walls, no absolute position, trained from scratch and tested on maps never seen in training | Main goals; limitation "spawn and exit should be random"; extra merit "different environments (maps)" |
 | 5 | Walls that open and close during the episode, then sentinels in different positions, both on random maps | Main goals: "evade moving sentinels" |
 | 6 | SLAM from the lidar and Kalman tracking of the sentinels, instead of information from the simulator | Extra merit "map the surroundings" |
 | 7 | Several checkpoints and different exit points | General objective: "multiple checkpoints" |

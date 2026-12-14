@@ -12,6 +12,17 @@ python tools/run_python.py --mode eval --stage 0 --model models/my_run_final.zip
 ```
 `--envs 8` trains in 8 rooms at the same time. The models are normal `.zip` files and also run in Webots.
 
+## Watch it
+A window shows the room, the robot, its lidar and what the sentinels see, live and without Webots:
+```
+python tools/watch_python.py --stage 3
+python tools/watch_python.py --stage 3 --model models/stage3_init.zip
+```
+Without a model **you drive with the arrow keys**: the fastest way to check the walls and to feel if a map is too easy.
+`M` switches between you and the model, `N` starts a new episode, `SPACE` pauses, `+` / `-` change the speed. The robot
+turns orange while it touches a wall. `--save logs/run.gif` saves a video instead. The picture is drawn from the same
+numbers that the simulator uses for training.
+
 ## How it works
 [`pysim.py`](../controllers/sentinel_agent/pysim.py) answers the same calls as the Webots supervisor, so
 [`env.py`](../controllers/sentinel_agent/env.py) does not know which simulator it is using. The observation, action,
@@ -31,6 +42,8 @@ sentinels, detection and reward are **the same code** in both. Only three things
 | `stage3_init` | 99 | 106 | 173 (87%) |
 | `stage3_lidar_50000_steps` | 80 | 81 | 191 (96%) |
 | `stage3_lidar_final` | 20 | 19 | 195 (98%) |
+
+![The same commands in both simulators](stages/results/python-simulator/paths.png)
 
 **The same wheel commands** (median error after 6 s): 0.2 cm after 27 cm of random driving, and 0.4 cm after 39 cm with
 the commands of a trained robot, which often touches walls. In 1 of 10 of those trained-robot trials the error is above
@@ -67,5 +80,7 @@ Needs `webots` on the `PATH`.
 ```
 python tools/compare_simulators.py motion
 python tools/compare_simulators.py success
+python tools/compare_simulators.py paths
 ```
-Data: [`results/python-simulator/`](stages/results/python-simulator/). Tests: `tests/test_pysim.py`.
+Data: [`results/python-simulator/`](stages/results/python-simulator/). Tests: `tests/test_pysim.py` and
+`tests/test_watch_python.py`.

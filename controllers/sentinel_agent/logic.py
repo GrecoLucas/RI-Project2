@@ -445,6 +445,7 @@ class StepEvents:
     danger: float = 0.0  # max danger_level over all sentinels, in [0, 1]
     front_clearance: float = 0.0  # stage 3: closeness of the wall in front, in [0, 1]
     body_contact: bool = False  # stage 3: the body touches a wall (geometry)
+    collided: bool = False  # stage 3b: touched a wall, which ends the episode
 
 
 def compute_reward(ev: StepEvents, cfg: RewardConfig) -> Tuple[float, bool]:
@@ -465,6 +466,9 @@ def compute_reward(ev: StepEvents, cfg: RewardConfig) -> Tuple[float, bool]:
     terminated = False
     if ev.detected:
         reward += cfg.detected_penalty
+        terminated = True
+    elif ev.collided:
+        reward += cfg.collision_penalty
         terminated = True
     elif ev.reached_exit:
         reward += cfg.exit_bonus

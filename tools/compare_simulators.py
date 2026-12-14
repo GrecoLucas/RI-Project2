@@ -2,6 +2,7 @@
 
 python tools/compare_simulators.py motion     # the same wheel commands in both
 python tools/compare_simulators.py success    # the same trained models in both (200 episodes each)
+python tools/compare_simulators.py paths      # picture of both paths, from the last motion run
 
 Motion trials (stage-3 room, no sentinels, no policy running):
   random   random commands, held for a few steps, from random poses
@@ -102,6 +103,32 @@ def compare_success():
     (OUT / "success.json").write_text(json.dumps(rows, indent=2) + "\n")
 
 
+def draw_paths(trials=12):
+    """Same wheel commands, both simulators, in one picture (uses the files of the last motion run)."""
+    from PIL import Image, ImageDraw, ImageFont
+    from watch_python import SIZE, Canvas
+
+    webots = json.loads((ROOT / "logs" / "compare_webots.json").read_text())["trials"]
+    cfg = make_stage_config("3")
+    cfg.sentinels.num_sentinels = 0
+    python = record_motion(make_python_env(cfg), webots)["trials"]
+    sheet = Image.new("RGB", (2 * SIZE, SIZE + 40), "white")
+    draw, font = ImageDraw.Draw(sheet), ImageFont.load_default(size=20)
+    for column, (name, label) in enumerate((("random", "random commands"), ("policy", "commands of a trained robot"))):
+        canvas = Canvas(cfg.arena.half_size)
+        canvas.room(cfg.arena)
+        # the first ones, not the best ones
+        for a, b in [(a, b) for a, b in zip(webots, python) if a["name"] == name][:trials]:
+            canvas.line([s[:2] for s in a["states"]], (240, 130, 20), 5)
+            canvas.line([s[:2] for s in b["states"]], (20, 60, 200), 1.5)
+            canvas.circle(a["states"][0][:2], 0.012, fill=(20, 20, 20))
+        sheet.paste(canvas.result(), (column * SIZE, 40))
+        draw.text((column * SIZE + 24, 12), f"{label}:  orange = Webots,  blue = Python", fill=(20, 20, 20), font=font)
+    path = OUT / "paths.png"
+    sheet.save(path)
+    print(f"saved {path}")
+
+
 def compare_motion():
     trials_file, webots_file = ROOT / "logs" / "compare_trials.json", ROOT / "logs" / "compare_webots.json"
     trials = make_trials()
@@ -128,7 +155,7 @@ def compare_motion():
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    modes = {"motion": compare_motion, "success": compare_success}
+    modes = {"motion": compare_motion, "success": compare_success, "paths": draw_paths}
     if len(sys.argv) != 2 or sys.argv[1] not in modes:
         raise SystemExit(__doc__)
     modes[sys.argv[1]]()

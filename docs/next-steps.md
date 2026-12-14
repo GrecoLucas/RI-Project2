@@ -13,7 +13,10 @@ Based on the group's discussion, the professor's feedback and the [project contr
   route.
 - [Stage 3](stages/stage-3.md) added a virtual lidar, but success fell from 51.5% to 40%. In a fixed room the robot has
   little reason to use it.
-- Training inside Webots runs at about 300 steps per second, so one long experiment takes hours.
+- [Stage 3b](stages/stage-3b.md) ends the episode when the robot touches a wall. Trained from scratch in Python, it wins
+  49% of the episodes in Webots and rarely touches a wall, but always in the same room.
+- Training inside Webots runs at about 300 steps per second, so one long experiment takes hours. The
+  [Python simulator](python-simulator.md) solves this.
 
 ## The plan
 
@@ -67,6 +70,8 @@ Trained **from scratch** and **without the absolute position**. Walls only at fi
 - Move to the next level only after passing the current one on maps never seen in training. Proposed target: **80%
   success** (the group can change it).
 - Start with short trainings, and stop when the validation result stops improving.
+- Use the rule of Stage 3b: **touching a wall ends the episode**. Small penalties in every step add up, and made giving up
+  worth more than winning.
 
 **Done when:**
 - [ ] Each level reaches the target on 200 maps never seen in training.

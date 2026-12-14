@@ -6,7 +6,7 @@ Usage (needs matplotlib: ``pip install matplotlib``):
 
 The figure has one big panel with every episode on top of each other, plus one small panel per
 episode. Green = success, red = detected (with the sentinel and its vision cone at the moment of
-detection), grey = timeout.
+detection), orange = hit a wall (stage 3b), grey = timeout.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.patches import Circle, Rectangle, Wedge  # noqa: E402
 
-COLORS = {"success": "#2e9e44", "detected": "#d62728", "timeout": "#7f7f7f"}
+COLORS = {"success": "#2e9e44", "detected": "#d62728", "collision": "#ff7f0e", "timeout": "#7f7f7f"}
 
 
 def draw_arena(ax, meta, routes=True):
