@@ -105,6 +105,33 @@ def can_see(
     )
 
 
+def sensor_observation_size(lidar_rays: int) -> int:
+    return NUM_IR_SENSORS + 3 + 3 + 1 + lidar_rays
+
+
+def build_sensor_observation(
+    ir_values: Sequence[float],
+    checkpoint_from_robot: Vec2,
+    exit_from_robot: Vec2,
+    checkpoint_reached: bool,
+    lidar: Sequence[float],
+    arena_half_size: float,
+) -> np.ndarray:
+    """Stage 3c: only what the robot could measure. Neither its own pose nor a sentinel is an argument.
+
+    Infrared (0..1) | checkpoint, exit: distance, sin and cos of the direction | checkpoint reached | lidar.
+    The goals are given in the robot frame, as a signal from each of them would be measured.
+    """
+    diag = 2.0 * math.sqrt(2.0) * arena_half_size
+    obs = np.clip(np.asarray(ir_values, dtype=np.float64) / IR_MAX_VALUE, 0.0, 1.0).tolist()
+    for x, y in (checkpoint_from_robot, exit_from_robot):
+        bearing = math.atan2(y, x)
+        obs.extend([math.hypot(x, y) / diag, math.sin(bearing), math.cos(bearing)])
+    obs.append(1.0 if checkpoint_reached else 0.0)
+    obs.extend(float(v) for v in lidar)
+    return np.asarray(obs, dtype=np.float32)
+
+
 # --------------------------------------------------------------------------- #
 # Virtual lidar (stage 3): 2D ray casting against walls, obstacles and sentinels
 # --------------------------------------------------------------------------- #
@@ -205,6 +232,13 @@ def wall_distance(xy: Vec2, half_size: float, obstacles: Optional[Sequence[Box]]
 def touches_wall(xy: Vec2, half_size: float, obstacles: Optional[Sequence[Box]] = None) -> bool:
     """True if the robot body touches a wall/obstacle, from its position (not from the IR sensors)."""
     return wall_distance(xy, half_size, obstacles) <= ROBOT_RADIUS + CONTACT_MARGIN
+
+
+def wall_closeness(xy: Vec2, half_size: float, obstacles: Optional[Sequence[Box]], reach: float) -> float:
+    """0 when the nearest wall/obstacle is ``reach`` m or more from the robot centre, 1 at contact."""
+    contact = ROBOT_RADIUS + CONTACT_MARGIN
+    gap = wall_distance(xy, half_size, obstacles)
+    return float(min(1.0, max(0.0, (reach - gap) / (reach - contact))))
 
 
 def lidar_angles(num_rays: int) -> np.ndarray:
@@ -445,6 +479,7 @@ class StepEvents:
     danger: float = 0.0  # max danger_level over all sentinels, in [0, 1]
     front_clearance: float = 0.0  # stage 3: closeness of the wall in front, in [0, 1]
     body_contact: bool = False  # stage 3: the body touches a wall (geometry)
+    wall_approach: float = 0.0  # stage 3c: change of wall_closeness this step (> 0 = closer)
     collided: bool = False  # stage 3b: touched a wall, which ends the episode
 
 
@@ -456,6 +491,7 @@ def compute_reward(ev: StepEvents, cfg: RewardConfig) -> Tuple[float, bool]:
         reward += cfg.wall_penalty
     if ev.front_clearance > 0.0:
         reward += cfg.clearance_penalty * ev.front_clearance
+    reward += cfg.wall_approach_penalty * ev.wall_approach
     if ev.body_contact:
         reward += cfg.contact_penalty
     if ev.danger > 0.0 and not ev.detected:

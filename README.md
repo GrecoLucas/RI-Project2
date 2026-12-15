@@ -87,6 +87,7 @@ Details, commands and results of each stage are in its own document; see the [st
 | [2](docs/stages/stage-2.md) | Obstacles and three sentinels | 🟡 partial | Three obstacles that block the robot and the sentinels' view, three patrolling sentinels. 42% success (stage-1 model: 34%, stuck at the new wall in 38% of the episodes); the trained robot goes around the wall and never gets stuck. | `worlds/stage2_demo.wbt` |
 | [3](docs/stages/stage-3.md) | Virtual lidar and front-clearance reward | 🟡 partial | Stage-2 room + a 360° virtual lidar (24 rays, 1 m) in the observation + a reward that warns before driving into a wall. Success 51.5% → 40%, and the robot still touches a wall half of the time (54% → 50%); the best stage-2 brain stays the reference. | `worlds/stage3_demo.wbt` (rays drawn) |
 | [3b](docs/stages/stage-3b.md) | Never touch a wall | 🟡 partial | Stage-3 room, but touching a wall ends the episode. Trained from scratch in Python: 98 of 200 episodes won in Webots, 13 ended at a wall and 89 seen by a sentinel. | `worlds/stage3b_demo.wbt` (rays drawn) |
+| [3c](docs/stages/stage-3c.md) | Sensors only, keep away from walls | ✅ | Stage-3b room without sentinels and without privileged information. Getting closer to a wall costs points. 100 of 100 new episodes won in Python, no wall touched. | `python tools/watch_python.py --stage 3c --model models/stage3c_final.zip` |
 | 4+ | Random maps, then moving walls, sentinels, SLAM, … | ⬜ | Planned; see the [next steps](docs/next-steps.md). | |
 
 ### Worlds, models and how they were trained

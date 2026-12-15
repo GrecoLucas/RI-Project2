@@ -28,6 +28,7 @@ from logic import (
     NUM_IR_SENSORS,
     StepEvents,
     build_observation,
+    build_sensor_observation,
     can_see,
     cast_lidar,
     front_clearance,
@@ -36,6 +37,9 @@ from logic import (
     distance,
     danger_level,
     observation_size,
+    sensor_observation_size,
+    to_robot_frame,
+    wall_closeness,
     touches_wall,
     PathDistance,
     wall_penalty_trigger,
@@ -216,7 +220,7 @@ class SentinelEscapeEnv(gym.Env):
         self._path = {}
         if self.cfg.rewards.path_progress and a.obstacles:
             for goal in (a.checkpoint, a.exit):
-                self._path[tuple(goal)] = PathDistance(goal, a.half_size, a.obstacles)
+                self._path[tuple(goal)] = PathDistance(goal, a.half_size, a.obstacles, margin=self.cfg.rewards.path_margin)
 
         self.sentinels: List[WaypointSentinel] = []
         self.sentinel_nodes = []
@@ -240,6 +244,12 @@ class SentinelEscapeEnv(gym.Env):
         if lidar_cfg.enabled and (lidar_cfg.num_rays < 1 or lidar_cfg.max_range <= 0):
             raise ValueError("lidar needs num_rays >= 1 and max_range > 0")
         obs_dim = observation_size(s.max_sentinels, lidar_cfg.num_rays if lidar_cfg.enabled else 0)
+        if self.cfg.observation == "sensors":
+            if not lidar_cfg.enabled:
+                raise ValueError('observation "sensors" needs lidar.enabled')
+            obs_dim = sensor_observation_size(lidar_cfg.num_rays)
+        elif self.cfg.observation != "privileged":
+            raise ValueError('observation must be "privileged" or "sensors"')
         self._lidar_draw = None
         if lidar_cfg.enabled and lidar_cfg.draw:
             self._lidar_draw = self._setup_lidar_drawing(lidar_cfg.num_rays)
@@ -249,6 +259,7 @@ class SentinelEscapeEnv(gym.Env):
         self.steps = 0
         self.checkpoint_reached = False
         self.prev_target_dist = 0.0
+        self.prev_wall_closeness = 0.0
 
     # ------------------------------------------------------------------ #
     # Webots helpers
@@ -341,6 +352,10 @@ class SentinelEscapeEnv(gym.Env):
     def target(self) -> Vec2:
         return self.cfg.arena.exit if self.checkpoint_reached else self.cfg.arena.checkpoint
 
+    def _wall_closeness(self, xy: Vec2) -> float:
+        a = self.cfg.arena
+        return wall_closeness(xy, a.half_size, a.obstacles, self.cfg.rewards.wall_approach_distance)
+
     def _spawn_pose(self) -> Tuple[Vec2, float]:
         a = self.cfg.arena
         if a.encounter_start_probability > 0 and self.np_random.random() < a.encounter_start_probability:
@@ -369,6 +384,17 @@ class SentinelEscapeEnv(gym.Env):
             if self._lidar_draw is not None:
                 self._draw_lidar(xy, heading, lidar * self.cfg.lidar.max_range)
         self.last_lidar = lidar
+        if self.cfg.observation == "sensors":
+            arena = self.cfg.arena
+            # The exact pose only simulates the signal of each goal, which the robot would measure.
+            return build_sensor_observation(
+                self._ir_values(),
+                to_robot_frame(xy, heading, arena.checkpoint),
+                to_robot_frame(xy, heading, arena.exit),
+                self.checkpoint_reached,
+                lidar,
+                arena.half_size,
+            )
         return build_observation(
             self._ir_values(),
             xy,
@@ -423,6 +449,7 @@ class SentinelEscapeEnv(gym.Env):
         self.checkpoint_reached = False
         xy, _ = self._robot_pose()
         self.prev_target_dist = self._progress_dist(xy)
+        self.prev_wall_closeness = self._wall_closeness(xy)
         return self._observe(), {"encounter_start": self.encounter_start}
 
     def step(self, action):
@@ -476,6 +503,7 @@ class SentinelEscapeEnv(gym.Env):
             clearance = front_clearance(xy, heading, arena.half_size, walls,
                                         r_cfg.clearance_distance, r_cfg.clearance_half_angle)
 
+        closeness = self._wall_closeness(xy)
         events = StepEvents(
             prev_target_dist=self.prev_target_dist,
             target_dist=target_dist,
@@ -486,8 +514,10 @@ class SentinelEscapeEnv(gym.Env):
             danger=danger,
             front_clearance=clearance,
             body_contact=body_contact and contact_mode,
+            wall_approach=closeness - self.prev_wall_closeness,
             collided=collided,
         )
+        self.prev_wall_closeness = closeness
         reward, terminated = compute_reward(events, self.cfg.rewards)
         self.prev_target_dist = target_dist
         truncated = (not terminated) and self.steps >= self.cfg.max_episode_steps
@@ -507,6 +537,7 @@ class SentinelEscapeEnv(gym.Env):
             "front_ir_normalized": float(front_ir_normalized),
             "near_wall": bool(near_wall),
             "body_contact": bool(body_contact),
+            "wall_closeness": closeness,
         }
         obs = self._observe()
         if self.cfg.lidar.enabled:

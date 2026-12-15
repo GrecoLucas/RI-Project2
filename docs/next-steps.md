@@ -67,6 +67,12 @@ Trained **from scratch** and **without the absolute position**. Walls only at fi
 | 4 | Walls that open and close during the episode | 5 |
 | 5 | Sentinels in different positions and on different routes | 5 |
 
+**Sentinels come back with a Kalman filter**, not with their exact positions. The robot finds what moves in the lidar
+(correcting for its own motion with the wheel encoders), and one Kalman filter per sentinel estimates its position and
+velocity, and keeps predicting for a while when it is hidden. The robot gets these estimates and their uncertainty. The
+direction of motion tells where a moving sentinel looks; while it stops and turns the filter cannot know, and the
+uncertainty must show it. This needs more lidar rays: with 24, a sentinel further than 27 cm can fit between two rays.
+
 - Move to the next level only after passing the current one on maps never seen in training. Proposed target: **80%
   success** (the group can change it).
 - Start with short trainings, and stop when the validation result stops improving.
@@ -86,7 +92,6 @@ For every level:
 
 ## After these steps
 - **SLAM** with the lidar, so the robot estimates its own position and map.
-- **Kalman filter** to keep track of sentinels that are out of sight.
 - Several checkpoints and different exits.
 - Sentinels that follow the robot.
 - Several robots working together (professor's suggestion).

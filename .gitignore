@@ -50,3 +50,4 @@ worlds/_*.wbt
 !models/stage3_lidar_final.zip
 !models/stage3_lidar_50000_steps.zip
 !models/stage3b_best.zip
+!models/stage3c_final.zip

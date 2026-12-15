@@ -80,6 +80,9 @@ class RewardConfig:
     # Progress is measured along the shortest path AROUND the obstacles instead of in a straight
     # line, so going around a wall is rewarded. False (or no obstacles) -> straight-line distance.
     path_progress: bool = False
+    # How far that path stays from the walls (m, from the robot centre; the robot radius is 0.037).
+    # With 0.05 it passes about 1 cm from touching, so it leads the robot into the corners (stages 2-3b).
+    path_margin: float = 0.05
     # Stage 3: "front clearance" shaping, measured with the virtual lidar (needs lidar.enabled).
     # Every step the closest wall/obstacle in front of the robot (within +-clearance_half_angle)
     # costs up to `clearance_penalty`: 0 at `clearance_distance` metres or more, the full value
@@ -93,6 +96,12 @@ class RewardConfig:
     # Stage 3b: touching a wall ends the episode with this penalty, like being detected, so winning
     # means never touching. 0.0 disables it (stages 0-3: the robot may touch walls and continue).
     collision_penalty: float = 0.0
+    # Stage 3c: getting closer to a wall (any direction) costs points and moving away gives them back.
+    # The cost goes from 0 at `wall_approach_distance` (m from the robot centre) to the full value at
+    # contact. It is a change, not a cost per step: the loss is bounded and back and forth adds up to 0,
+    # so staying near a wall can never be worse than ending the episode (the flaw of stage 3).
+    wall_approach_penalty: float = 0.0  # 0.0 disables it
+    wall_approach_distance: float = 0.15
     clearance_distance: float = 0.15  # m from the robot centre (e-puck radius ~0.037 m)
     clearance_half_angle: float = math.radians(30.0)  # +-30 deg: driving PARALLEL to a wall is not punished
 
@@ -127,6 +136,9 @@ class EnvConfig:
     # "legacy": any IR above the threshold. "drive": front IR and both wheels advancing.
     # "contact" (stage 3): the robot body really touches a wall (geometry), costs contact_penalty.
     wall_penalty_mode: str = "legacy"
+    # "privileged" (stages 0-3b): exact pose of the robot and of every sentinel, also hidden ones.
+    # "sensors" (stage 3c): only what the robot could measure (see logic.build_sensor_observation).
+    observation: str = "privileged"
     arena: ArenaConfig = field(default_factory=ArenaConfig)
     sentinels: SentinelConfig = field(default_factory=SentinelConfig)
     rewards: RewardConfig = field(default_factory=RewardConfig)
@@ -160,6 +172,7 @@ STAGES = {
     "2": "Fixed layout + 3 obstacles that block the view + 3 sentinels on fixed patrols, random start points",
     "3": "Stage 2 layout + virtual 360-degree lidar in the observation + front-clearance reward",
     "3b": "Stage 3, but touching a wall ends the episode like a detection: the robot must avoid walls with the lidar",
+    "3c": "Stage 3b room without sentinels and with sensors only (no absolute pose); getting closer to a wall costs points",
 }
 
 # Stage 3: lidar observation and the front-clearance reward (same layout as stage 2).
@@ -213,4 +226,11 @@ def make_stage_config(stage: str) -> EnvConfig:
         cfg.rewards.contact_penalty = 0.0  # the episode is already over
         # Only a hint: added up over an episode, it must never be worse than ending the episode.
         cfg.rewards.clearance_penalty = -0.05
+    elif stage == "3c":
+        cfg = make_stage_config("3b")  # same room, touching a wall still ends the episode
+        cfg.sentinels.num_sentinels = 0  # walls first; sentinels come back with a Kalman filter
+        cfg.observation = "sensors"
+        cfg.rewards.clearance_penalty = 0.0  # replaced by the approach penalty, in every direction
+        cfg.rewards.wall_approach_penalty = -5.0
+        cfg.rewards.path_margin = cfg.rewards.wall_approach_distance  # the path never costs points
     return cfg
