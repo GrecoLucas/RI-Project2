@@ -173,6 +173,7 @@ STAGES = {
     "3": "Stage 2 layout + virtual 360-degree lidar in the observation + front-clearance reward",
     "3b": "Stage 3, but touching a wall ends the episode like a detection: the robot must avoid walls with the lidar",
     "3c": "Stage 3b room without sentinels and with sensors only (no absolute pose); getting closer to a wall costs points",
+    "4": "Stage 3c rules on a hand-made room chosen with --map (00-09); no sentinels yet",
 }
 
 # Stage 3: lidar observation and the front-clearance reward (same layout as stage 2).
@@ -195,11 +196,58 @@ STAGE2_ROUTES: List[List[Vec2]] = [
 ]
 
 
-def make_stage_config(stage: str) -> EnvConfig:
-    """Return the EnvConfig of a project stage (see STAGES)."""
+# Stage 4: hand-made rooms ("maps"), chosen with --map. Same units as ArenaConfig: metres, origin at
+# the centre of the 2 x 2 m room, obstacles as (centre x, centre y, size x, size y), heading in radians
+# (0 = facing +x). Map 00 is the stage 2-3c room; 01 is the user's drawing; 02-09 were drawn to match it.
+# No sentinels yet, but every passage is at least 0.25 m wide (except in 01) so patrols fit later.
+# Pictures and checks: python tools/draw_map_candidates.py. Like stages, maps are only ever ADDED.
+MAPS = {
+    "00": dict(name="sala das stages 2-3c", spawn=(-0.8, -0.8), heading=0.0,
+               checkpoint=(0.6, -0.6), exit=(0.75, 0.75), obstacles=list(STAGE2_OBSTACLES)),
+    "01": dict(name="desenho original", spawn=(-0.73, -0.61), heading=0.0,
+               checkpoint=(0.02, 0.59), exit=(0.60, -0.53),
+               # The horizontal block reaches the left wall and the vertical one: together they make
+               # a closed L, so the robot has to go all the way round (below the vertical block).
+               obstacles=[(-0.475, 0.04, 1.05, 0.24), (0.12, -0.20, 0.22, 0.63), (0.69, 0.58, 0.33, 0.44)]),
+    "02": dict(name="S com duas paredes", spawn=(-0.75, 0.75), heading=0.0,
+               checkpoint=(0.65, 0.05), exit=(-0.70, -0.70),
+               obstacles=[(-0.45, 0.35, 1.10, 0.15), (0.35, -0.25, 1.30, 0.15)]),
+    "03": dict(name="quatro pilares", spawn=(-0.75, -0.75), heading=math.pi / 2,
+               checkpoint=(0.0, 0.0), exit=(0.75, 0.75),
+               obstacles=[(-0.35, -0.35, 0.30, 0.30), (0.35, -0.35, 0.30, 0.30),
+                          (-0.35, 0.35, 0.30, 0.30), (0.35, 0.35, 0.30, 0.30)]),
+    "04": dict(name="parede com duas portas", spawn=(-0.75, 0.75), heading=-math.pi / 2,
+               checkpoint=(0.72, 0.72), exit=(-0.72, -0.72),
+               obstacles=[(0.0, 0.725, 0.12, 0.55), (0.0, -0.05, 0.12, 0.40), (0.0, -0.775, 0.12, 0.45),
+                          (0.60, 0.0, 0.25, 0.50)]),
+    "05": dict(name="U no meio", spawn=(0.0, -0.75), heading=math.pi / 2,
+               checkpoint=(0.0, 0.0), exit=(0.75, -0.75),
+               obstacles=[(0.0, -0.35, 0.90, 0.12), (-0.39, 0.0, 0.12, 0.70), (0.39, 0.0, 0.12, 0.70),
+                          (-0.80, 0.65, 0.40, 0.12)]),
+    "06": dict(name="portas em zigue-zague", spawn=(-0.75, -0.75), heading=0.0,
+               checkpoint=(0.75, 0.75), exit=(-0.75, 0.75),
+               obstacles=[(0.0, 0.70, 0.15, 0.60), (0.0, -0.15, 0.15, 0.50), (-0.55, -0.40, 0.40, 0.15),
+                          (0.55, -0.55, 0.40, 0.15), (0.50, 0.30, 0.15, 0.40)]),
+    "07": dict(name="serpente de tres paredes", spawn=(0.75, -0.80), heading=math.pi,
+               checkpoint=(-0.75, -0.30), exit=(-0.75, 0.75),
+               obstacles=[(-0.40, 0.45, 1.20, 0.12), (0.40, -0.05, 1.20, 0.12), (-0.40, -0.55, 1.20, 0.12)]),
+    "08": dict(name="ilha central", spawn=(-0.75, 0.0), heading=0.0,
+               checkpoint=(0.75, 0.0), exit=(-0.75, -0.75),
+               obstacles=[(0.0, 0.0, 0.80, 0.80), (0.0, -0.85, 0.12, 0.30), (0.0, 0.85, 0.12, 0.30)]),
+    "09": dict(name="corredores cruzados", spawn=(-0.78, 0.78), heading=0.0,
+               checkpoint=(-0.75, -0.75), exit=(0.75, -0.75),
+               obstacles=[(-0.65, 0.0, 0.70, 0.12), (0.65, 0.0, 0.70, 0.12), (0.0, 0.65, 0.12, 0.70),
+                          (0.0, -0.65, 0.12, 0.70), (0.45, 0.50, 0.25, 0.25)]),
+}
+
+
+def make_stage_config(stage: str, map_id: str | None = None) -> EnvConfig:
+    """Return the EnvConfig of a project stage (see STAGES). ``map_id`` (see MAPS) is for stage 4 only."""
     stage = str(stage)
     if stage not in STAGES:
         raise ValueError(f"Unknown stage {stage!r}; available: {sorted(STAGES)}")
+    if map_id is not None and stage != "4":
+        raise ValueError("a map can only be chosen in stage 4")
     cfg = EnvConfig()
     if stage == "0":
         cfg.sentinels.num_sentinels = 0
@@ -233,4 +281,13 @@ def make_stage_config(stage: str) -> EnvConfig:
         cfg.rewards.clearance_penalty = 0.0  # replaced by the approach penalty, in every direction
         cfg.rewards.wall_approach_penalty = -5.0
         cfg.rewards.path_margin = cfg.rewards.wall_approach_distance  # the path never costs points
+    elif stage == "4":
+        cfg = make_stage_config("3c")  # sensors only, touching a wall ends the episode, no sentinels
+        map_id = "00" if map_id is None else str(map_id).zfill(2)
+        if map_id not in MAPS:
+            raise ValueError(f"Unknown map {map_id!r}; available: {sorted(MAPS)}")
+        m = MAPS[map_id]
+        cfg.arena.spawn, cfg.arena.spawn_heading = tuple(m["spawn"]), float(m["heading"])
+        cfg.arena.checkpoint, cfg.arena.exit = tuple(m["checkpoint"]), tuple(m["exit"])
+        cfg.arena.obstacles = [tuple(o) for o in m["obstacles"]]
     return cfg

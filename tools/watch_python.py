@@ -1,6 +1,7 @@
 """Watch the Python simulator live: the room, the robot, the lidar and the sentinels. No Webots needed.
 
 python tools/watch_python.py --stage 3                                  # drive with the arrow keys
+python tools/watch_python.py --stage 4 --map 05                         # a hand-made room (00-09)
 python tools/watch_python.py --stage 3 --model models/stage3_init.zip   # watch a trained robot
 python tools/watch_python.py --stage 3 --model models/stage3_init.zip --save logs/run.gif
 
@@ -236,6 +237,7 @@ def show(player):
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--stage", default="3")
+    p.add_argument("--map", default=None, help="stage 4 only: hand-made room 00-09 (see MAPS in config.py)")
     p.add_argument("--model", help="trained model; without it you drive the robot")
     p.add_argument("--seed", type=int, default=1000)
     p.add_argument("--no-noise", action="store_true", help="always take the most likely action of the model")
@@ -243,7 +245,7 @@ def main(argv=None):
     p.add_argument("--episodes", type=int, default=1, help="with --save: number of episodes")
     args = p.parse_args(argv)
 
-    env = make_python_env(make_stage_config(args.stage), args.seed)
+    env = make_python_env(make_stage_config(args.stage, args.map), args.seed)
     model = None
     if args.model:
         from stable_baselines3 import PPO

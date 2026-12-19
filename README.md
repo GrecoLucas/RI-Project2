@@ -88,7 +88,8 @@ Details, commands and results of each stage are in its own document; see the [st
 | [3](docs/stages/stage-3.md) | Virtual lidar and front-clearance reward | 🟡 partial | Stage-2 room + a 360° virtual lidar (24 rays, 1 m) in the observation + a reward that warns before driving into a wall. Success 51.5% → 40%, and the robot still touches a wall half of the time (54% → 50%); the best stage-2 brain stays the reference. | `worlds/stage3_demo.wbt` (rays drawn) |
 | [3b](docs/stages/stage-3b.md) | Never touch a wall | 🟡 partial | Stage-3 room, but touching a wall ends the episode. Trained from scratch in Python: 98 of 200 episodes won in Webots, 13 ended at a wall and 89 seen by a sentinel. | `worlds/stage3b_demo.wbt` (rays drawn) |
 | [3c](docs/stages/stage-3c.md) | Sensors only, keep away from walls | ✅ | Stage-3b room without sentinels and without privileged information. Getting closer to a wall costs points. 100 of 100 new episodes won in Python, no wall touched. | `python tools/watch_python.py --stage 3c --model models/stage3c_final.zip` |
-| 4+ | Random maps, then moving walls, sentinels, SLAM, … | ⬜ | Planned; see the [next steps](docs/next-steps.md). | |
+| 4 | Hand-made maps | 🟡 rooms ready | Stage-3c rules on 10 hand-made rooms, chosen with `--map 00`…`09` (00 = the stage 2-3c room, 01 = drawn by us, 02-09 in the same style). Rooms are defined in `MAPS` in `config.py`; every passage leaves room for sentinels later. Not trained yet. Pictures: `maps/candidates/overview.png`. | `python tools/watch_python.py --stage 4 --map 01`, `worlds/stage4_map01.wbt` |
+| 5+ | Moving walls, sentinels, SLAM, … | ⬜ | Planned; see the [next steps](docs/next-steps.md). | |
 
 ### Worlds, models and how they were trained
 

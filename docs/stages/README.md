@@ -14,8 +14,8 @@ Legend: ✅ done · 🟡 partial (trained, goal only partly reached) · 🚧 in 
 | [3](stage-3.md) | Virtual lidar and front-clearance reward | 🟡 partial | Stage-2 room + a 360° virtual lidar (24 rays, 1 m) in the observation + a reward that warns before driving into a wall. Success 51.5% → 40%, and the robot still touches a wall half of the time (54% → 50%); the best stage-2 brain stays the reference. |
 | [3b](stage-3b.md) | Never touch a wall | 🟡 partial | Stage-3 room, but touching a wall ends the episode. Trained from scratch in Python: 98 of 200 episodes won in Webots. |
 | [3c](stage-3c.md) | Sensors only, keep away from walls | ✅ | Stage-3b room without sentinels; no absolute position, only lidar, infrared and the direction of the goals. Getting closer to a wall costs points. 100 of 100 new episodes won in Python, no wall touched. |
-| 4 | Random maps | ⬜ | Trained in the [Python simulator](../python-simulator.md). Random spawn, checkpoint, exit and walls, no absolute position, no sentinels. Tested on maps never seen in training. See the [next steps](../next-steps.md). |
-| 5 | Moving walls and sentinels on random maps | ⬜ | Walls that open and close during the episode, then sentinels in different positions. See the [next steps](../next-steps.md). |
+| 4 | Hand-made maps | 🟡 rooms ready | Stage-3c rules on 10 hand-made rooms chosen with `--map 00`…`09` (see `MAPS` in `config.py` and `maps/candidates/overview.png`). Not trained yet. |
+| 5 | Moving walls and sentinels on the stage-4 maps | ⬜ | Walls that open and close during the episode, then sentinels in different positions. See the [next steps](../next-steps.md). |
 | 6 | SLAM and tracking | ⬜ | The robot estimates its position and map from the lidar (SLAM) and tracks the sentinels it has seen (Kalman filter). |
 | 7 | More checkpoints and exits | ⬜ | Several checkpoints and different exit points. |
 | 8 | Chasing sentinels | ⬜ | Sentinels that follow the robot (scripted, then learned). |

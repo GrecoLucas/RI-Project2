@@ -40,6 +40,8 @@ def parse_args(argv):
     p.add_argument("--mode", choices=["check", "train", "eval", "calibrate-wall", "record-motion"], default="check")
     p.add_argument("--stage", choices=sorted(STAGES), default=None,
                    help="project stage preset (see docs/stages); without it the config.py defaults are used")
+    p.add_argument("--map", default=None,
+                   help="stage 4 only: hand-made room 00-09 (see MAPS in config.py); default 00")
     p.add_argument("--patrol-motion", choices=["gradual", "instant"], default="gradual",
                    help="sentinel braking/turning profile; instant reproduces historical motion")
     p.add_argument("--wall-penalty-mode", choices=["legacy", "drive", "contact"], default=None,
@@ -84,6 +86,8 @@ def parse_args(argv):
     p.add_argument("--log-file", type=str, default=None,
                    help="also write all output (incl. errors) to this file - useful for headless runs")
     args = p.parse_args(argv)
+    if args.map is not None and args.stage != "4":
+        p.error("--map needs --stage 4")
     if args.wait_probe and (args.mode != "eval" or args.stage != "2" or args.sentinels is not None or args.sentinel_ids is not None):
         p.error("--wait-probe requires evaluation of full Stage 2")
     if args.wall_ir_threshold is not None and not 0 < args.wall_ir_threshold < 1:
@@ -251,7 +255,7 @@ class _Tee:
 
 def build_configs(args):
     """Environment and PPO settings chosen by the command line (same for Webots and the Python simulator)."""
-    env_cfg = make_stage_config(args.stage) if args.stage is not None else EnvConfig()
+    env_cfg = make_stage_config(args.stage, args.map) if args.stage is not None else EnvConfig()
     ppo_cfg = PPOConfig()
     if args.sentinels is not None:
         env_cfg.sentinels.num_sentinels = args.sentinels
@@ -300,7 +304,7 @@ def main() -> None:
 
     env = SentinelEscapeEnv(robot, env_cfg)
     stage_desc = f"{args.stage} ({STAGES[args.stage]})" if args.stage is not None else "none (config.py defaults)"
-    print(f"[main] stage={stage_desc}")
+    print(f"[main] stage={stage_desc}" + (f" map={args.map or '00'}" if args.stage == "4" else ""))
     print(f"[main] mode={args.mode} sentinel_ids={env.sentinel_ids} "
           f"random_start_phase={env_cfg.sentinels.random_start_phase} "
           f"obs_dim={env.observation_space.shape[0]}")
